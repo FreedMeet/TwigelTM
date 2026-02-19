@@ -1,0 +1,420 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+////////////////////
+/// ENUMS
+////////////////////
+
+enum UserRole {
+  admin
+  editor
+  viewer
+}
+
+enum Status {
+  not_started
+  in_progress
+  done
+  cancelled
+  on_hold
+}
+
+enum Priority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum DocType {
+  page
+  document
+  note
+}
+
+enum DocStatus {
+  draft
+  published
+  archived
+}
+
+enum MeetingType {
+  video
+  audio
+  in_person
+  hybrid
+}
+
+enum MeetingStatus {
+  scheduled
+  in_progress
+  completed
+  cancelled
+}
+
+enum RecurringPattern {
+  daily
+  weekly
+  monthly
+}
+
+enum EntityType {
+  project
+  task
+  doc
+  meeting
+}
+
+enum MembershipStatus {
+  pending
+  active
+  declined
+  removed
+}
+
+////////////////////
+/// MODELS
+////////////////////
+
+model User {
+  id            Int       @id @default(autoincrement())
+  email         String    @unique
+  username      String    @unique
+  avatar        String?
+  bio           String?
+
+  passwordHash  String
+
+  isActive      Boolean   @default(true)
+  emailVerified Boolean   @default(false)
+
+  settings      Json      @default("{}")
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+  deletedAt     DateTime?
+
+  refreshToken    String?   @unique
+  tokenExpiresAt  DateTime?
+
+  managedProjects      Project[]           @relation("ProjectManager")
+  assignedTasks        Task[]              @relation("TaskAssignees")
+  createdTasks         Task[]              @relation("TaskAuthor")
+  comments             Comment[]
+  docs                 Doc[]
+  organizedMeetings    Meeting[]           @relation("MeetingOrganizer")
+  meetings             Meeting[]           @relation("MeetingParticipants")
+  favorites            Favorite[]
+  projectMemberships   ProjectMember[]     @relation("UserInProjects")
+  teamspaces           Teamspace[]         @relation("TeamspaceUsers")
+  teamspaceRoles       TeamspaceUsersRole[] @relation("UserTeamspaceRole")
+
+  @@index([email])
+  @@index([username])
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model Teamspace {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  users     User[]                 @relation("TeamspaceUsers")
+  userRoles TeamspaceUsersRole[]   @relation("TeamspaceUserRole")
+
+  projects Project[] @relation("TeamspaceProjects")
+  docs     Doc[]     @relation("TeamspaceDocs")
+  meetings Meeting[] @relation("TeamspaceMeetings")
+
+  @@index([name])
+}
+
+
+model TeamspaceUsersRole {
+  id Int @id @default(autoincrement())
+
+  teamspaceId Int?
+  teamspace   Teamspace? @relation("TeamspaceUserRole", fields: [teamspaceId], references: [id], onDelete: SetNull)
+
+  userId Int?
+  user   User? @relation("UserTeamspaceRole", fields: [userId], references: [id], onDelete: SetNull)
+
+  role UserRole
+
+  @@unique([teamspaceId, userId])
+  @@index([userId])
+  @@index([teamspaceId])
+}
+
+model Project {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  status      Status    @default(not_started)
+  priority    Priority  @default(low)
+  startDate   DateTime?
+  endDate     DateTime?
+  budget      Float?
+  progress    Int       @default(0)
+  category    String?
+
+  managerId   Int?
+  manager     User?     @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  members     ProjectMember[] @relation("ProjectMembers")
+
+  tasks       Task[]
+  comments    Comment[]       @relation("ProjectComments")
+  attachments Attachment[]    @relation("ProjectAttachments")
+  tags        TagOnEntity[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  teamspaceId Int
+  teamspace   Teamspace @relation("TeamspaceProjects", fields: [teamspaceId], references: [id], onDelete: Cascade)
+
+  @@index([managerId])
+  @@index([teamspaceId])
+  @@index([status])
+  @@index([priority])
+}
+
+model ProjectMember {
+  id Int @id @default(autoincrement())
+
+  projectId Int
+  project   Project @relation("ProjectMembers", fields: [projectId], references: [id], onDelete: Cascade)
+
+  userId    Int
+  user      User    @relation("UserInProjects", fields: [userId], references: [id], onDelete: Cascade)
+
+  status    MembershipStatus @default(pending)
+  joinedAt  DateTime         @default(now())
+
+  @@unique([projectId, userId])
+  @@index([userId])
+  @@index([projectId])
+}
+
+model Task {
+  id            Int       @id @default(autoincrement())
+  name          String
+  description   String?
+  status        Status    @default(not_started)
+  priority      Priority  @default(low)
+  summary       String?
+  dueDate       DateTime?
+  estimatedTime Int?
+  actualTime    Int?
+  completedAt   DateTime?
+
+  authorId      Int
+  author        User @relation("TaskAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  assignees     User[] @relation("TaskAssignees")
+
+  projectId     Int
+  project       Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  parentTaskId  Int?
+  parentTask    Task?  @relation("TaskTree", fields: [parentTaskId], references: [id], onDelete: SetNull)
+  subtasks      Task[] @relation("TaskTree")
+
+  dependencies  TaskDependency[] @relation("FromTask")
+  dependents    TaskDependency[] @relation("ToTask")
+
+  comments      Comment[]     @relation("TaskComments")
+  attachments   Attachment[]  @relation("TaskAttachments")
+  tags          TagOnEntity[]
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([projectId])
+  @@index([parentTaskId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model TaskDependency {
+  id     Int  @id @default(autoincrement())
+
+  fromId Int
+  toId   Int
+
+  from   Task @relation("FromTask", fields: [fromId], references: [id], onDelete: Cascade)
+  to     Task @relation("ToTask", fields: [toId],   references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId])
+  @@index([fromId])
+  @@index([toId])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  authorId  Int
+  author    User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  projectId Int?
+  project   Project? @relation("ProjectComments", fields: [projectId], references: [id], onDelete: Cascade)
+
+  taskId    Int?
+  task      Task?    @relation("TaskComments",    fields: [taskId],    references: [id], onDelete: Cascade)
+
+  docId     Int?
+  doc       Doc?     @relation("DocComments",     fields: [docId],     references: [id], onDelete: Cascade)
+
+  meetingId Int?
+  meeting   Meeting? @relation("MeetingComments", fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([projectId])
+  @@index([taskId])
+  @@index([docId])
+  @@index([meetingId])
+}
+
+model Attachment {
+  id        Int      @id @default(autoincrement())
+  name      String
+  url       String   @unique // обычно файлы уникальны по url
+  type      String
+  createdAt DateTime @default(now())
+
+  projectId Int?
+  project   Project? @relation("ProjectAttachments", fields: [projectId], references: [id], onDelete: Cascade)
+
+  taskId    Int?
+  task      Task?    @relation("TaskAttachments",    fields: [taskId],    references: [id], onDelete: Cascade)
+
+  docId     Int?
+  doc       Doc?     @relation("DocAttachments",     fields: [docId],     references: [id], onDelete: Cascade)
+
+  meetingId Int?
+  meeting   Meeting? @relation("MeetingAttachments", fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([taskId])
+  @@index([docId])
+  @@index([meetingId])
+}
+
+model Doc {
+  id        Int       @id @default(autoincrement())
+  title     String
+  content   String
+  type      DocType
+  status    DocStatus @default(draft)
+  category  String?
+  wordCount Int       @default(0)
+  readTime  Int       @default(0)
+
+  authorId  Int
+  author    User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  comments    Comment[]     @relation("DocComments")
+  attachments Attachment[]  @relation("DocAttachments")
+  tags        TagOnEntity[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  teamspaceId Int
+  teamspace   Teamspace @relation("TeamspaceDocs", fields: [teamspaceId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([teamspaceId])
+  @@index([status])
+}
+
+model Meeting {
+  id               Int               @id @default(autoincrement())
+  title            String
+  description      String?
+  startTime        DateTime
+  type             MeetingType
+  status           MeetingStatus     @default(scheduled)
+  location         String?
+  meetingUrl       String?
+  agenda           String[]
+  notes            String?
+  isRecurring      Boolean           @default(false)
+  recurringPattern RecurringPattern?
+  reminderMinutes  Int               @default(15)
+  category         String?
+
+  organizerId      Int
+  organizer        User @relation("MeetingOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+
+  participants     User[]       @relation("MeetingParticipants")
+  comments         Comment[]    @relation("MeetingComments")
+  attachments      Attachment[] @relation("MeetingAttachments")
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  teamspaceId      Int
+  teamspace        Teamspace @relation("TeamspaceMeetings", fields: [teamspaceId], references: [id], onDelete: Cascade)
+
+  @@index([organizerId])
+  @@index([teamspaceId])
+  @@index([startTime])
+  @@index([status])
+}
+
+model Tag {
+  id       Int           @id @default(autoincrement())
+  name     String        @unique
+  entities TagOnEntity[]
+}
+
+model TagOnEntity {
+  id         Int        @id @default(autoincrement())
+
+  tagId      Int
+  tag        Tag        @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  entityId   Int
+  entityType EntityType
+
+  projectId  Int?
+  project    Project?   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  taskId     Int?
+  task       Task?      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  docId      Int?
+  doc        Doc?       @relation(fields: [docId], references: [id], onDelete: Cascade)
+
+  @@unique([tagId, entityId, entityType])
+  @@index([tagId])
+  @@index([entityType])
+}
+
+model Favorite {
+  id         Int        @id @default(autoincrement())
+  userId     Int
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  entityId   Int
+  entityType EntityType
+
+  createdAt  DateTime   @default(now())
+
+  @@unique([userId, entityId, entityType])
+  @@index([userId])
+  @@index([entityType])
+}

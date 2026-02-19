@@ -1,0 +1,21 @@
+.w-md-editor-text-pre > code::selection,
+.w-md-editor-text-input::selection {
+    background: var(--primary-color-200) !important;
+    color: var(--primary-color-900) !important;
+}
+
+.w-md-editor-text-pre > code::-moz-selection,
+.w-md-editor-text-input::-moz-selection {
+    background: var(--primary-color-200)!important;
+    color: var(--primary-color-900) !important;
+}
+
+.w-md-editor-text-input {
+    -webkit-text-fill-color: initial !important;
+    color: initial !important;
+}
+
+
+.w-md-editor-text-input:focus {
+    box-shadow: none !important;
+}

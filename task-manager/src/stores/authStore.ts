@@ -1,0 +1,207 @@
+import { create } from 'zustand';
+import { devtools, persist } from 'zustand/middleware';
+import type {
+    UserProfile,
+    RegisterRequest,
+    RegisterResponse,
+    LoginRequest,
+    LoginResponse,
+    RefreshTokenResponse,
+    ApiError
+} from "../types/user";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+const STORAGE_KEY = 'auth-storage';
+
+interface AuthState {
+    user: UserProfile | null;
+    accessToken: string | null;
+    refreshToken: string | null;
+
+    loading: boolean;
+    error: string | null;
+
+    register: (data: RegisterRequest) => Promise<void>;
+    login: (data: LoginRequest) => Promise<void>;
+    logout: () => Promise<void>;
+    refreshAccessToken: () => Promise<boolean>;
+    clearError: () => void;
+}
+
+export const useAuthStore = create<AuthState>()(
+    devtools(
+        persist(
+            (set, get) => ({
+                user: null,
+                accessToken: null,
+                refreshToken: null,
+
+                loading: false,
+                error: null,
+
+                register: async (data: RegisterRequest) => {
+                    set({ loading: true, error: null });
+
+                    try {
+                        const res = await fetch(`${API_BASE}/auth/register`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(data),
+                        });
+
+                        if (!res.ok) {
+                            const errorData: ApiError = await res.json().catch(() => ({
+                                message: `Registration failed (${res.status})`
+                            }));
+                            throw new Error(errorData.message);
+                        }
+
+                        const result: RegisterResponse = await res.json();
+
+                        set({
+                            user: {
+                                id: result.id,
+                                email: result.email,
+                                username: result.username,
+                                avatar: result.avatar,
+                            },
+                            accessToken: result.accessToken,
+                            refreshToken: result.refreshToken,
+                            loading: false,
+                            error: null,
+                        });
+                    } catch (error) {
+                        const errorMessage = error instanceof Error
+                            ? error.message
+                            : 'Unknown error during registration';
+
+                        set({
+                            error: errorMessage,
+                            loading: false,
+                        });
+                        throw error;
+                    }
+                },
+
+                login: async (data: LoginRequest) => {
+                    set({ loading: true, error: null });
+
+                    try {
+                        const res = await fetch(`${API_BASE}/auth/login`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(data),
+                        });
+
+                        if (!res.ok) {
+                            const errorData: ApiError = await res.json().catch(() => ({
+                                message: `Login failed (${res.status})`
+                            }));
+                            throw new Error(errorData.message);
+                        }
+
+                        const result: LoginResponse = await res.json();
+
+                        set({
+                            user: result.user,
+                            accessToken: result.accessToken,
+                            refreshToken: result.refreshToken,
+                            loading: false,
+                            error: null,
+                        });
+                    } catch (error) {
+                        const errorMessage = error instanceof Error
+                            ? error.message
+                            : 'Unknown error during login';
+
+                        set({
+                            error: errorMessage,
+                            loading: false,
+                        });
+                        throw error;
+                    }
+                },
+
+                logout: async () => {
+                    const { accessToken } = get();
+
+                    set({
+                        user: null,
+                        accessToken: null,
+                        refreshToken: null,
+                        error: null,
+                    });
+
+                    if (accessToken) {
+                        try {
+                            await fetch(`${API_BASE}/auth/logout`, {
+                                method: 'POST',
+                                headers: {
+                                    'Authorization': `Bearer ${accessToken}`,
+                                },
+                            });
+                        } catch (error) {
+                            console.error('Logout API call failed:', error);
+                        }
+                    }
+                },
+
+                refreshAccessToken: async () => {
+                    const { refreshToken } = get();
+
+                    if (!refreshToken) {
+                        return false;
+                    }
+
+                    try {
+                        const res = await fetch(`${API_BASE}/auth/refresh`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ refreshToken }),
+                        });
+
+                        if (!res.ok) {
+                            set({
+                                user: null,
+                                accessToken: null,
+                                refreshToken: null,
+                                error: 'Session expired. Please login again.',
+                            });
+                            return false;
+                        }
+
+                        const result: RefreshTokenResponse = await res.json();
+
+                        set({
+                            accessToken: result.accessToken,
+                            error: null,
+                        });
+
+                        return true;
+                    } catch (error) {
+                        console.error('Token refresh failed:', error);
+                        set({
+                            user: null,
+                            accessToken: null,
+                            refreshToken: null,
+                            error: 'Session expired. Please login again.',
+                        });
+                        return false;
+                    }
+                },
+
+                clearError: () => {
+                    set({ error: null });
+                },
+            }),
+            {
+                name: STORAGE_KEY,
+                partialize: (state) => ({
+                    user: state.user,
+                    accessToken: state.accessToken,
+                    refreshToken: state.refreshToken,
+                }),
+            }
+        )
+    )
+);
