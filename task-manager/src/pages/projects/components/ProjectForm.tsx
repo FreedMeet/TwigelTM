@@ -7,30 +7,39 @@ import {ProjectTask} from "./ProjectTask.tsx";
 import type {Task} from "../../../types/task.ts";
 import {formatDate} from "../../../utils/formatDate.ts";
 import {Link} from "react-router-dom";
-import type {TagOnEntity} from "../../../types/tag.ts";
+import type {UpdateProjectDto} from "../../../api/projects.ts";
+import {useProjectsStore} from "../../../stores/projectsStore.ts";
+import {useTeamspacesStore} from "../../../stores/teamspacesStore.ts";
+import type {Priority, Status} from "../../../types/enums.ts";
 
 interface ProjectFormProps {
     isEdit?: boolean;
     project?: Project | null;
-    tasks?: Task[]
-    onSave: (projectId: number, projectData: Partial<Project>) => void;
+    tasks?: Task[];
     onClose: () => void;
+    onSuccess?: (project: Project) => void;
 }
 
 const ProjectForm: React.FC<ProjectFormProps> = ({
                                                      project,
                                                      tasks,
-                                                     onSave,
                                                      onClose,
+                                                     onSuccess,
                                                      isEdit,
                                                  }) => {
+
+    const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
+    const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
+
     const isNew = !project;
+    const {updateProject, loading} = useProjectsStore();
+    const {currentTeamspaceId} = useTeamspacesStore()
 
     const [formData, setFormData] = useState({
         name: project?.name || '',
         description: project?.description || '',
-        status: project?.status || 'planning' as Project['status'],
-        priority: project?.priority || 'medium' as Project['priority'],
+        status: project?.status,
+        priority: project?.priority,
         startDate: project?.startDate
             ? new Date(project.startDate).toISOString().slice(0, 16)
             : '',
@@ -40,43 +49,36 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         budget: project?.budget ?? 0,
         progress: project?.progress ?? 0,
         tags: project?.tags?.map((t) => t.tag.name).join(', ') || '',
-        category: project?.category || 'All',
+        category: project?.category || '',
     });
 
     const [attachments, setAttachments] = useState<Attachment[]>(project?.attachments || []);
 
-    const handleSubmit = (e: React.FormEvent) => {
-        if (!isEdit) {
-            e.preventDefault();
-            return;
-        }
-
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!isEdit || !project || !currentTeamspaceId) return;
 
-        const tagsArray = formData.tags
-            ? formData.tags
-                .split(',')
-                .map((t) => t.trim())
-                .filter(Boolean)
-                .map((name) => ({tag: {name}}))
-            : [];
-
-        const projectData: Partial<Project> = {
-            ...formData,
-            startDate: formData.startDate ? new Date(formData.startDate) : undefined,
-            endDate: formData.endDate ? new Date(formData.endDate) : undefined,
+        const dto: UpdateProjectDto = {
+            name: formData.name,
+            description: formData.description || undefined,
+            status: formData.status,
+            priority: formData.priority,
+            startDate: formData.startDate ? `${formData.startDate}:00.000Z` : undefined,
+            endDate: formData.endDate ? `${formData.endDate}:00.000Z` : undefined,
             budget: formData.budget > 0 ? formData.budget : undefined,
             progress: formData.progress,
-            tags: tagsArray as TagOnEntity[],
-            attachments,
+            category: formData.category || undefined,
         };
 
-        onSave(project?.id || 0, projectData);
+        const updated = await updateProject(currentTeamspaceId, project.id, dto);
+        if (updated) {
+            onSuccess?.(updated);
+            onClose();
+        }
     };
 
     const formatCurrency = (value: number) =>
         value > 0 ? `${value.toLocaleString('uk-UA')} ₴` : '—';
-
 
     return (
         <div className="twg-project-form">
@@ -105,12 +107,12 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
 
                     {isEdit ? (
                         <EditableField label="Description">
-                              <textarea
-                                  value={formData.description}
-                                  onChange={(e) => setFormData((p) => ({...p, description: e.target.value}))}
-                                  className="twg-form-textarea"
-                                  rows={4}
-                              />
+                            <textarea
+                                value={formData.description}
+                                onChange={(e) => setFormData((p) => ({...p, description: e.target.value}))}
+                                className="twg-form-textarea"
+                                rows={4}
+                            />
                         </EditableField>
                     ) : (
                         <ReadOnlyField
@@ -126,15 +128,13 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                                 <select
                                     value={formData.status}
                                     onChange={(e) =>
-                                        setFormData((p) => ({...p, status: e.target.value as Project['status']}))
+                                        setFormData((p) => ({...p, status: e.target.value as Status}))
                                     }
                                     className="twg-form-select"
                                 >
-                                    <option value="planning">planning</option>
-                                    <option value="active">active</option>
-                                    <option value="completed">completed</option>
-                                    <option value="on-hold">on-hold</option>
-                                    <option value="cancelled">cancelled</option>
+                                    {Object.values(STATUS_OPTIONS).map(s => (
+                                        <option key={s} value={s}>{s}</option>
+                                    ))}
                                 </select>
                             </EditableField>
                         ) : (
@@ -146,14 +146,13 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                                 <select
                                     value={formData.priority}
                                     onChange={(e) =>
-                                        setFormData((p) => ({...p, priority: e.target.value as Project['priority']}))
+                                        setFormData((p) => ({...p, priority: e.target.value as Priority}))
                                     }
                                     className="twg-form-select"
                                 >
-                                    <option value="low">low</option>
-                                    <option value="medium">medium</option>
-                                    <option value="high">high</option>
-                                    <option value="urgent">urgent</option>
+                                    {Object.values(PRIORITY_OPTIONS).map(p => (
+                                        <option key={p} value={p}>{p}</option>
+                                    ))}
                                 </select>
                             </EditableField>
                         ) : (
@@ -274,7 +273,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                             <Link className="twg-auth-switch-link" to={`/projects/${project.id}/tasks`}>View All</Link>
                         </h3>
 
-                        {tasks?.length > 0 ? (
+                        {tasks.length > 0 ? (
                             tasks.map(task => (
                                 <ProjectTask
                                     key={task.id}
@@ -291,7 +290,6 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                     </div>
                 )}
 
-
                 <div className="twg-modal-actions">
                     <button
                         type="button"
@@ -306,8 +304,9 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                             type="submit"
                             form="project-form"
                             className="twg-btn twg-btn-primary"
+                            disabled={loading}
                         >
-                            {isNew ? 'Create' : 'Save Changes'}
+                            {loading ? 'Saving...' : isNew ? 'Create' : 'Save Changes'}
                         </button>
                     )}
                 </div>

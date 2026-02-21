@@ -4,13 +4,14 @@ import type {FC} from "react";
 
 type Props = {
     title: string;
-    filteredCount: number,
-    totalCount: number,
+    filteredCount: number;
+    totalCount: number;
     viewMode: ViewModeEnum;
     onViewModeChange: (mode: ViewModeEnum) => void;
+    onCreateClick: () => void;
 }
 
-export const Header: FC<Props> = ({title, filteredCount, totalCount, viewMode, onViewModeChange}) => {
+export const Header: FC<Props> = ({title, filteredCount, totalCount, viewMode, onViewModeChange, onCreateClick}) => {
     return (
         <div className="twg-docs-header">
             <div>
@@ -34,7 +35,7 @@ export const Header: FC<Props> = ({title, filteredCount, totalCount, viewMode, o
                     <LayoutList/>
                 </button>
 
-                <button className="twg-btn twg-btn-primary">
+                <button className="twg-btn twg-btn-primary" onClick={onCreateClick}>
                     <Plus />
                 </button>
             </div>

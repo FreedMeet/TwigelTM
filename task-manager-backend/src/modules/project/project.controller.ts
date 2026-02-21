@@ -1,5 +1,6 @@
 import {FastifyRequest, FastifyReply} from 'fastify'
 import * as service from './project.service'
+import {createProjectSchema, updateProjectSchema} from "./project.routes";
 
 export async function getProjects(
     req: FastifyRequest<{ Params: { teamspaceId: string } }>,
@@ -18,24 +19,64 @@ export async function getProjects(
 }
 
 export async function getProjectById(
-    req: FastifyRequest<{ Params: { teamspaceId: string, projectId: string } }>,
+    req: FastifyRequest<{ Params: { projectId: string } }>,
     reply: FastifyReply
 ) {
     const prisma = req.server.prisma
 
-    const teamspaceId = parseInt(req.params.teamspaceId, 10)
     const projectId = parseInt(req.params.projectId, 10)
 
-    if (isNaN(projectId) && isNaN(teamspaceId)) {
-        return reply.status(400).send({error: 'Invalid ID`s'})
+    if (isNaN(projectId)) {
+        return reply.status(400).send({error: 'Invalid projectId'})
     }
 
-    const project = await service.getProjectById(prisma, projectId, teamspaceId)
+    const project = await service.getProjectById(prisma, projectId)
 
     if (!project) {
         return reply.status(404).send({error: 'Project not found'})
     }
 
     reply.send(project)
+}
+
+export async function createProject(
+    req: FastifyRequest<{ Params: { teamspaceId: string } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+    const userId = req.user!.userId
+
+    const teamspaceId = parseInt(req.params.teamspaceId, 10)
+
+    if (isNaN(teamspaceId)) {
+        return reply.status(400).send({error: 'Invalid teamspace ID'})
+    }
+
+    const body = createProjectSchema.parse(req.body)
+    const project = await service.createProject(prisma, body, userId, teamspaceId)
+    return reply.status(201).send(project)
+}
+
+export async function updateProject(
+    req: FastifyRequest<{ Params: { id: string } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+
+    const id = parseInt(req.params.id)
+    const body = updateProjectSchema.parse(req.body)
+    const project = await service.updateProject(prisma, id, body)
+    return reply.send(project)
+}
+
+export async function deleteProject(
+    req: FastifyRequest<{ Params: { id: string } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+
+    const id = parseInt(req.params.id)
+    await service.deleteProject(prisma, id)
+    return reply.status(204).send()
 }
 

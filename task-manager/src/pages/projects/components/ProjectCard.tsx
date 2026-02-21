@@ -6,9 +6,10 @@ type Props = {
     project: Project;
     onEdit: () => void;
     onView: () => void;
+    onDelete: () => void;
 };
 
-export default function ProjectCard({project, onEdit, onView}: Props) {
+export default function ProjectCard({project, onEdit, onView, onDelete}: Props) {
     const getProgressPercentage = (progress: number) => Math.round(progress);
 
     const formatDate = (date?: Date | string) => {
@@ -79,14 +80,14 @@ export default function ProjectCard({project, onEdit, onView}: Props) {
                 </div>
 
                 <div className="twg-project-actions">
-                    <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onView}>
+                    <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onView} aria-label="View project">
                         <Eye size={14}/>
                     </button>
                     <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onEdit} aria-label="Edit project">
                         <Edit size={14}/>
                     </button>
                     <button className="twg-btn twg-btn-ghost twg-btn-sm">
-                        <Trash2 size={14}/>
+                        <Trash2 size={14} onClick={onDelete} aria-label="Delete project"/>
                     </button>
                 </div>
             </div>

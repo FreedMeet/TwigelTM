@@ -5,7 +5,6 @@ import ProjectsEmptyState from "./components/ProjectsEmptyState";
 import ProjectsView from "./components/ProjectsView";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
 import ProjectForm from "./components/ProjectForm.tsx";
-import {createProject, updateProject} from "../../lib/projectsActions.ts";
 import {useTasksStore} from "../../stores/tasksStore.ts";
 import {Filters} from "../../components/Filters.tsx";
 import type {Priority, SortByEnum, Status} from "../../types/enums.ts";
@@ -13,9 +12,10 @@ import {filterAndSortItems} from "../../utils/filterAndSort.ts";
 import {projectConfig, taskConfig} from "../../lib/filtersConfigs.ts";
 import {Header} from "../../components/Header.tsx";
 import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
+import CreateProjectForm from "./components/ProjectNewForm.tsx";
 
 export const ProjectsPage = () => {
-    const {projects, loading, error, fetchProjects} = useProjectsStore();
+    const {projects, loading, error, fetchProjects, deleteProject} = useProjectsStore();
     const {tasks, fetchTasks, clearTasks} = useTasksStore();
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
@@ -49,6 +49,12 @@ export const ProjectsPage = () => {
         }
     }
 
+    const deleteProjectEvent = (project: Project) => {
+        if (currentTeamspaceId) {
+            void deleteProject(currentTeamspaceId, project.id)
+        }
+    }
+
     useEffect(() => {
         if (currentTeamspaceId)
             void fetchProjects(currentTeamspaceId);
@@ -58,8 +64,14 @@ export const ProjectsPage = () => {
     return (
         <div className="twg-project-manager">
 
-            <Header title="Projects" filteredCount={filteredProjects.length} totalCount={projects.length}
-                    viewMode={viewMode} onViewModeChange={setViewMode}/>
+            <Header
+                title="Projects"
+                filteredCount={filteredProjects.length}
+                totalCount={projects.length}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                onCreateClick={() => setShowCreateModal(true)}
+            />
 
             <Filters searchQuery={searchQuery} setSearchQuery={setSearchQuery} statusFilter={statusFilter}
                      setStatusFilter={setStatusFilter} priorityFilter={priorityFilter}
@@ -72,9 +84,13 @@ export const ProjectsPage = () => {
             )}
 
             {!loading && !error && filteredProjects.length > 0 && (
-                <ProjectsView projects={filteredProjects} viewMode={viewMode} onEditProject={(project) => {
-                    setEditingProject(project);
-                }} onViewProject={(project) => viewProjectEvent(project)}/>
+                <ProjectsView
+                    projects={filteredProjects}
+                    viewMode={viewMode}
+                    onEditProject={(project) => setEditingProject(project)}
+                    onViewProject={(project) => viewProjectEvent(project)}
+                    onDeleteProject={(project) => deleteProjectEvent(project)}
+                />
             )}
 
             <SlidePanel
@@ -93,36 +109,22 @@ export const ProjectsPage = () => {
                 }
                 width="xl"
             >
-                {viewingProject ? (
-                    <ProjectForm
-                        project={viewingProject}
-                        tasks={urgentTasks}
-                        isEdit={false}
-                        onSave={() => {
-                        }}
-                        onClose={() => {
-                            setViewingProject(null)
-                            clearTasks()
-                        }}
+                {showCreateModal ? (
+                    <CreateProjectForm
+                        onClose={() => setShowCreateModal(false)}
+                        onSuccess={() => setShowCreateModal(false)}
                     />
                 ) : (
                     <ProjectForm
-                        project={editingProject}
-                        isEdit={!!editingProject || showCreateModal}
-                        onSave={(projectId, projectData) => {
-                            if (editingProject) {
-                                updateProject(projectId, projectData, projects);
-                            } else {
-                                createProject(projectData, projects);
-                            }
-                            setEditingProject(null);
-                            setShowCreateModal(false);
-                        }}
+                        project={viewingProject ?? editingProject}
+                        tasks={urgentTasks}
+                        isEdit={!!editingProject}
                         onClose={() => {
-                            setShowCreateModal(false);
-                            setEditingProject(null);
+                            setViewingProject(null)
+                            setEditingProject(null)
                             clearTasks()
                         }}
+                        onSuccess={() => setEditingProject(null)}
                     />
                 )}
             </SlidePanel>

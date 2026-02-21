@@ -22,7 +22,7 @@ export class ApiException extends Error {
 
 interface FetchOptions extends Omit<RequestInit, 'body'> {
     requiresAuth?: boolean;
-    body?: Record<string, unknown> | FormData;
+    body?: object | FormData
 }
 
 
@@ -41,7 +41,7 @@ export async function apiFetch<TResponse = unknown>(
         ...(customHeaders as Record<string, string>),
     };
 
-    if (!(body instanceof FormData)) {
+    if (!(body instanceof FormData) && body !== undefined) {
         headers['Content-Type'] = 'application/json';
     }
 
