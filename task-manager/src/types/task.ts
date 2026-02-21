@@ -12,6 +12,7 @@ export interface Task {
     id: number;
     name: string;
     description?: string;
+    summary?: string;
     status: Status;
     priority: Priority;
     createdAt: Date;
@@ -29,6 +30,10 @@ export interface Task {
 
     dependencies: TaskDependency[];
     dependents: TaskDependency[];
+
+    project?: {
+        members: { user: UserProfile }[]
+    }
 
     _count?: {
         comments: number;

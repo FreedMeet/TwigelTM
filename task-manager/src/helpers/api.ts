@@ -22,9 +22,8 @@ export class ApiException extends Error {
 
 interface FetchOptions extends Omit<RequestInit, 'body'> {
     requiresAuth?: boolean;
-    body?: object | FormData
+    body?: unknown
 }
-
 
 export async function apiFetch<TResponse = unknown>(
     endpoint: string,
@@ -57,7 +56,7 @@ export async function apiFetch<TResponse = unknown>(
 
     const requestBody = body instanceof FormData
         ? body
-        : body
+        : body !== undefined
             ? JSON.stringify(body)
             : undefined;
 
@@ -70,7 +69,6 @@ export async function apiFetch<TResponse = unknown>(
 
         if (response.status === 401 && requiresAuth) {
             const {refreshAccessToken} = useAuthStore.getState();
-
             const refreshed = await refreshAccessToken();
 
             if (refreshed) {
@@ -117,101 +115,54 @@ export async function apiFetch<TResponse = unknown>(
         return data as TResponse;
 
     } catch (error) {
-        if (error instanceof ApiException) {
-            throw error;
-        }
-
-        if (error instanceof Error) {
-            throw new ApiException(error.message, 0);
-        }
-
+        if (error instanceof ApiException) throw error;
+        if (error instanceof Error) throw new ApiException(error.message, 0);
         throw new ApiException('Unknown error occurred', 0);
     }
 }
 
-
-/**
- * GET запрос
- */
 export async function apiGet<TResponse>(
     endpoint: string,
     requiresAuth = false
 ): Promise<TResponse> {
-    return apiFetch<TResponse>(endpoint, {
-        method: 'GET',
-        requiresAuth,
-    });
+    return apiFetch<TResponse>(endpoint, {method: 'GET', requiresAuth});
 }
 
-/**
- * POST запрос
- */
 export async function apiPost<TResponse>(
     endpoint: string,
-    body: Record<string, unknown>,
+    body: unknown,
     requiresAuth = false
 ): Promise<TResponse> {
-    return apiFetch<TResponse>(endpoint, {
-        method: 'POST',
-        body,
-        requiresAuth,
-    });
+    return apiFetch<TResponse>(endpoint, {method: 'POST', body, requiresAuth});
 }
 
-/**
- * PATCH запрос
- */
 export async function apiPatch<TResponse>(
     endpoint: string,
-    body: Record<string, unknown>,
+    body: unknown,
     requiresAuth = false
 ): Promise<TResponse> {
-    return apiFetch<TResponse>(endpoint, {
-        method: 'PATCH',
-        body,
-        requiresAuth,
-    });
+    return apiFetch<TResponse>(endpoint, {method: 'PATCH', body, requiresAuth});
 }
 
-/**
- * PUT запрос
- */
 export async function apiPut<TResponse>(
     endpoint: string,
-    body: Record<string, unknown>,
+    body: unknown,
     requiresAuth = false
 ): Promise<TResponse> {
-    return apiFetch<TResponse>(endpoint, {
-        method: 'PUT',
-        body,
-        requiresAuth,
-    });
+    return apiFetch<TResponse>(endpoint, {method: 'PUT', body, requiresAuth});
 }
 
-/**
- * DELETE запрос
- */
 export async function apiDelete<TResponse = void>(
     endpoint: string,
     requiresAuth = false
 ): Promise<TResponse> {
-    return apiFetch<TResponse>(endpoint, {
-        method: 'DELETE',
-        requiresAuth,
-    });
+    return apiFetch<TResponse>(endpoint, {method: 'DELETE', requiresAuth});
 }
 
-/**
- * Загрузка файла
- */
 export async function apiUpload<TResponse>(
     endpoint: string,
     formData: FormData,
     requiresAuth = true
 ): Promise<TResponse> {
-    return apiFetch<TResponse>(endpoint, {
-        method: 'POST',
-        body: formData,
-        requiresAuth,
-    });
+    return apiFetch<TResponse>(endpoint, {method: 'POST', body: formData, requiresAuth});
 }

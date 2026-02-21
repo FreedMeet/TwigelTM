@@ -1,25 +1,23 @@
-import type {FC} from "react";
-import type {Task} from "../../../types/task.ts";
 import {FileText} from "lucide-react";
 
-type EmptyStateProps = {
-    loading: boolean;
-    error: string | null;
-    filteredTasks: Task[]
+type Props = {
+    type: "loading" | "error" | "empty"
+    message?: string
 }
 
-export const TasksEmptyState: FC<EmptyStateProps> = ({loading, error, filteredTasks}) => {
-    return (
-        <>
-            {loading && <div className="twg-empty-state">Loading tasks…</div>}
-            {error && <div className="twg-empty-state text-red-500">{error}</div>}
+export const TasksEmptyState = ({type, message}: Props) => {
+    if (type === "loading") {
+        return <div className="twg-empty-state">Loading tasks…</div>
+    }
 
-            {!loading && !error && filteredTasks.length === 0 && (
-                <div className="twg-empty-state flex flex-col items-center justify-center">
-                    <FileText size={48} className="twg-empty-icon"/>
-                    <p>No tasks found</p>
-                </div>
-            )}
-        </>
-    );
-};
+    if (type === "error") {
+        return <div className="twg-empty-state text-red-500">{message || "Something went wrong"}</div>
+    }
+
+    return (
+        <div className="twg-empty-state flex flex-col items-center justify-center">
+            <FileText size={48} className="twg-empty-icon"/>
+            <p>No tasks found</p>
+        </div>
+    )
+}

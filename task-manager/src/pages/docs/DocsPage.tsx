@@ -54,7 +54,9 @@ export const DocsPage = () => {
     return (
         <div className="twg-docs-manager">
             <Header title="Docs" filteredCount={filteredDocs.length} totalCount={docs.length} viewMode={viewMode}
-                    onViewModeChange={setViewMode}/>
+                    onViewModeChange={setViewMode} onCreateClick={function (): void {
+                throw new Error("Function not implemented.");
+            }}/>
 
             <Filters searchQuery={searchQuery} setSearchQuery={setSearchQuery} docStatusFilter={statusFilter}
                      setDocStatusFilter={setStatusFilter} sortBy={sortBy} setSortBy={setSortBy}/>

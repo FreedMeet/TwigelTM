@@ -1,6 +1,6 @@
 import {Calendar, Edit, Eye, Trash2, Users} from "lucide-react";
 import type {Project} from "../../../types/project.ts";
-import {getPriorityColor, getStatusColor} from "../../../utils/utilities.tsx";
+import {getPriorityConfig, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx";
 
 type Props = {
     project: Project;
@@ -24,12 +24,13 @@ export default function ProjectCard({project, onEdit, onView, onDelete}: Props) 
                     <div className="twg-project-card-title">
                         <h3 className="twg-project-name">{project.name}</h3>
                         <div className="twg-project-badges">
-              <span className={`twg-project-status ${getStatusColor(project.status)}`}>
-                {project.status}
-              </span>
-                            <span className={`twg-project-priority ${getPriorityColor(project.priority)}`}>
-                {project.priority}
-              </span>
+                            <span className={`twg-project-status ${getStatusConfig(project.status).color}`}>
+                                {getStatusConfig(project.status).label}
+                            </span>
+                            <span className={`twg-project-priority ${getPriorityConfig(project.priority).color}`}>
+                                {getPriorityConfig(project.priority).label}
+                            </span>
+
                         </div>
                     </div>
 
@@ -58,7 +59,7 @@ export default function ProjectCard({project, onEdit, onView, onDelete}: Props) 
                         </div>
 
                         {project.endDate && (
-                            <div className="twg-project-due-date">
+                            <div className={`twg-project-due-date ${isOverdue(project.endDate) ? 'overdue' : ''}`}>
                                 <Calendar size={12}/>
                                 <span>Due {formatDate(project.endDate)}</span>
                             </div>

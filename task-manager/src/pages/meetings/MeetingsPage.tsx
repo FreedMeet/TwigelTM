@@ -112,7 +112,9 @@ export const MeetingsPage = () => {
         <div className="twg-meetings-manager">
 
             <Header title="Meetings" filteredCount={filteredMeetings.length} totalCount={meetings.length}
-                    viewMode={viewMode} onViewModeChange={setViewMode}/>
+                    viewMode={viewMode} onViewModeChange={setViewMode} onCreateClick={function (): void {
+                throw new Error("Function not implemented.");
+            }}/>
 
             <Filters searchQuery={searchQuery} setSearchQuery={setSearchQuery} meetingsFilter={statusFilter}
                      setMeetingsFilter={setStatusFilter} sortBy={sortBy} setSortBy={setSortBy}/>

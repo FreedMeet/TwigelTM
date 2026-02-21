@@ -4,7 +4,7 @@ import type {Project} from "../../types/project";
 import ProjectsEmptyState from "./components/ProjectsEmptyState";
 import ProjectsView from "./components/ProjectsView";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import ProjectForm from "./components/ProjectForm.tsx";
+import ProjectEditForm from "./components/ProjectEditForm.tsx";
 import {useTasksStore} from "../../stores/tasksStore.ts";
 import {Filters} from "../../components/Filters.tsx";
 import type {Priority, SortByEnum, Status} from "../../types/enums.ts";
@@ -13,6 +13,7 @@ import {projectConfig, taskConfig} from "../../lib/filtersConfigs.ts";
 import {Header} from "../../components/Header.tsx";
 import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
 import CreateProjectForm from "./components/ProjectNewForm.tsx";
+import ProjectView from "./components/ProjectViewForm.tsx";
 
 export const ProjectsPage = () => {
     const {projects, loading, error, fetchProjects, deleteProject} = useProjectsStore();
@@ -99,6 +100,7 @@ export const ProjectsPage = () => {
                     setShowCreateModal(false);
                     setEditingProject(null);
                     setViewingProject(null);
+                    clearTasks();
                 }}
                 title={
                     viewingProject
@@ -109,20 +111,30 @@ export const ProjectsPage = () => {
                 }
                 width="xl"
             >
-                {showCreateModal ? (
+                {showCreateModal && (
                     <CreateProjectForm
                         onClose={() => setShowCreateModal(false)}
                         onSuccess={() => setShowCreateModal(false)}
                     />
-                ) : (
-                    <ProjectForm
-                        project={viewingProject ?? editingProject}
+                )}
+
+                {viewingProject && (
+                    <ProjectView
+                        project={viewingProject}
                         tasks={urgentTasks}
-                        isEdit={!!editingProject}
                         onClose={() => {
-                            setViewingProject(null)
-                            setEditingProject(null)
-                            clearTasks()
+                            setViewingProject(null);
+                            clearTasks();
+                        }}
+                    />
+                )}
+
+                {editingProject && (
+                    <ProjectEditForm
+                        project={editingProject}
+                        onClose={() => {
+                            setEditingProject(null);
+                            clearTasks();
                         }}
                         onSuccess={() => setEditingProject(null)}
                     />

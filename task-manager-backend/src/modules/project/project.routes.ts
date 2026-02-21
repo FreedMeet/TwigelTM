@@ -9,8 +9,8 @@ export const createProjectSchema = z.object({
     description: z.string().optional(),
     status: z.enum(Status),
     priority: z.enum(Priority),
-    startDate: z.string().datetime().optional(),
-    endDate: z.string().datetime().optional(),
+    startDate: z.iso.datetime().optional(),
+    endDate: z.iso.datetime().optional(),
     budget: z.number().positive().optional(),
     progress: z.number().min(0).max(100).optional(),
     category: z.string().optional(),
@@ -24,10 +24,10 @@ export type UpdateProjectDto = z.infer<typeof updateProjectSchema>
 
 export default async function projectRoutes(app: FastifyInstance) {
     app.get('/', controller.getProjects)
-    app.get('/:id', controller.getProjectById)
+    app.get('/:projectId', controller.getProjectById)
     app.post('/', controller.createProject)
-    app.patch('/:id', controller.updateProject)
-    app.delete('/:id', controller.deleteProject)
+    app.patch('/:projectId', controller.updateProject)
+    app.delete('/:projectId', controller.deleteProject)
 
     app.register(taskRoutes, {
         prefix: '/:projectId/tasks',

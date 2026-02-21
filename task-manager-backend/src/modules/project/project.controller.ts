@@ -58,24 +58,24 @@ export async function createProject(
 }
 
 export async function updateProject(
-    req: FastifyRequest<{ Params: { id: string } }>,
+    req: FastifyRequest<{ Params: { projectId: string } }>,
     reply: FastifyReply
 ) {
     const prisma = req.server.prisma
 
-    const id = parseInt(req.params.id)
+    const id = parseInt(req.params.projectId)
     const body = updateProjectSchema.parse(req.body)
     const project = await service.updateProject(prisma, id, body)
     return reply.send(project)
 }
 
 export async function deleteProject(
-    req: FastifyRequest<{ Params: { id: string } }>,
+    req: FastifyRequest<{ Params: { projectId: string } }>,
     reply: FastifyReply
 ) {
     const prisma = req.server.prisma
 
-    const id = parseInt(req.params.id)
+    const id = parseInt(req.params.projectId)
     await service.deleteProject(prisma, id)
     return reply.status(204).send()
 }

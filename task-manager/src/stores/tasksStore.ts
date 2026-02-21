@@ -2,13 +2,7 @@ import {create} from 'zustand'
 import {devtools} from 'zustand/middleware'
 
 import type {Task} from '../types/task'
-
-import {
-    tasksApi,
-    type CreateTaskDTO,
-    type UpdateTaskDTO,
-} from '../api/tasks'
-
+import {tasksApi, type CreateTaskDto, type UpdateTaskDto} from '../api/tasks'
 import {ApiException} from '../helpers/api'
 
 interface TasksState {
@@ -19,35 +13,11 @@ interface TasksState {
     loading: boolean
     error: string | null
 
-    fetchTasks: (
-        teamspaceId: number,
-        projectId: number
-    ) => Promise<void>
-
-    fetchTaskById: (
-        teamspaceId: number,
-        projectId: number,
-        taskId: number
-    ) => Promise<void>
-
-    createTask: (
-        teamspaceId: number,
-        projectId: number,
-        data: CreateTaskDTO
-    ) => Promise<void>
-
-    updateTask: (
-        teamspaceId: number,
-        projectId: number,
-        taskId: number,
-        data: UpdateTaskDTO
-    ) => Promise<void>
-
-    deleteTask: (
-        teamspaceId: number,
-        projectId: number,
-        taskId: number
-    ) => Promise<void>
+    fetchTasks: (teamspaceId: number, projectId: number) => Promise<void>
+    fetchTaskById: (teamspaceId: number, projectId: number, taskId: number) => Promise<void>
+    createTask: (teamspaceId: number, projectId: number, dto: CreateTaskDto) => Promise<Task | null>
+    updateTask: (teamspaceId: number, projectId: number, taskId: number, dto: UpdateTaskDto) => Promise<Task | null>
+    deleteTask: (teamspaceId: number, projectId: number, taskId: number) => Promise<boolean>
 
     clearTasks: () => void
     clearCurrentTask: () => void
@@ -55,7 +25,6 @@ interface TasksState {
 
 export const useTasksStore = create<TasksState>()(
     devtools((set, get) => ({
-
         tasks: [],
         tasksMap: {},
         currentTask: null,
@@ -67,45 +36,24 @@ export const useTasksStore = create<TasksState>()(
             set({loading: true, error: null})
 
             try {
-                const data = await tasksApi.getAll(
-                    teamspaceId,
-                    projectId
-                )
+                const data = await tasksApi.getAll(teamspaceId, projectId)
 
-                const map = data.reduce<Record<number, Task>>(
-                    (acc, task) => {
-                        acc[task.id] = task
-                        return acc
-                    },
-                    {}
-                )
+                const map = data.reduce<Record<number, Task>>((acc, task) => {
+                    acc[task.id] = task
+                    return acc
+                }, {})
 
-                set({
-                    tasks: data,
-                    tasksMap: map,
-                    loading: false,
-                })
-
+                set({tasks: data, tasksMap: map, loading: false})
             } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to load tasks'
 
-                const errorMessage =
-                    err instanceof ApiException
-                        ? err.message
-                        : 'Failed to load tasks'
-
-                set({
-                    error: errorMessage,
-                    loading: false,
-                })
+                set({error: errorMessage, loading: false})
             }
         },
 
-        fetchTaskById: async (
-            teamspaceId,
-            projectId,
-            taskId
-        ) => {
-
+        fetchTaskById: async (teamspaceId, projectId, taskId) => {
             const {tasksMap} = get()
 
             if (tasksMap[taskId]) {
@@ -116,194 +64,96 @@ export const useTasksStore = create<TasksState>()(
             set({loading: true, error: null})
 
             try {
-
-                const task = await tasksApi.getById(
-                    teamspaceId,
-                    projectId,
-                    taskId
-                )
+                const task = await tasksApi.getById(teamspaceId, projectId, taskId)
 
                 set(state => ({
                     currentTask: task,
-                    tasksMap: {
-                        ...state.tasksMap,
-                        [task.id]: task,
-                    },
+                    tasksMap: {...state.tasksMap, [task.id]: task},
                     loading: false,
                 }))
-
             } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to load task'
 
-                const errorMessage =
-                    err instanceof ApiException
-                        ? err.message
-                        : 'Failed to load task'
-
-                set({
-                    error: errorMessage,
-                    loading: false,
-                })
+                set({error: errorMessage, loading: false})
             }
         },
 
-        createTask: async (
-            teamspaceId,
-            projectId,
-            data
-        ) => {
-
+        createTask: async (teamspaceId, projectId, dto) => {
             set({loading: true, error: null})
 
             try {
-
-                const newTask = await tasksApi.create(
-                    teamspaceId,
-                    projectId,
-                    data
-                )
+                const task = await tasksApi.create(teamspaceId, projectId, dto)
 
                 set(state => ({
-                    tasks: [...state.tasks, newTask],
-                    tasksMap: {
-                        ...state.tasksMap,
-                        [newTask.id]: newTask,
-                    },
+                    tasks: [...state.tasks, task],
+                    tasksMap: {...state.tasksMap, [task.id]: task},
                     loading: false,
                 }))
 
+                return task
             } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to create task'
 
-                const errorMessage =
-                    err instanceof ApiException
-                        ? err.message
-                        : 'Failed to create task'
-
-                set({
-                    error: errorMessage,
-                    loading: false,
-                })
-
-                throw err
+                set({error: errorMessage, loading: false})
+                return null
             }
         },
 
-        updateTask: async (
-            teamspaceId,
-            projectId,
-            taskId,
-            data
-        ) => {
-
+        updateTask: async (teamspaceId, projectId, taskId, dto) => {
             set({loading: true, error: null})
 
             try {
-
-                const updatedTask = await tasksApi.update(
-                    teamspaceId,
-                    projectId,
-                    taskId,
-                    data
-                )
+                const task = await tasksApi.update(teamspaceId, projectId, taskId, dto)
 
                 set(state => ({
-                    tasks: state.tasks.map(task =>
-                        task.id === taskId
-                            ? updatedTask
-                            : task
+                    tasks: state.tasks.map(t => t.id === taskId ? task : t),
+                    tasksMap: {...state.tasksMap, [task.id]: task},
+                    currentTask: state.currentTask?.id === taskId ? task : state.currentTask,
+                    loading: false,
+                }))
+
+                return task
+            } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to update task'
+
+                set({error: errorMessage, loading: false})
+                return null
+            }
+        },
+
+        deleteTask: async (teamspaceId, projectId, taskId) => {
+            set({loading: true, error: null})
+
+            try {
+                await tasksApi.delete(teamspaceId, projectId, taskId)
+
+                set(state => ({
+                    tasks: state.tasks.filter(t => t.id !== taskId),
+                    tasksMap: Object.fromEntries(
+                        Object.entries(state.tasksMap).filter(([key]) => key !== String(taskId))
                     ),
-
-                    tasksMap: {
-                        ...state.tasksMap,
-                        [updatedTask.id]: updatedTask,
-                    },
-
-                    currentTask:
-                        state.currentTask?.id === taskId
-                            ? updatedTask
-                            : state.currentTask,
-
+                    currentTask: state.currentTask?.id === taskId ? null : state.currentTask,
                     loading: false,
                 }))
 
+                return true
             } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to delete task'
 
-                const errorMessage =
-                    err instanceof ApiException
-                        ? err.message
-                        : 'Failed to update task'
-
-                set({
-                    error: errorMessage,
-                    loading: false,
-                })
-
-                throw err
+                set({error: errorMessage, loading: false})
+                return false
             }
         },
 
-        deleteTask: async (
-            teamspaceId,
-            projectId,
-            taskId
-        ) => {
-
-            set({loading: true, error: null})
-
-            try {
-
-                await tasksApi.delete(
-                    teamspaceId,
-                    projectId,
-                    taskId
-                )
-
-                set(state => {
-
-                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                    const {[taskId]: reset, ...rest} =
-                        state.tasksMap
-
-                    return {
-                        tasks: state.tasks.filter(
-                            t => t.id !== taskId
-                        ),
-
-                        tasksMap: rest,
-
-                        currentTask:
-                            state.currentTask?.id === taskId
-                                ? null
-                                : state.currentTask,
-
-                        loading: false,
-                    }
-                })
-
-            } catch (err) {
-
-                const errorMessage =
-                    err instanceof ApiException
-                        ? err.message
-                        : 'Failed to delete task'
-
-                set({
-                    error: errorMessage,
-                    loading: false,
-                })
-
-                throw err
-            }
-        },
-
-        clearTasks: () =>
-            set({
-                tasks: [],
-                tasksMap: {},
-                currentTask: null,
-            }),
-
-        clearCurrentTask: () =>
-            set({currentTask: null}),
-
+        clearTasks: () => set({tasks: [], tasksMap: {}, currentTask: null}),
+        clearCurrentTask: () => set({currentTask: null}),
     }))
 )

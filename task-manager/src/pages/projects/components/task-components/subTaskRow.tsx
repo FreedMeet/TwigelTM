@@ -1,6 +1,6 @@
 import type {FC} from 'react';
-import getStatusIcon, {isOverdue} from './task.helpers';
 import type {Task} from "../../../../types/task";
+import {getStatusIcon, isOverdue} from "../../../../utils/utilities.tsx";
 
 interface Props {
     task: Task;
