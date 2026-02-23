@@ -1,5 +1,6 @@
 import {FastifyRequest, FastifyReply} from 'fastify'
 import * as service from './meetings.service'
+import {createMeetingSchema, updateMeetingSchema} from "./meetings.routes";
 
 export async function getMeetings(
     req: FastifyRequest<{ Params: { teamspaceId: string } }>,
@@ -26,7 +27,7 @@ export async function getMeetingById(
     const teamspaceId = parseInt(req.params.teamspaceId, 10)
 
 
-    if (isNaN(meetingId) && isNaN(teamspaceId)) {
+    if (isNaN(meetingId) || isNaN(teamspaceId)) {
         return reply.status(400).send({error: 'Invalid ID`s'})
     }
 
@@ -37,4 +38,56 @@ export async function getMeetingById(
     }
 
     reply.send(meeting)
+}
+
+export async function createMeeting(
+    req: FastifyRequest<{ Params: { teamspaceId: string } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+    const userId = req.user!.userId
+
+    const teamspaceId = parseInt(req.params.teamspaceId, 10)
+
+    if (isNaN(teamspaceId)) {
+        return reply.status(400).send({error: 'Invalid teamspace ID'})
+    }
+
+    const body = createMeetingSchema.parse(req.body)
+    const task = await service.createMeeting(prisma, body, userId, teamspaceId)
+
+    return reply.status(201).send(task)
+}
+
+export async function updateMeeting(
+    req: FastifyRequest<{ Params: { meetingId: string } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+
+    const id = parseInt(req.params.meetingId, 10)
+
+    if (isNaN(id)) {
+        return reply.status(400).send({error: 'Invalid meeting ID'})
+    }
+
+    const body = updateMeetingSchema.parse(req.body)
+    const task = await service.updateMeeting(prisma, id, body)
+    return reply.send(task)
+}
+
+export async function deleteMeeting(
+    req: FastifyRequest<{ Params: { meetingId: string } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+
+    const id = parseInt(req.params.meetingId, 10)
+
+    if (isNaN(id)) {
+        return reply.status(400).send({error: 'Invalid meeting ID'})
+    }
+
+    await service.deleteMeeting(prisma, id)
+    return reply.status(204).send()
 }

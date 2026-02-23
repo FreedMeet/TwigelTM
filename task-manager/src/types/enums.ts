@@ -4,6 +4,7 @@ export type UserRole = 'admin' | 'editor' | 'viewer';
 export type UserStatus = 'pending' | 'active' | 'declined' | 'removed'
 export type ProjectRole = 'owner' | 'admin' | 'member' | 'editor' | 'viewer' | 'guest'
 export type typeFilterEnum = "all" | "page" | "document" | "note";
+export type DocType = "page" | "document" | "note";
 export type DocStatus = "draft" | "published" | "archived";
 export type SortByEnum = "createdAt" | "updatedAt" | "dueDate" | "name" | "priority";
 export type ViewModeEnum = "grid" | "list";

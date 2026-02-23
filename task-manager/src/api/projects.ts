@@ -38,5 +38,4 @@ export const projectsApi = {
     delete(teamspaceId: number, projectId: number): Promise<void> {
         return api.apiDelete<void>(`/teamspaces/${teamspaceId}/projects/${projectId}`, true)
     },
-
 }
