@@ -7,14 +7,16 @@ import {formatDate} from "../../../utils/formatDate.ts";
 import {Link} from "react-router-dom";
 import type {Attachment} from "../../../types/attachment.ts";
 import {getPriorityConfig, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx";
+import {CommentsSection} from "../../../components/CommentSection.tsx";
+import type {Comment} from "../../../types/comment.ts";
 
 interface ProjectViewProps {
     project: Project;
     tasks?: Task[];
-    onClose: () => void;
+    comments?: Comment[];
 }
 
-const ProjectView: React.FC<ProjectViewProps> = ({project, tasks, onClose}) => {
+const ProjectView: React.FC<ProjectViewProps> = ({project, tasks, comments}) => {
     const attachments: Attachment[] = project.attachments || [];
 
     const formatCurrency = (value: number) =>
@@ -111,11 +113,14 @@ const ProjectView: React.FC<ProjectViewProps> = ({project, tasks, onClose}) => {
                 </div>
             )}
 
-            <div className="twg-modal-actions">
-                <button type="button" className="twg-btn twg-btn-primary" onClick={onClose}>
-                    Close
-                </button>
-            </div>
+            {comments && (
+                <CommentsSection
+                    entity="projects"
+                    entityId={project.id}
+                    currentUserId={1}
+                />
+            )}
+
         </div>
     );
 };

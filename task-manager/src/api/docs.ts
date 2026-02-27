@@ -10,6 +10,8 @@ export interface CreateDocDto {
     category?: string;
     wordCount?: number;
     readTime?: number;
+
+    updatedAt?: string;
 }
 
 export type UpdateDocDto = Partial<Omit<CreateDocDto, 'teamspaceId'>>

@@ -2640,10 +2640,10 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding: var(--twg-space-6);
     border-bottom: 1px solid var(--twg-border);
     background-color: var(--twg-bg);
     flex-shrink: 0;
+    padding-bottom: var(--twg-space-6);
 }
 
 .twg-doc-viewer-title-section {
@@ -2683,7 +2683,7 @@ body {
 .twg-doc-viewer-content {
     flex: 1;
     overflow-y: auto;
-    padding: var(--twg-space-6);
+    padding-top: var(--twg-space-6);
 }
 
 .twg-doc-viewer-tags {
@@ -2708,6 +2708,12 @@ body {
     height: calc(100% - 61px);
     line-height: 1.7;
     color: var(--twg-text);
+    padding-bottom: var(--twg-space-6);
+}
+
+.twg-doc-viewer-body *{
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
 }
 
 .twg-editor {

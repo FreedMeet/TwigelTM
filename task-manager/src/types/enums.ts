@@ -9,8 +9,8 @@ export type DocStatus = "draft" | "published" | "archived";
 export type SortByEnum = "createdAt" | "updatedAt" | "dueDate" | "name" | "priority";
 export type ViewModeEnum = "grid" | "list";
 
-export type MeetingType = 'video' | 'audio' | 'in-person' | 'hybrid'
-export type MeetingStatus = 'scheduled' | 'in-progress' | 'completed' | 'cancelled'
+export type MeetingType = 'video' | 'audio' | 'in_person' | 'hybrid'
+export type MeetingStatus = 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
 export type MeetingPattern = 'daily' | 'weekly' | 'monthly'
 
 export type EntityType = 'project'|'task'|'doc'|'meeting'

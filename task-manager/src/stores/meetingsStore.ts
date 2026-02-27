@@ -2,7 +2,7 @@ import {create} from 'zustand';
 import {devtools} from 'zustand/middleware';
 import type {Meeting} from "../types/meeting.ts";
 import {ApiException} from "../helpers/api.ts";
-import {meetingsApi} from "../api/meetings.ts";
+import {type CreateMeetingDto, meetingsApi, type UpdateMeetingDto} from "../api/meetings.ts";
 
 
 interface MeetingsState {
@@ -16,6 +16,9 @@ interface MeetingsState {
 
     fetchMeetings: (teamspaceId: number) => Promise<void>;
     fetchMeetingById: (teamspaceId: number, meetingId: string) => Promise<void>;
+    createMeeting: (teamspaceId: number, dto: CreateMeetingDto) => Promise<Meeting | null>;
+    updateMeeting: (teamspaceId: number, meetingId: number, dto: UpdateMeetingDto) => Promise<Meeting | null>;
+    deleteMeeting: (teamspaceId: number, meetingId: number) => Promise<boolean>;
     clearCurrentMeeting: () => void;
 }
 
@@ -87,6 +90,79 @@ export const useMeetingsStore = create<MeetingsState>()(
                     error: errorMessage,
                     loading: false,
                 });
+            }
+        },
+
+        createMeeting: async (teamspaceId: number, dto: CreateMeetingDto) => {
+            set({loading: true, error: null});
+
+            try {
+                const meeting = await meetingsApi.create(teamspaceId, dto);
+
+                set(state => ({
+                    meetings: [...state.meetings, meeting],
+                    meetingsMap: {...state.meetingsMap, [meeting.id]: meeting},
+                    loading: false,
+                }));
+
+                return meeting;
+            } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to create meeting';
+
+                set({error: errorMessage, loading: false});
+                return null;
+            }
+        },
+
+        updateMeeting: async (teamspaceId: number, meetingId: number, dto: UpdateMeetingDto) => {
+            set({loading: true, error: null});
+
+            try {
+                const meeting = await meetingsApi.update(teamspaceId, meetingId, dto);
+
+                set(state => ({
+                    meetings: state.meetings.map(m => m.id === meetingId ? meeting : m),
+                    meetingsMap: {...state.meetingsMap, [meeting.id]: meeting},
+                    currentProject: state.currentMeeting?.id === meetingId ? meeting : state.currentMeeting,
+                    loading: false,
+                }));
+
+                return meeting;
+            } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to update meeting';
+
+                set({error: errorMessage, loading: false});
+                return null;
+            }
+        },
+
+        deleteMeeting: async (teamspaceId: number, meetingId: number) => {
+            set({loading: true, error: null});
+
+            try {
+                await meetingsApi.delete(teamspaceId, meetingId);
+
+                set(state => ({
+                    meetings: state.meetings.filter(m => m.id !== meetingId),
+                    meetingsMap: Object.fromEntries(
+                        Object.entries(state.meetingsMap).filter(([key]) => key !== String(meetingId))
+                    ),
+                    currentMeeting: state.currentMeeting?.id === meetingId ? null : state.currentMeeting,
+                    loading: false,
+                }));
+
+                return true;
+            } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to delete meeting';
+
+                set({error: errorMessage, loading: false});
+                return false;
             }
         },
 

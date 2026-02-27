@@ -6,6 +6,8 @@ import {useTeamspacesStore} from "../../stores/teamspacesStore.ts"
 import {ProjectTask} from "../projects/components/ProjectTask.tsx"
 import {TasksEmptyState} from "./components/TasksEmptyState.tsx"
 import {TaskDetail} from "./components/TaskDetail.tsx"
+import {TaskEditForm} from "./components/TaskEditForm.tsx"
+import {TaskNewForm} from "./components/TaskNewForm.tsx"
 import {Filters} from "../../components/Filters.tsx"
 import {Header} from "../../components/Header.tsx"
 import SlidePanel from "../../layouts/SlidePanel.tsx"
@@ -13,16 +15,13 @@ import {filterAndSortItems} from "../../utils/filterAndSort.ts"
 import {taskConfig} from "../../lib/filtersConfigs.ts"
 import {formatDate} from "../../utils/formatDate.ts"
 import type {Task} from "../../types/task.ts"
-import type {Project} from "../../types/project.ts"
 import type {Priority, SortByEnum, Status} from "../../types/enums.ts"
-import {CreateTaskForm} from "./components/TaskNewForm.tsx";
-import {TaskEditForm} from "./components/TaskEditForm.tsx";
 
 export const TasksPage = () => {
     const {projectId} = useParams<{ projectId: string }>()
 
-    const {tasks, loading, error, fetchTasks} = useTasksStore()
-    const {fetchProjects, currentProject, fetchProjectById} = useProjectsStore()
+    const {tasks, loading, error, fetchTasks, deleteTask} = useTasksStore()
+    const {currentProject, fetchProjectById} = useProjectsStore()
     const {currentTeamspaceId} = useTeamspacesStore()
 
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
@@ -36,68 +35,26 @@ export const TasksPage = () => {
     const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all")
     const [sortBy, setSortBy] = useState<SortByEnum>("priority")
 
-    const [groupedTasks, setGroupedTasks] = useState<{ project: Project; tasks: Task[] }[]>([])
-
     useEffect(() => {
-        console.log(editingTask)
-    }, [editingTask]);
+        if (!currentTeamspaceId || !projectId) return
+        void fetchTasks(currentTeamspaceId, Number(projectId))
+        void fetchProjectById(currentTeamspaceId, Number(projectId))
+    }, [projectId, currentTeamspaceId, fetchTasks, fetchProjectById])
 
-    useEffect(() => {
-        if (!currentTeamspaceId) return
-
-        const loadAll = async () => {
-            await fetchProjects(currentTeamspaceId)
-
-            const result: { project: Project; tasks: Task[] }[] = []
-            const projects = useProjectsStore.getState().projects
-
-            for (const project of projects) {
-                await useTasksStore.getState().fetchTasks(currentTeamspaceId, project.id)
-                result.push({
-                    project,
-                    tasks: useTasksStore.getState().tasks,
-                })
-            }
-
-            setGroupedTasks(result)
-        }
-
-        if (projectId) {
-            void fetchTasks(currentTeamspaceId, Number(projectId))
-            void fetchProjectById(currentTeamspaceId, Number(projectId))
-            return
-        } else {
-            void loadAll()
-        }
-    }, [projectId, currentTeamspaceId, fetchTasks, fetchProjects, fetchProjectById])
-
-    const allTasks = useMemo(() => {
-        return projectId ? tasks : groupedTasks.flatMap(g => g.tasks)
-    }, [projectId, tasks, groupedTasks])
-
-    const allFilteredTasks = useMemo(() => {
-        return filterAndSortItems(allTasks, taskConfig, {
+    const filteredTasks = useMemo(() => {
+        return filterAndSortItems(tasks, taskConfig, {
             searchQuery,
             status: statusFilter,
             priority: priorityFilter,
             sortBy,
         })
-    }, [allTasks, searchQuery, statusFilter, priorityFilter, sortBy])
+    }, [tasks, searchQuery, statusFilter, priorityFilter, sortBy])
 
-    const groupedFilteredTasks = useMemo(() => {
-        if (projectId) return []
-
-        return groupedTasks
-            .map(group => ({
-                project: group.project,
-                tasks: allFilteredTasks.filter(t => t.projectId === group.project.id),
-            }))
-            .filter(group => group.tasks.length > 0)
-    }, [projectId, groupedTasks, allFilteredTasks])
-
-    const pageTitle = projectId
-        ? `Tasks of ${currentProject?.name ?? ""}`
-        : "All Tasks"
+    const onDeleteTask = (task: Task) => {
+        if (currentTeamspaceId) {
+            void deleteTask(currentTeamspaceId, task.projectId, task.id)
+        }
+    }
 
     const closePanel = () => {
         setViewingTask(null)
@@ -111,14 +68,12 @@ export const TasksPage = () => {
             ? editingTask.name
             : "Task Details"
 
-
     return (
         <div className="twg-task-manager">
-
             <Header
-                title={pageTitle}
-                filteredCount={allFilteredTasks.length}
-                totalCount={allTasks.length}
+                title={`Tasks of ${currentProject?.name ?? ""}`}
+                filteredCount={filteredTasks.length}
+                totalCount={tasks.length}
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
                 onCreateClick={() => setIsCreateOpen(true)}
@@ -137,44 +92,24 @@ export const TasksPage = () => {
 
             {loading && <TasksEmptyState type="loading"/>}
             {error && <TasksEmptyState type="error" message={error}/>}
-            {!loading && !error && allFilteredTasks.length === 0 && (
+            {!loading && !error && filteredTasks.length === 0 && (
                 <TasksEmptyState type="empty"/>
             )}
 
-            {projectId && !loading && !error && (
+            {!loading && !error && (
                 <div className={`twg-task-${viewMode}`}>
-                    {allFilteredTasks.map(task => (
+                    {filteredTasks.map(task => (
                         <ProjectTask
                             key={task.id}
                             task={task}
                             formatDate={formatDate}
-                            onViewTask={task => setViewingTask(task)}
-                            onEditTask={task => setEditingTask(task)}
-                            onDeleteTask={tasks => console.log(tasks)}
+                            onViewTask={setViewingTask}
+                            onEditTask={setEditingTask}
+                            onDeleteTask={onDeleteTask}
                         />
                     ))}
                 </div>
             )}
-
-            {!projectId && groupedFilteredTasks.map(group => (
-                <div key={group.project.id}>
-                    <h3 className="twg-project-title twg-mb-4 twg-mt-4">
-                        {group.project.name}
-                    </h3>
-                    <div className={`twg-task-${viewMode}`}>
-                        {group.tasks.map(task => (
-                            <ProjectTask
-                                key={task.id}
-                                task={task}
-                                formatDate={formatDate}
-                                onViewTask={task => setViewingTask(task)}
-                                onEditTask={task => setEditingTask(task)}
-                                onDeleteTask={tasks => console.log(tasks)}
-                            />
-                        ))}
-                    </div>
-                </div>
-            ))}
 
             <SlidePanel
                 isOpen={!!viewingTask || !!editingTask || isCreateOpen}
@@ -183,10 +118,10 @@ export const TasksPage = () => {
                 width="xl"
             >
                 {isCreateOpen && projectId ? (
-                    <CreateTaskForm
+                    <TaskNewForm
                         projectId={projectId}
                         onSuccess={closePanel}
-                        onCancel={closePanel}
+                        onClose={closePanel}
                     />
                 ) : editingTask ? (
                     <TaskEditForm
@@ -202,7 +137,6 @@ export const TasksPage = () => {
                     />
                 )}
             </SlidePanel>
-
         </div>
     )
 }

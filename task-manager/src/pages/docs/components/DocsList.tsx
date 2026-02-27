@@ -9,9 +9,10 @@ interface Props {
     viewMode: ViewModeEnum;
     onViewDoc: (doc: Doc) => void;
     onEditDoc: (doc: Doc) => void;
+    onDeleteDoc: (doc: Doc) => void;
 }
 
-export const DocsList: FC<Props> = ({docs, viewMode, onViewDoc, onEditDoc}) => {
+export const DocsList: FC<Props> = ({docs, viewMode, onViewDoc, onEditDoc, onDeleteDoc}) => {
     if (docs.length === 0) {
         return (
             <div className="twg-empty-state">
@@ -29,7 +30,8 @@ export const DocsList: FC<Props> = ({docs, viewMode, onViewDoc, onEditDoc}) => {
     return (
         <div className={`twg-docs-list ${viewMode === "grid" ? "twg-docs-grid" : ""}`}>
             {docs.map((doc) => (
-                <DocCard key={doc.id} doc={doc} onView={() => onViewDoc(doc)} onEdit={() => onEditDoc(doc)}/>
+                <DocCard key={doc.id} doc={doc} onView={() => onViewDoc(doc)} onEdit={() => onEditDoc(doc)}
+                         onDelete={() => onDeleteDoc(doc)}/>
             ))}
         </div>
     );

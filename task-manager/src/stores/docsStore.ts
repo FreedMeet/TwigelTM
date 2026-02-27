@@ -2,7 +2,7 @@ import {create} from 'zustand';
 import {devtools} from 'zustand/middleware';
 import type {Doc} from "../types/doc.ts";
 import {ApiException} from "../helpers/api.ts";
-import {docsApi} from "../api/docs.ts";
+import {type CreateDocDto, docsApi, type UpdateDocDto} from "../api/docs.ts";
 
 
 interface docsState {
@@ -16,6 +16,9 @@ interface docsState {
 
     fetchDocs: (teamspaceId: number) => Promise<void>;
     fetchDocById: (docId: number, teamspaceId: number) => Promise<void>;
+    createDoc: (teamspaceId: number, dto: CreateDocDto) => Promise<Doc | null>;
+    updateDoc: (teamspaceId: number, docId: number, dto: UpdateDocDto) => Promise<Doc | null>;
+    deleteDoc: (teamspaceId: number, docId: number) => Promise<boolean>;
     clearCurrentDoc: () => void;
 }
 
@@ -40,20 +43,14 @@ export const useDocsStore = create<docsState>()(
                     return acc;
                 }, {});
 
-                set({
-                    docs: data,
-                    docsMap: map,
-                    loading: false,
-                });
+                set({docs: data, docsMap: map, loading: false});
+
             } catch (err) {
                 const errorMessage = err instanceof ApiException
                     ? err.message
                     : 'Failed to load docs';
 
-                set({
-                    error: errorMessage,
-                    loading: false,
-                });
+                set({error: errorMessage, loading: false});
             }
         },
 
@@ -83,10 +80,80 @@ export const useDocsStore = create<docsState>()(
                     ? err.message
                     : 'Failed to load doc';
 
-                set({
-                    error: errorMessage,
+                set({error: errorMessage, loading: false});
+            }
+        },
+
+        createDoc: async (teamspaceId: number, dto: CreateDocDto) => {
+            set({loading: true, error: null});
+
+            try {
+                const doc = await docsApi.create(teamspaceId, dto);
+
+                set(state => ({
+                    docs: [...state.docs, doc],
+                    docsMap: {...state.docsMap, [doc.id]: doc},
                     loading: false,
-                });
+                }));
+
+                return doc;
+            } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to create doc';
+
+                set({error: errorMessage, loading: false});
+                return null;
+            }
+        },
+
+        updateDoc: async (teamspaceId: number, docId: number, dto: UpdateDocDto) => {
+            set({loading: true, error: null});
+
+            try {
+                const doc = await docsApi.update(teamspaceId, docId, dto);
+
+                set(state => ({
+                    docs: state.docs.map(d => d.id === docId ? doc : d),
+                    docsMap: {...state.docsMap, [doc.id]: doc},
+                    currentDoc: state.currentDoc?.id === docId ? doc : state.currentDoc,
+                    loading: false,
+                }));
+
+                return doc;
+            } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to update doc';
+
+                set({error: errorMessage, loading: false});
+                return null;
+            }
+        },
+
+        deleteDoc: async (teamspaceId: number, docId: number) => {
+            set({loading: true, error: null});
+
+            try {
+                await docsApi.delete(teamspaceId, docId);
+
+                set(state => ({
+                    docs: state.docs.filter(d => d.id !== docId),
+                    docsMap: Object.fromEntries(
+                        Object.entries(state.docsMap).filter(([key]) => key !== String(docId))
+                    ),
+                    currentDoc: state.currentDoc?.id === docId ? null : state.currentDoc,
+                    loading: false,
+                }));
+
+                return true;
+            } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to delete doc';
+
+                set({error: errorMessage, loading: false});
+                return false;
             }
         },
 

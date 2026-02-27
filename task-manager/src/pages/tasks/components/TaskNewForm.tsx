@@ -12,11 +12,11 @@ const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 
 type Props = {
     projectId: string
-    onCancel: () => void
+    onClose: () => void
     onSuccess?: (task: Task) => void
 }
 
-export const CreateTaskForm: FC<Props> = ({projectId, onCancel, onSuccess}) => {
+export const TaskNewForm: FC<Props> = ({projectId, onClose, onSuccess}) => {
     const {createTask, loading, tasks} = useTasksStore()
     const {currentTeamspaceId} = useTeamspacesStore()
 
@@ -47,7 +47,7 @@ export const CreateTaskForm: FC<Props> = ({projectId, onCancel, onSuccess}) => {
         const created = await createTask(currentTeamspaceId, Number(projectId), dto)
         if (created) {
             onSuccess?.(created)
-            onCancel()
+            onClose()
         }
     }
 
@@ -148,7 +148,7 @@ export const CreateTaskForm: FC<Props> = ({projectId, onCancel, onSuccess}) => {
                     <button
                         type="button"
                         className="twg-btn twg-btn-primary"
-                        onClick={onCancel}
+                        onClick={onClose}
                     >
                         Cancel
                     </button>

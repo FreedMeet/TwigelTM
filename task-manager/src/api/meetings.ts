@@ -5,8 +5,8 @@ import type {MeetingPattern, MeetingStatus, MeetingType} from "../types/enums.ts
 export interface CreateMeetingDto {
     title: string;
     description?: string;
-    startTime: Date;
-    endTime: Date;
+    startTime?: Date;
+    endTime?: Date;
     type: MeetingType;
     status: MeetingStatus;
     location?: string;
@@ -17,7 +17,6 @@ export interface CreateMeetingDto {
     recurringPattern?: MeetingPattern;
     reminderMinutes: number;
     category?: string;
-    organizerId: number;
     participantsIds: number[];
 }
 

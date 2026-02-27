@@ -6,6 +6,7 @@ interface Props {
     doc: Doc;
     onView: () => void;
     onEdit: () => void;
+    onDelete: () => void;
 }
 
 const getTypeIcon = (type: Doc["type"]) => {
@@ -35,7 +36,7 @@ const getStatusColor = (status: Doc["status"]) => {
 
 const formatDate = (date: Date) => new Date(date).toLocaleDateString();
 
-export const DocCard: FC<Props> = ({doc, onView, onEdit}) => {
+export const DocCard: FC<Props> = ({doc, onView, onEdit, onDelete}) => {
     return (
         <div className="twg-doc-card">
             <div className="twg-doc-card-header">
@@ -54,7 +55,7 @@ export const DocCard: FC<Props> = ({doc, onView, onEdit}) => {
                     <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onEdit}>
                         <Edit size={14}/>
                     </button>
-                    <button className="twg-btn twg-btn-ghost twg-btn-sm">
+                    <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onDelete}>
                         <Trash2 size={14}/>
                     </button>
                 </div>
@@ -79,7 +80,6 @@ export const DocCard: FC<Props> = ({doc, onView, onEdit}) => {
                 <div className="twg-doc-stats">
                     <span className="twg-doc-word-count">{doc.wordCount} words</span>
                     <span className="twg-doc-read-time">{doc.readTime} min</span>
-                    <span className="twg-doc-views">{doc.views} views</span>
                 </div>
 
                 <div className="twg-doc-tags">
@@ -94,10 +94,10 @@ export const DocCard: FC<Props> = ({doc, onView, onEdit}) => {
                 <div className="twg-doc-status">
           <span className={`twg-doc-status-badge ${getStatusColor(doc.status)}`}>
             {doc.status === "published"
-                ? "published"
+                ? "Published"
                 : doc.status === "draft"
-                    ? "draft"
-                    : "archived"}
+                    ? "Draft"
+                    : "Archived"}
           </span>
                     {doc.isPublic && <span className="twg-doc-public-badge">Public</span>}
                 </div>

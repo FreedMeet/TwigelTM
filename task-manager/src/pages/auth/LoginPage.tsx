@@ -85,7 +85,6 @@ export const LoginPage: React.FC = () => {
                 <form onSubmit={handleSubmit} className="twg-auth-form">
                     {!isLogin && (
                         <div className="twg-auth-field">
-                            <label className="twg-auth-label">Username</label>
                             <div className="twg-auth-input-wrapper">
                                 <User size={16} className="twg-auth-input-icon"/>
                                 <input
@@ -102,7 +101,6 @@ export const LoginPage: React.FC = () => {
                     )}
 
                     <div className="twg-auth-field">
-                        <label className="twg-auth-label">Email</label>
                         <div className="twg-auth-input-wrapper">
                             <Mail size={16} className="twg-auth-input-icon"/>
                             <input
@@ -118,7 +116,6 @@ export const LoginPage: React.FC = () => {
                     </div>
 
                     <div className="twg-auth-field">
-                        <label className="twg-auth-label">Password</label>
                         <div className="twg-auth-input-wrapper">
                             <Lock size={16} className="twg-auth-input-icon"/>
                             <input
@@ -142,7 +139,6 @@ export const LoginPage: React.FC = () => {
 
                     {!isLogin && (
                         <div className="twg-auth-field">
-                            <label className="twg-auth-label">Confirm Password</label>
                             <div className="twg-auth-input-wrapper">
                                 <Lock size={16} className="twg-auth-input-icon"/>
                                 <input

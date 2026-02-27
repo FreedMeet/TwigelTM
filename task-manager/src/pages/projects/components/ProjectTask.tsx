@@ -44,7 +44,6 @@ export const ProjectTask: FC<Props> = ({
             className="twg-task-card"
             style={{marginLeft: depth > 0 ? depth * 16 : 0}}
         >
-            {/* Хлебная крошка родительской таски */}
             {task.parentTask && (
                 <div style={{
                     display: 'flex',
@@ -55,7 +54,7 @@ export const ProjectTask: FC<Props> = ({
                     color: 'var(--twg-text-tertiary)',
                 }}>
                     <GitBranch size={10}/>
-                    <span>подзадача: {task.parentTask.name}</span>
+                    <span>subtask: {task.parentTask.name}</span>
                 </div>
             )}
 
@@ -64,14 +63,13 @@ export const ProjectTask: FC<Props> = ({
                 <button
                     className="twg-task-status-toggle"
                     onClick={() => onStatusToggle?.(task)}
-                    title="Изменить статус"
+                    title="change status"
                 >
                     {getStatusIcon(task.status)}
                 </button>
 
                 <div className="twg-task-card-content">
 
-                    {/* Заголовок + действия */}
                     <div style={{display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16}}>
                         <h3
                             className={`twg-task-title ${task.status === 'done' ? 'completed' : ''}`}
@@ -95,15 +93,12 @@ export const ProjectTask: FC<Props> = ({
                         </div>
                     </div>
 
-                    {/* Описание */}
                     {task.description && (
                         <p className="twg-task-description">{task.description}</p>
                     )}
 
-                    {/* Мета */}
                     <div className="twg-task-meta">
 
-                        {/* Исполнители */}
                         {task.assignees?.length > 0 && (
                             task.assignees.length === 1 ? (
                                 <div className="twg-task-assignee">
@@ -114,12 +109,11 @@ export const ProjectTask: FC<Props> = ({
                                 <div className="twg-task-assignee"
                                      title={task.assignees.map(a => a.username).join(', ')}>
                                     <Users size={12}/>
-                                    <span>{task.assignees.length} исполнителя</span>
+                                    <span>{task.assignees.length} assignees</span>
                                 </div>
                             )
                         )}
 
-                        {/* Дата */}
                         {task.dueDate && (
                             <div className={`twg-task-due-date ${isOverdue(task.dueDate) ? 'overdue' : ''}`}>
                                 <Calendar size={12}/>
@@ -127,12 +121,10 @@ export const ProjectTask: FC<Props> = ({
                             </div>
                         )}
 
-                        {/* Приоритет */}
                         <span className={`twg-task-priority ${getPriorityConfig(task.priority).color}`}>
                                 {getPriorityConfig(task.priority).label}
                         </span>
 
-                        {/* Время */}
                         {task.estimatedTime && (
                             <div style={{
                                 display: 'flex',
@@ -142,14 +134,13 @@ export const ProjectTask: FC<Props> = ({
                                 color: 'var(--twg-text-secondary)'
                             }}>
                                 <Clock size={12}/>
-                                <span title="Оценка / факт">
+                                <span title="Assessment / fact">
                                     {formatMinutes(task.estimatedTime)}
                                     {task.actualTime ? ` / ${formatMinutes(task.actualTime)}` : ''}
                                 </span>
                             </div>
                         )}
 
-                        {/* Счётчики */}
                         {(task._count?.comments ?? 0) > 0 && (
                             <div style={{
                                 display: 'flex',
@@ -197,7 +188,7 @@ export const ProjectTask: FC<Props> = ({
                             >
                                 {subtasksOpen ? <ChevronDown size={13}/> : <ChevronRight size={13}/>}
                                 <span style={{fontSize: 'var(--twg-font-size-xs)'}}>
-                                    Подзадачи ({subtasksDone}/{task.subtasks.length})
+                                    Subtasks ({subtasksDone}/{task.subtasks.length})
                                 </span>
                                 <div style={{
                                     width: 48, height: 4,
@@ -235,7 +226,6 @@ export const ProjectTask: FC<Props> = ({
                         </div>
                     )}
 
-                    {/* Зависимости */}
                     {(hasDeps || hasDependents) && (
                         <div style={{marginTop: 6}}>
                             <button
@@ -246,9 +236,9 @@ export const ProjectTask: FC<Props> = ({
                                 {depsOpen ? <ChevronDown size={13}/> : <ChevronRight size={13}/>}
                                 <GitBranch size={12}/>
                                 <span style={{fontSize: 'var(--twg-font-size-xs)'}}>
-                                    Зависимости
-                                    {hasDeps && ` · ожидает ${task.dependencies.length}`}
-                                    {hasDependents && ` · блокирует ${task.dependents.length}`}
+                                    Dependencies
+                                    {hasDeps && ` · is waiting ${task.dependencies.length}`}
+                                    {hasDependents && ` · blocks ${task.dependents.length}`}
                                 </span>
                             </button>
 
@@ -267,7 +257,7 @@ export const ProjectTask: FC<Props> = ({
                                                 color: 'var(--twg-text-tertiary)',
                                                 marginBottom: 3
                                             }}>
-                                                Ожидает завершения:
+                                                Awaiting completion:
                                             </div>
                                             {task.dependencies.map(dep => (
                                                 <DependencyBadge
@@ -287,7 +277,7 @@ export const ProjectTask: FC<Props> = ({
                                                 color: 'var(--twg-text-tertiary)',
                                                 marginBottom: 3
                                             }}>
-                                                Разблокирует:
+                                                Unlocks:
                                             </div>
                                             {task.dependents.map(dep => (
                                                 <DependencyBadge

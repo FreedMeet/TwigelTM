@@ -12,8 +12,9 @@ import {filterAndSortItems} from "../../utils/filterAndSort.ts";
 import {projectConfig, taskConfig} from "../../lib/filtersConfigs.ts";
 import {Header} from "../../components/Header.tsx";
 import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
-import CreateProjectForm from "./components/ProjectNewForm.tsx";
+import {ProjectNewForm} from "./components/ProjectNewForm.tsx";
 import ProjectView from "./components/ProjectViewForm.tsx";
+import {useCommentsStore} from "../../stores/commentsStore.ts";
 
 export const ProjectsPage = () => {
     const {projects, loading, error, fetchProjects, deleteProject} = useProjectsStore();
@@ -30,6 +31,7 @@ export const ProjectsPage = () => {
     const [sortBy, setSortBy] = useState<SortByEnum>("priority");
 
     const {currentTeamspaceId} = useTeamspacesStore();
+    const {comments, fetchComments} = useCommentsStore();
 
     const filteredProjects = filterAndSortItems(projects, projectConfig, {
         searchQuery: searchQuery,
@@ -46,6 +48,7 @@ export const ProjectsPage = () => {
     const viewProjectEvent = (project: Project) => {
         if (currentTeamspaceId) {
             void fetchTasks(currentTeamspaceId, project.id)
+            void fetchComments(currentTeamspaceId, 'projects', project.id)
             setViewingProject(project)
         }
     }
@@ -60,6 +63,10 @@ export const ProjectsPage = () => {
         if (currentTeamspaceId)
             void fetchProjects(currentTeamspaceId);
     }, [currentTeamspaceId, fetchProjects]);
+
+    useEffect(() => {
+        console.log(comments)
+    }, [comments]);
 
 
     return (
@@ -112,7 +119,7 @@ export const ProjectsPage = () => {
                 width="xl"
             >
                 {showCreateModal && (
-                    <CreateProjectForm
+                    <ProjectNewForm
                         onClose={() => setShowCreateModal(false)}
                         onSuccess={() => setShowCreateModal(false)}
                     />
@@ -122,10 +129,7 @@ export const ProjectsPage = () => {
                     <ProjectView
                         project={viewingProject}
                         tasks={urgentTasks}
-                        onClose={() => {
-                            setViewingProject(null);
-                            clearTasks();
-                        }}
+                        comments={comments}
                     />
                 )}
 

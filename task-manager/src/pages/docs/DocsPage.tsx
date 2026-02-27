@@ -3,47 +3,22 @@ import {useEffect, useState} from "react";
 import {DocsList} from "./components/DocsList.tsx";
 import type {DocStatus, SortByEnum, ViewModeEnum} from "../../types/enums.ts";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import {DocViewer} from "./components/DocViewer.tsx";
+import {DocEditForm} from "./components/DocEditForm.tsx";
 import type {Doc} from "../../types/doc.ts";
 import {filterAndSortItems} from "../../utils/filterAndSort.ts";
 import {docConfig} from "../../lib/filtersConfigs.ts";
 import {Filters} from "../../components/Filters.tsx";
 import {Header} from "../../components/Header.tsx";
 import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
+import {DocViewForm} from "./components/DocViewForm.tsx";
+import {DocNewForm} from "./components/DocNewForm.tsx";
+import {useCommentsStore} from "../../stores/commentsStore.ts";
 
 
 export const DocsPage = () => {
-    const {docs, fetchDocs} = useDocsStore();
+    const {docs, fetchDocs, clearCurrentDoc, deleteDoc} = useDocsStore();
     const {currentTeamspaceId} = useTeamspacesStore();
-
-    const [statusFilter, setStatusFilter] = useState<DocStatus | "all">("all");
-    const [sortBy, setSortBy] = useState<SortByEnum>("name");
-    const [searchQuery, setSearchQuery] = useState("");
-    const [viewMode, setViewMode] = useState<ViewModeEnum>("grid");
-    const [viewingDoc, setViewingDoc] = useState<Doc | null>(null);
-    const [isEdit, setIsEdit] = useState(false);
-
-
-    const filteredDocs = filterAndSortItems(docs, docConfig, {
-        searchQuery: searchQuery,
-        docStatus: statusFilter,
-        sortBy: sortBy,
-    });
-
-
-    const incrementViews = (docId: number) => {
-        console.log(docId)
-    };
-
-    const editDoc = (doc: Doc) => {
-        setViewingDoc(doc)
-        setIsEdit(true)
-    }
-
-    const viewDoc = (doc: Doc) => {
-        setViewingDoc(doc)
-        setIsEdit(false)
-    }
+    const {comments, fetchComments} = useCommentsStore();
 
 
     useEffect(() => {
@@ -51,32 +26,88 @@ export const DocsPage = () => {
             void fetchDocs(currentTeamspaceId);
     }, [currentTeamspaceId, fetchDocs]);
 
+
+    const deleteDocEvent = (doc: Doc) => {
+        if (currentTeamspaceId) {
+            void deleteDoc(currentTeamspaceId, doc.id)
+        }
+    }
+
+    const viewDocEvent = (doc: Doc) => {
+        if (currentTeamspaceId) {
+            void fetchComments(currentTeamspaceId, 'docs', doc.id)
+            setViewingDoc(doc)
+        }
+    }
+
+    const editDoc = (doc: Doc) => {
+        setEditingDoc(doc)
+    }
+
+
+    const [statusFilter, setStatusFilter] = useState<DocStatus | "all">("all");
+    const [sortBy, setSortBy] = useState<SortByEnum>("name");
+    const [searchQuery, setSearchQuery] = useState("");
+    const [viewMode, setViewMode] = useState<ViewModeEnum>("grid");
+
+    const [viewingDoc, setViewingDoc] = useState<Doc | null>(null);
+    const [editingDoc, setEditingDoc] = useState<Doc | null>(null);
+
+    const [showCreateModal, setShowCreateModal] = useState(false);
+
+    const filteredDocs = filterAndSortItems(docs, docConfig, {
+        searchQuery: searchQuery,
+        docStatus: statusFilter,
+        sortBy: sortBy,
+    });
+
+    const closeHandler = () => {
+        setShowCreateModal(false);
+        setEditingDoc(null);
+        setViewingDoc(null)
+        clearCurrentDoc();
+    }
+
     return (
         <div className="twg-docs-manager">
             <Header title="Docs" filteredCount={filteredDocs.length} totalCount={docs.length} viewMode={viewMode}
-                    onViewModeChange={setViewMode} onCreateClick={function (): void {
-                throw new Error("Function not implemented.");
-            }}/>
+                    onViewModeChange={setViewMode} onCreateClick={() => setShowCreateModal(true)}/>
 
             <Filters searchQuery={searchQuery} setSearchQuery={setSearchQuery} docStatusFilter={statusFilter}
                      setDocStatusFilter={setStatusFilter} sortBy={sortBy} setSortBy={setSortBy}/>
 
             <DocsList docs={filteredDocs} viewMode={viewMode} onEditDoc={(doc: Doc) => editDoc(doc)}
-                      onViewDoc={(doc: Doc) => viewDoc(doc)}/>
+                      onViewDoc={(doc: Doc) => viewDocEvent(doc)} onDeleteDoc={(doc: Doc) => deleteDocEvent(doc)}/>
 
             <SlidePanel
-                isOpen={!!viewingDoc}
-                onClose={() => setViewingDoc(null)}
-                title=""
+                isOpen={showCreateModal || !!viewingDoc || !!editingDoc}
+                onClose={closeHandler}
+                title={viewingDoc ? viewingDoc.title : editingDoc ? "Edit Doc" : "New Doc"}
                 width="xl"
             >
-                {viewingDoc && (
-                    <DocViewer
-                        doc={viewingDoc}
-                        onIncrementViews={() => incrementViews(viewingDoc.id)}
-                        isEdit={isEdit}
+
+                {showCreateModal && (
+                    <DocNewForm
+                        onClose={closeHandler}
+                        onSuccess={closeHandler}
                     />
                 )}
+
+                {viewingDoc && (
+                    <DocViewForm
+                        doc={viewingDoc}
+                        comments={comments}
+                    />
+                )}
+
+                {editingDoc && (
+                    <DocEditForm
+                        doc={editingDoc}
+                        onClose={closeHandler}
+                        onSuccess={() => setEditingDoc(null)}
+                    />
+                )}
+
             </SlidePanel>
         </div>
     );

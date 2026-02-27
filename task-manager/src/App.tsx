@@ -9,19 +9,29 @@ import {TasksPage} from "./pages/tasks/TasksPage.tsx";
 import {MeetingsPage} from "./pages/meetings/MeetingsPage.tsx";
 import {DocsPage} from "./pages/docs/DocsPage.tsx";
 import {LoginPage} from "./pages/auth/LoginPage.tsx";
+import {AllTasksPage} from "./pages/tasks/AllTasksPage.tsx";
+import {ProtectedRoute} from "./components/ProtectedRoute.tsx";
 
 const router = createBrowserRouter([
     {
+        path: '/login',
+        element: <LoginPage/>,
+    },
+    {
         path: '/',
-        element: <AppLayout/>,
+        element: <ProtectedRoute/>,
         children: [
-            {index: true, element: <DashboardPage/>},
-            {path: 'login', element: <LoginPage/>},
-            {path: 'projects/:projectId/tasks', element: <TasksPage/>},
-            {path: 'projects', element: <ProjectsPage/>},
-            {path: 'tasks', element: <TasksPage/>},
-            {path: 'meetings', element: <MeetingsPage/>},
-            {path: 'docs', element: <DocsPage/>},
+            {
+                element: <AppLayout/>,
+                children: [
+                    {index: true, element: <DashboardPage/>},
+                    {path: 'projects/:projectId/tasks', element: <TasksPage/>},
+                    {path: 'projects', element: <ProjectsPage/>},
+                    {path: 'tasks', element: <AllTasksPage/>},
+                    {path: 'meetings', element: <MeetingsPage/>},
+                    {path: 'docs', element: <DocsPage/>},
+                ],
+            }
         ],
     },
 ])

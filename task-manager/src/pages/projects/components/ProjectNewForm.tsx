@@ -14,7 +14,7 @@ interface CreateProjectFormProps {
     onSuccess?: (project: Project) => void;
 }
 
-const CreateProjectForm: React.FC<CreateProjectFormProps> = ({onClose, onSuccess}) => {
+export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuccess}) => {
     const {createProject, loading} = useProjectsStore();
     const {currentTeamspaceId} = useTeamspacesStore();
 
@@ -171,5 +171,3 @@ const CreateProjectForm: React.FC<CreateProjectFormProps> = ({onClose, onSuccess
         </div>
     );
 };
-
-export default CreateProjectForm;

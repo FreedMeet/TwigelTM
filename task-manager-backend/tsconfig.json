@@ -50,7 +50,7 @@
   ],
   "exclude": [
     "prisma/seed.ts",
-    "prisma.config.ts",
+    "prisma.config.mjs",
     "generated",
     "node_modules",
     "dist",

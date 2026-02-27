@@ -2,6 +2,7 @@ import {FastifyInstance} from 'fastify'
 import * as controller from './meetings.controller'
 import {z} from "zod";
 import {MeetingStatus, MeetingType, RecurringPattern} from "../../../generated/prisma/enums";
+import commentRoutes from "../comments/comments.routes";
 
 export const createMeetingSchema = z.object({
     title: z.string().min(1),
@@ -31,4 +32,6 @@ export default async function meetingsRoutes(app: FastifyInstance) {
     app.post('/', controller.createMeeting)
     app.patch('/:meetingId', controller.updateMeeting)
     app.delete('/:meetingId', controller.deleteMeeting)
+
+    app.register(commentRoutes, { prefix: '/:meetingId/comments' })
 }

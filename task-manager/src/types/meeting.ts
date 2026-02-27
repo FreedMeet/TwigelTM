@@ -1,4 +1,4 @@
-import type {MeetingStatus, MeetingType} from "./enums.ts";
+import type {MeetingPattern, MeetingStatus, MeetingType} from "./enums.ts";
 import type {UserProfile} from "./user.ts";
 import type {Attachment} from "./attachment.ts";
 import type {TagOnEntity} from "./tag.ts";
@@ -21,7 +21,7 @@ export interface Meeting {
     createdAt: Date;
     updatedAt: Date;
     isRecurring: boolean;
-    recurringPattern?: MeetingType;
+    recurringPattern?: MeetingPattern;
     reminderMinutes: number;
     isFavorite: boolean;
     tags: TagOnEntity[];
