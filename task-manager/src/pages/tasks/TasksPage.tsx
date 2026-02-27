@@ -16,6 +16,7 @@ import {taskConfig} from "../../lib/filtersConfigs.ts"
 import {formatDate} from "../../utils/formatDate.ts"
 import type {Task} from "../../types/task.ts"
 import type {Priority, SortByEnum, Status} from "../../types/enums.ts"
+import {useCommentsStore} from "../../stores/commentsStore.ts";
 
 export const TasksPage = () => {
     const {projectId} = useParams<{ projectId: string }>()
@@ -34,6 +35,8 @@ export const TasksPage = () => {
     const [statusFilter, setStatusFilter] = useState<Status | "all">("all")
     const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all")
     const [sortBy, setSortBy] = useState<SortByEnum>("priority")
+
+    const {comments} = useCommentsStore()
 
     useEffect(() => {
         if (!currentTeamspaceId || !projectId) return
@@ -134,6 +137,7 @@ export const TasksPage = () => {
                     <TaskDetail
                         task={viewingTask}
                         projectName={currentProject?.name}
+                        comments={comments}
                     />
                 )}
             </SlidePanel>

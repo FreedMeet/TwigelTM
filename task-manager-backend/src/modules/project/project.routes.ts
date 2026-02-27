@@ -4,6 +4,7 @@ import taskRoutes from "../task/task.routes";
 import {z} from "zod";
 import {Priority, Status} from "../../../generated/prisma/enums";
 import commentRoutes from "../comments/comments.routes";
+import {attachmentRoutes} from "../attachments/attachment.routes";
 
 export const createProjectSchema = z.object({
     name: z.string().min(1),
@@ -35,4 +36,5 @@ export default async function projectRoutes(app: FastifyInstance) {
     })
 
     app.register(commentRoutes, { prefix: '/:projectId/comments' })
+    app.register(attachmentRoutes('project', 'projectId'), { prefix: '/:projectId/attachments' })
 }

@@ -9,4 +9,9 @@ declare module 'fastify' {
     interface FastifyInstance {
         prisma: PrismaClient
     }
+
+    interface FastifyContextConfig {
+        entity?: import('../modules/attachments/attachment.routes').EntityType
+        paramName?: string
+    }
 }

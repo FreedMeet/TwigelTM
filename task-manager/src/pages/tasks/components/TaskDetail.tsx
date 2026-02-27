@@ -6,14 +6,18 @@ import {ReadOnlyField} from "../../../components/FieldWrapper.tsx"
 import {getPriorityConfig, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx"
 import {formatDate} from "../../../utils/formatDate.ts";
 import {ProjectTask} from "../../projects/components/ProjectTask.tsx";
+import {CommentsSection} from "../../../components/CommentSection.tsx";
+import type {Comment} from "../../../types/comment.ts";
+import {Attachments} from "../../../components/Attachments/Attachments.tsx";
 
 
 type Props = {
     task: Task
     projectName?: string
+    comments?: Comment[]
 }
 
-export const TaskDetail: FC<Props> = ({task, projectName}) => {
+export const TaskDetail: FC<Props> = ({task, projectName, comments}) => {
     const [isFavorite, setIsFavorite] = useState(false)
 
     return (
@@ -151,6 +155,16 @@ export const TaskDetail: FC<Props> = ({task, projectName}) => {
                                 />
                             </div>
                         ))}
+                    />
+                )}
+
+                <Attachments entity="tasks" entityId={task.id} meta={{ projectId: task.projectId }} />
+
+                {comments && (
+                    <CommentsSection
+                        entity="tasks"
+                        entityId={task.id}
+                        meta={{ projectId: task.projectId }}
                     />
                 )}
             </div>

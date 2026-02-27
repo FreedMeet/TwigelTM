@@ -1,13 +1,14 @@
 import {useState, useEffect, useRef} from "react";
 import type {Comment} from "../types/comment.ts";
-import type {EntityType} from "../api/comments.ts";
+import type {CommentMeta, EntityType} from "../api/comments.ts";
 import {useCommentsStore} from "../stores/commentsStore.ts";
 import {useTeamspacesStore} from "../stores/teamspacesStore.ts";
+import {useAuthStore} from "../stores/authStore.ts";
 
 interface CommentsSectionProps {
     entity: EntityType;
     entityId: number;
-    currentUserId: number;
+    meta?: CommentMeta
 }
 
 function timeAgo(date: Date | string): string {
@@ -70,7 +71,7 @@ function CommentItem({
 
             <div className="twg-comment-body">
                 <div className="twg-comment-meta">
-                    <span className="twg-comment-author">{comment.author.email}</span>
+                    <span className="twg-comment-author">{comment.author.username}</span>
                     <span className="twg-comment-time">{timeAgo(comment.createdAt)}</span>
 
                     {isOwn && showActions && !editing && (
@@ -135,22 +136,23 @@ function CommentItem({
     );
 }
 
-export function CommentsSection({entity, entityId, currentUserId}: CommentsSectionProps) {
+export function CommentsSection({entity, entityId, meta}: CommentsSectionProps) {
     const {comments, loading, fetchComments, createComment, updateComment, deleteComment} = useCommentsStore();
     const {currentTeamspaceId} = useTeamspacesStore();
+    const {user} = useAuthStore();
     const [text, setText] = useState("");
     const [focused, setFocused] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {
         if (currentTeamspaceId) {
-            void fetchComments(currentTeamspaceId, entity, entityId);
+            void fetchComments(currentTeamspaceId, entity, entityId, meta);
         }
-    }, [currentTeamspaceId, entity, entityId]);
+    }, [currentTeamspaceId, entity, entityId, fetchComments]);
 
     const handleSubmit = async () => {
         if (!text.trim() || !currentTeamspaceId) return;
-        await createComment(currentTeamspaceId, entity, entityId, {text: text.trim()});
+        await createComment(currentTeamspaceId, entity, entityId, {text: text.trim()}, meta);
         setText("");
         setFocused(false);
     };
@@ -166,13 +168,13 @@ export function CommentsSection({entity, entityId, currentUserId}: CommentsSecti
 
     const handleDelete = (commentId: number) => {
         if (currentTeamspaceId) {
-            void deleteComment(currentTeamspaceId, entity, entityId, commentId);
+            void deleteComment(currentTeamspaceId, entity, entityId, commentId, meta);
         }
     };
 
     const handleUpdate = (commentId: number, newText: string) => {
         if (currentTeamspaceId) {
-            void updateComment(currentTeamspaceId, entity, entityId, commentId, {text: newText});
+            void updateComment(currentTeamspaceId, entity, entityId, commentId, {text: newText}, meta);
         }
     };
 
@@ -227,7 +229,6 @@ export function CommentsSection({entity, entityId, currentUserId}: CommentsSecti
                 )}
             </div>
 
-            {/* Comment list */}
             <div className="twg-comments-list">
                 {loading && comments.length === 0 && (
                     <div className="twg-comments-empty">
@@ -245,290 +246,16 @@ export function CommentsSection({entity, entityId, currentUserId}: CommentsSecti
                     </div>
                 )}
 
-                {comments.map(comment => (
+                {user && comments.map(comment => (
                     <CommentItem
                         key={comment.id}
                         comment={comment}
-                        currentUserId={currentUserId}
+                        currentUserId={user.id}
                         onDelete={handleDelete}
                         onUpdate={handleUpdate}
                     />
                 ))}
             </div>
-
-            <style>{`
-                .twg-comments-section {
-                    display: flex;
-                    flex-direction: column;
-                    gap: var(--twg-space-4);
-                }
-
-                .twg-comments-header {
-                    display: flex;
-                    align-items: center;
-                    gap: var(--twg-space-2);
-                    padding-bottom: var(--twg-space-3);
-                    border-bottom: 1px solid var(--twg-border-subtle);
-                }
-
-                .twg-comments-title {
-                    display: flex;
-                    align-items: center;
-                    gap: var(--twg-space-2);
-                    font-size: var(--twg-font-size-sm);
-                    font-weight: var(--twg-font-weight-semibold);
-                    color: var(--twg-text);
-                }
-
-                .twg-comments-count {
-                    font-size: var(--twg-font-size-xs);
-                    font-weight: var(--twg-font-weight-medium);
-                    color: var(--twg-text-tertiary);
-                    background: var(--twg-bg-tertiary);
-                    padding: 1px 7px;
-                    border-radius: 10px;
-                }
-
-                .twg-comments-list {
-                    display: flex;
-                    flex-direction: column;
-                    gap: var(--twg-space-1);
-                }
-
-                .twg-comments-empty {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    gap: var(--twg-space-2);
-                    padding: var(--twg-space-8) 0;
-                    color: var(--twg-text-tertiary);
-                    font-size: var(--twg-font-size-sm);
-                }
-
-                /* Comment item */
-                .twg-comment-item {
-                    display: flex;
-                    gap: var(--twg-space-3);
-                    padding: var(--twg-space-3);
-                    border-radius: var(--twg-radius-lg);
-                    transition: background var(--twg-transition-fast);
-                }
-
-                .twg-comment-item:hover {
-                    background: var(--twg-bg-hover);
-                }
-
-                .twg-comment-avatar {
-                    flex-shrink: 0;
-                    width: 28px;
-                    height: 28px;
-                    border-radius: 50%;
-                    background: var(--twg-blue-bg);
-                    color: var(--twg-blue);
-                    font-size: 11px;
-                    font-weight: var(--twg-font-weight-semibold);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    margin-top: 1px;
-                }
-
-                .twg-comment-body {
-                    flex: 1;
-                    min-width: 0;
-                }
-
-                .twg-comment-meta {
-                    display: flex;
-                    align-items: center;
-                    gap: var(--twg-space-2);
-                    margin-bottom: var(--twg-space-1);
-                }
-
-                .twg-comment-author {
-                    font-size: var(--twg-font-size-xs);
-                    font-weight: var(--twg-font-weight-semibold);
-                    color: var(--twg-text);
-                }
-
-                .twg-comment-time {
-                    font-size: var(--twg-font-size-xs);
-                    color: var(--twg-text-tertiary);
-                }
-
-                .twg-comment-actions {
-                    display: flex;
-                    align-items: center;
-                    gap: var(--twg-space-1);
-                    margin-left: auto;
-                }
-
-                .twg-comment-action-btn {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    width: 24px;
-                    height: 24px;
-                    border: none;
-                    background: transparent;
-                    color: var(--twg-text-tertiary);
-                    border-radius: var(--twg-radius-md);
-                    cursor: pointer;
-                    transition: all var(--twg-transition-fast);
-                    padding: 0;
-                }
-
-                .twg-comment-action-btn:hover {
-                    background: var(--twg-bg-selected);
-                    color: var(--twg-text);
-                }
-
-                .twg-comment-action-delete:hover {
-                    background: rgba(239, 68, 68, 0.1);
-                    color: #ef4444;
-                }
-
-                .twg-comment-text {
-                    font-size: var(--twg-font-size-sm);
-                    color: var(--twg-text);
-                    margin: 0;
-                    line-height: var(--twg-line-height-relaxed);
-                    white-space: pre-wrap;
-                    word-break: break-word;
-                }
-
-                /* Edit mode */
-                .twg-comment-edit {
-                    display: flex;
-                    flex-direction: column;
-                    gap: var(--twg-space-2);
-                }
-
-                .twg-comment-edit-textarea {
-                    width: 100%;
-                    padding: var(--twg-space-2) var(--twg-space-3);
-                    font-size: var(--twg-font-size-sm);
-                    font-family: var(--twg-font-family);
-                    color: var(--twg-text);
-                    background: var(--twg-bg);
-                    border: 1px solid var(--twg-blue);
-                    border-radius: var(--twg-radius-md);
-                    box-shadow: 0 0 0 2px var(--twg-blue-bg);
-                    resize: none;
-                    outline: none;
-                    line-height: var(--twg-line-height-relaxed);
-                }
-
-                .twg-comment-edit-actions {
-                    display: flex;
-                    justify-content: flex-end;
-                    gap: var(--twg-space-2);
-                }
-
-                /* Input area */
-                .twg-comment-input-wrap {
-                    border: 1px solid var(--twg-border);
-                    border-radius: var(--twg-radius-lg);
-                    overflow: hidden;
-                    transition: border-color var(--twg-transition-fast), box-shadow var(--twg-transition-fast);
-                    background: var(--twg-bg);
-                }
-
-                .twg-comment-input-wrap.focused {
-                    border-color: var(--twg-blue);
-                    box-shadow: 0 0 0 2px var(--twg-blue-bg);
-                }
-
-                .twg-comment-textarea {
-                    width: 100%;
-                    padding: var(--twg-space-3) var(--twg-space-4);
-                    font-size: var(--twg-font-size-sm);
-                    font-family: var(--twg-font-family);
-                    color: var(--twg-text);
-                    background: transparent;
-                    border: none;
-                    outline: none;
-                    resize: none;
-                    line-height: var(--twg-line-height-relaxed);
-                    display: block;
-                    transition: height var(--twg-transition-fast);
-                }
-
-                .twg-comment-textarea::placeholder {
-                    color: var(--twg-text-disabled);
-                }
-
-                .twg-comment-input-footer {
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    padding: var(--twg-space-2) var(--twg-space-3);
-                    border-top: 1px solid var(--twg-border-subtle);
-                    background: var(--twg-bg-secondary);
-                }
-
-                .twg-comment-hint {
-                    font-size: var(--twg-font-size-xs);
-                    color: var(--twg-text-disabled);
-                }
-
-                .twg-comment-input-actions {
-                    display: flex;
-                    align-items: center;
-                    gap: var(--twg-space-2);
-                }
-
-                /* Buttons */
-                .twg-btn {
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: var(--twg-space-2);
-                    border: none;
-                    border-radius: var(--twg-radius-md);
-                    font-family: var(--twg-font-family);
-                    font-weight: var(--twg-font-weight-medium);
-                    cursor: pointer;
-                    transition: all var(--twg-transition-fast);
-                    white-space: nowrap;
-                }
-
-                .twg-btn:disabled {
-                    opacity: 0.4;
-                    cursor: not-allowed;
-                }
-
-                .twg-btn-sm {
-                    font-size: var(--twg-font-size-xs);
-                    padding: var(--twg-space-1) var(--twg-space-3);
-                    height: 28px;
-                }
-
-                .twg-btn-xs {
-                    font-size: var(--twg-font-size-xs);
-                    padding: 2px var(--twg-space-2);
-                    height: 24px;
-                }
-
-                .twg-btn-primary {
-                    background: var(--twg-blue);
-                    color: #fff;
-                }
-
-                .twg-btn-primary:hover:not(:disabled) {
-                    background: var(--twg-blue-hover);
-                }
-
-                .twg-btn-ghost {
-                    background: transparent;
-                    color: var(--twg-text-secondary);
-                }
-
-                .twg-btn-ghost:hover:not(:disabled) {
-                    background: var(--twg-bg-selected);
-                    color: var(--twg-text);
-                }
-            `}</style>
         </div>
     );
 }

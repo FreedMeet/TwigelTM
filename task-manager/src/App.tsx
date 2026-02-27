@@ -11,6 +11,8 @@ import {DocsPage} from "./pages/docs/DocsPage.tsx";
 import {LoginPage} from "./pages/auth/LoginPage.tsx";
 import {AllTasksPage} from "./pages/tasks/AllTasksPage.tsx";
 import {ProtectedRoute} from "./components/ProtectedRoute.tsx";
+import {NotificationContainer} from "./layouts/notification/NotificationSystem.tsx";
+import {NotificationProvider} from "./layouts/notification/components/NotificationContext.tsx";
 
 const router = createBrowserRouter([
     {
@@ -37,5 +39,10 @@ const router = createBrowserRouter([
 ])
 
 export const App = () => {
-    return <RouterProvider router={router}/>
+    return (
+        <NotificationProvider>
+            <RouterProvider router={router}/>
+            <NotificationContainer/>
+        </NotificationProvider>
+    );
 }

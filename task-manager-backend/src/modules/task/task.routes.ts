@@ -3,6 +3,7 @@ import * as controller from './task.controller'
 import {z} from "zod";
 import {Priority, Status} from "../../../generated/prisma/enums";
 import commentRoutes from "../comments/comments.routes";
+import {attachmentRoutes} from "../attachments/attachment.routes";
 
 
 export const createTaskSchema = z.object({
@@ -32,5 +33,6 @@ export default async function taskRoutes(app: FastifyInstance) {
     app.patch('/:taskId', controller.updateTask)
     app.delete('/:taskId', controller.deleteTask)
 
-    app.register(commentRoutes, { prefix: '/:taskId/comments' })
+    app.register(commentRoutes, {prefix: '/:taskId/comments'})
+    app.register(attachmentRoutes('task', 'taskId'), {prefix: '/:taskId/attachments'})
 }

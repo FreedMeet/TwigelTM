@@ -1,5 +1,8 @@
 import type {DocStatus, DocType, MeetingPattern, MeetingStatus, MeetingType, Priority, Status} from "../types/enums.ts";
-import {Calendar, CheckCircle, Circle, MapPin, Phone, Users, Video} from "lucide-react";
+import {
+    Archive, Calendar, CheckCircle, Circle, Code2, FileSpreadsheet,
+    FileText, MapPin, Music, Phone, Users, Video, Image, File
+} from "lucide-react";
 
 export const getPriorityConfig = (priority: Priority) => {
     switch (priority) {
@@ -206,4 +209,30 @@ export const calcReadingTime = (words: number, wpm = 200, factor = 1) => {
     if (!Number.isFinite(words) || words <= 0) return 0;
 
     return (words / wpm) * factor;
+}
+
+export function getFileIcon(type: string): React.ReactNode {
+    const t = type.toLowerCase()
+
+    if (t.startsWith('image/')) return <Image size={16}/>
+    if (t === 'application/pdf') return <FileText size={16}/>
+    if (t.includes('word') || t.includes('document')) return <FileText size={16}/>
+    if (t.includes('sheet') || t.includes('excel') || t.includes('csv')) return <FileSpreadsheet size={16}/>
+    if (t.includes('zip') || t.includes('rar') || t.includes('7z') || t.includes('archive')) return <Archive size={16}/>
+    if (t.startsWith('video/')) return <Video size={16}/>
+    if (t.startsWith('audio/')) return <Music size={16}/>
+    if (t.includes('text/') || t.includes('javascript') || t.includes('json') || t.includes('xml')) return <Code2
+        size={16}/>
+    return <File size={16}/>
+}
+
+export function getFileColor(type: string): string {
+    const t = type.toLowerCase()
+    if (t.startsWith('image/')) return 'var(--twg-purple)'
+    if (t === 'application/pdf') return '#ef4444'
+    if (t.includes('word') || t.includes('document')) return 'var(--twg-blue)'
+    if (t.includes('sheet') || t.includes('excel') || t.includes('csv')) return 'var(--twg-green)'
+    if (t.startsWith('video/')) return 'var(--twg-orange)'
+    if (t.startsWith('audio/')) return 'var(--twg-purple)'
+    return 'var(--twg-text-tertiary)'
 }

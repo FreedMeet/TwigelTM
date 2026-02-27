@@ -15,6 +15,7 @@ import {formatDate} from "../../utils/formatDate.ts"
 import type {Task} from "../../types/task.ts"
 import type {Project} from "../../types/project.ts"
 import type {Priority, SortByEnum, Status} from "../../types/enums.ts"
+import {useCommentsStore} from "../../stores/commentsStore.ts";
 
 export const AllTasksPage = () => {
     const {fetchProjects} = useProjectsStore()
@@ -33,6 +34,7 @@ export const AllTasksPage = () => {
     const [groupedTasks, setGroupedTasks] = useState<{ project: Project; tasks: Task[] }[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const {comments} = useCommentsStore()
 
     useEffect(() => {
         if (!currentTeamspaceId) return
@@ -168,6 +170,7 @@ export const AllTasksPage = () => {
                 ) : viewingTask && (
                     <TaskDetail
                         task={viewingTask}
+                        comments={comments}
                     />
                 )}
             </SlidePanel>

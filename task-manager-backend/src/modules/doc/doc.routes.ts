@@ -3,6 +3,7 @@ import * as controller from './doc.controller'
 import {z} from "zod";
 import {DocStatus, DocType} from "../../../generated/prisma/enums";
 import commentRoutes from "../comments/comments.routes";
+import {attachmentRoutes} from "../attachments/attachment.routes";
 
 export const createDocSchema = z.object({
     title: z.string().min(1),
@@ -27,4 +28,5 @@ export default async function docsRoutes(app: FastifyInstance) {
     app.delete('/:docId', controller.deleteDoc)
 
     app.register(commentRoutes, { prefix: '/:docId/comments' })
+    app.register(attachmentRoutes('doc', 'docId'), { prefix: '/:docId/attachments' })
 }

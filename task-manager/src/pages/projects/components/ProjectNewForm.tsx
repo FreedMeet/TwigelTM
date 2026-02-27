@@ -5,6 +5,7 @@ import {useTeamspacesStore} from "../../../stores/teamspacesStore.ts";
 import type {CreateProjectDto} from "../../../api/projects.ts";
 import type {Project} from "../../../types/project.ts";
 import type {Priority, Status} from "../../../types/enums.ts";
+import {useNotifications} from "../../../layouts/notification/components/NotificationContext.tsx";
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
@@ -17,6 +18,7 @@ interface CreateProjectFormProps {
 export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuccess}) => {
     const {createProject, loading} = useProjectsStore();
     const {currentTeamspaceId} = useTeamspacesStore();
+    const { addNotification } = useNotifications();
 
     const [formData, setFormData] = useState({
         name: '',
@@ -48,6 +50,12 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
 
         const created = await createProject(currentTeamspaceId, dto);
         if (created) {
+            addNotification({
+                type: 'success',
+                title: 'Project Created',
+                message: `Project "${formData.name}" has been created successfully.`,
+                metadata: { projectId: `${created.id}` }
+            });
             onSuccess?.(created);
             onClose();
         }

@@ -5,10 +5,10 @@ import {ReadOnlyField} from "../../../components/FieldWrapper.tsx";
 import {ProjectTask} from "./ProjectTask.tsx";
 import {formatDate} from "../../../utils/formatDate.ts";
 import {Link} from "react-router-dom";
-import type {Attachment} from "../../../types/attachment.ts";
 import {getPriorityConfig, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx";
 import {CommentsSection} from "../../../components/CommentSection.tsx";
 import type {Comment} from "../../../types/comment.ts";
+import {Attachments} from "../../../components/Attachments/Attachments.tsx";
 
 interface ProjectViewProps {
     project: Project;
@@ -17,7 +17,6 @@ interface ProjectViewProps {
 }
 
 const ProjectView: React.FC<ProjectViewProps> = ({project, tasks, comments}) => {
-    const attachments: Attachment[] = project.attachments || [];
 
     const formatCurrency = (value: number) =>
         value > 0 ? `${value.toLocaleString('uk-UA')} ₴` : '—';
@@ -73,24 +72,10 @@ const ProjectView: React.FC<ProjectViewProps> = ({project, tasks, comments}) => 
                         }
                     />
                 </div>
-
-                <div className="twg-attachments-readonly">
-                    {attachments.length === 0 ? (
-                        <p className="text-gray-500">No attachments</p>
-                    ) : (
-                        <ul className="list-disc pl-5 space-y-1">
-                            {attachments.map((att) => (
-                                <li key={att.id || att.name}>
-                                    {att.name} {att.size ? `(${Math.round(att.size / 1024)} KB)` : ''}
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
             </div>
 
             {tasks && (
-                <div className="twg-form-section twg-mt-4">
+                <div className="twg-form-section twg-mt-4 twg-mb-2">
                     <h3 className="twg-form-section-title flex items-center gap-3">
                         Tasks
                         <Link className="twg-auth-switch-link" to={`/projects/${project.id}/tasks`}>View All</Link>
@@ -113,11 +98,12 @@ const ProjectView: React.FC<ProjectViewProps> = ({project, tasks, comments}) => 
                 </div>
             )}
 
+            <Attachments entity="projects" entityId={project.id} />
+
             {comments && (
                 <CommentsSection
                     entity="projects"
                     entityId={project.id}
-                    currentUserId={1}
                 />
             )}
 

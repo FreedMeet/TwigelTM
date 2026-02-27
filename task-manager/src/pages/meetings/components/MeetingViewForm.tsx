@@ -10,6 +10,7 @@ import {
 import {formatDate} from "../../../utils/formatDate.ts";
 import {CommentsSection} from "../../../components/CommentSection.tsx";
 import type {Comment} from "../../../types/comment.ts";
+import {Attachments} from "../../../components/Attachments/Attachments.tsx";
 
 export const MeetingViewForm: FC<{ meeting: Meeting, comments?: Comment[] }> = ({meeting, comments}) => {
 
@@ -96,12 +97,12 @@ export const MeetingViewForm: FC<{ meeting: Meeting, comments?: Comment[] }> = (
                                    icon="timer"/>
                 </div>
 
+                <Attachments entity="meetings" entityId={meeting.id} />
 
                 {comments && (
                     <CommentsSection
                         entity="meetings"
                         entityId={meeting.id}
-                        currentUserId={1}
                     />
                 )}
             </div>

@@ -2,6 +2,7 @@
 # IDE (WebStorm / JetBrains)
 # ======================
 .idea/
+task-manager-backend/uploads
 *.iml
 
 # ======================

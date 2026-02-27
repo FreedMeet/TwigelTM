@@ -4,6 +4,5 @@ export interface Attachment {
     url: string;
     type: string;
     size: number;
-    uploadedAt: Date;
-    uploadedBy: string;
+    createdAt: Date;
 }

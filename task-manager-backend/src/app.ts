@@ -10,6 +10,8 @@ import userRoutes from "./modules/user/user.routes";
 export function buildApp() {
     const app = Fastify({logger: true})
 
+    app.register(import('./plugins/multipart'))
+
     app.register(cors, {
         origin: true,
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],

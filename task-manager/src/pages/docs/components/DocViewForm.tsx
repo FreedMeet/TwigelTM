@@ -5,6 +5,7 @@ import {ReadOnlyField} from "../../../components/FieldWrapper.tsx";
 import {getDocStatusConfig, getDocTypeConfig} from "../../../utils/utilities.tsx";
 import type {Comment} from "../../../types/comment";
 import {CommentsSection} from "../../../components/CommentSection.tsx";
+import {Attachments} from "../../../components/Attachments/Attachments.tsx";
 
 interface DocViewerProps {
     doc: Doc;
@@ -44,6 +45,15 @@ export const DocViewForm: FC<DocViewerProps> = ({doc, comments}) => {
                                className={getDocTypeConfig(doc.type).color} icon="file-type"/>
             </div>
 
+            <Attachments entity="docs" entityId={doc.id} />
+
+            {comments && (
+                <CommentsSection
+                    entity="docs"
+                    entityId={doc.id}
+                />
+            )}
+
             <ReadOnlyField
                 label="Content"
                 value={
@@ -54,15 +64,6 @@ export const DocViewForm: FC<DocViewerProps> = ({doc, comments}) => {
                 className="whitespace-pre-wrap"
                 icon="file-text"
             />
-
-
-            {comments && (
-                <CommentsSection
-                    entity="docs"
-                    entityId={doc.id}
-                    currentUserId={1}
-                />
-            )}
         </div>
     );
 };

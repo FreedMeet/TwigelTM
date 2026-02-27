@@ -23,13 +23,13 @@ export const Header: FC<Props> = ({title, filteredCount, totalCount, viewMode, o
 
             <div className="flex gap-2">
                 <button
-                    className={`twg-btn twg-btn-sm ${viewMode === "grid" ? "twg-btn-primary" : ""}`}
+                    className={`twg-btn ${viewMode === "grid" ? "twg-btn-primary" : ""}`}
                     onClick={() => onViewModeChange("grid")}
                 >
                     <LayoutGrid/>
                 </button>
                 <button
-                    className={`twg-btn twg-btn-sm ${viewMode === "list" ? "twg-btn-primary" : ""}`}
+                    className={`twg-btn ${viewMode === "list" ? "twg-btn-primary" : ""}`}
                     onClick={() => onViewModeChange("list")}
                 >
                     <LayoutList/>

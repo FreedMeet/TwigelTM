@@ -47,7 +47,7 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false, onToggleCollapse}) => {
     } = useTeamspacesStore();
 
     useEffect(() => {
-        fetchTeamspaces();
+        void fetchTeamspaces();
     }, [fetchTeamspaces]);
 
     useEffect(() => {

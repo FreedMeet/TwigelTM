@@ -23,7 +23,6 @@ export const TaskEditForm: FC<Props> = ({task, projectId, onCancel, onSuccess}) 
     const {updateTask, loading, tasks} = useTasksStore()
     const {currentTeamspaceId} = useTeamspacesStore()
 
-    // Участники проекта из самого таска
     const projectMembers = task.project?.members?.map(m => m.user) ?? []
 
     const [formData, setFormData] = useState({
