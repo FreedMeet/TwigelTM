@@ -1,7 +1,5 @@
 import React, {useState} from 'react';
 import type {Project} from "../../../types/project.ts";
-import type {Attachment} from "../../../types/attachment.ts";
-import ImageUpload from "../../../components/ImageUpload.tsx";
 import {EditableField} from "../../../components/FieldWrapper.tsx";
 import type {UpdateProjectDto} from "../../../api/projects.ts";
 import {useProjectsStore} from "../../../stores/projectsStore.ts";
@@ -38,8 +36,6 @@ const ProjectEditForm: React.FC<ProjectEditFormProps> = ({project, onClose, onSu
         tags: project.tags?.map((t) => t.tag.name).join(', ') || '',
         category: project.category || '',
     });
-
-    const [attachments, setAttachments] = useState<Attachment[]>(project.attachments || []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -167,14 +163,6 @@ const ProjectEditForm: React.FC<ProjectEditFormProps> = ({project, onClose, onSu
                             />
                         </EditableField>
                     </div>
-
-                    <ImageUpload
-                        attachments={attachments}
-                        onAttachmentsChange={setAttachments}
-                        maxFiles={10}
-                        maxFileSize={10 * 1024 * 1024}
-                        acceptedTypes={['image/*', '.pdf', '.doc', '.docx', '.txt']}
-                    />
                 </div>
 
                 <div className="twg-modal-actions">

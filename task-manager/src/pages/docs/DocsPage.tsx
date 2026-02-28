@@ -13,12 +13,15 @@ import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
 import {DocViewForm} from "./components/DocViewForm.tsx";
 import {DocNewForm} from "./components/DocNewForm.tsx";
 import {useCommentsStore} from "../../stores/commentsStore.ts";
+import {useTheme} from "../../contexts/Theme/ThemeContext.tsx";
 
 
 export const DocsPage = () => {
     const {docs, fetchDocs, clearCurrentDoc, deleteDoc} = useDocsStore();
     const {currentTeamspaceId} = useTeamspacesStore();
     const {comments, fetchComments} = useCommentsStore();
+
+    const { theme } = useTheme();
 
 
     useEffect(() => {
@@ -90,6 +93,7 @@ export const DocsPage = () => {
                     <DocNewForm
                         onClose={closeHandler}
                         onSuccess={closeHandler}
+                        theme={theme}
                     />
                 )}
 
@@ -97,6 +101,7 @@ export const DocsPage = () => {
                     <DocViewForm
                         doc={viewingDoc}
                         comments={comments}
+                        theme={theme}
                     />
                 )}
 
@@ -105,6 +110,7 @@ export const DocsPage = () => {
                         doc={editingDoc}
                         onClose={closeHandler}
                         onSuccess={() => setEditingDoc(null)}
+                        theme={theme}
                     />
                 )}
 

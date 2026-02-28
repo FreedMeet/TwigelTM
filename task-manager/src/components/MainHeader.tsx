@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search, Settings, User, Moon, Sun } from 'lucide-react';
 import {NotificationBell} from "../layouts/notification/components/NotificationBell.tsx";
+import {useTheme} from "../contexts/Theme/ThemeContext.tsx";
 
 interface HeaderProps {
     onSearch?: (query: string) => void;
@@ -14,10 +15,9 @@ export const MainHeader: React.FC<HeaderProps> = ({
                                                        onSearch,
                                                        onSettingsClick,
                                                        onProfileClick,
-                                                       onThemeToggle,
-                                                       isDarkTheme = false
                                                    }) => {
     const [searchQuery, setSearchQuery] = useState('');
+    const { theme, toggleTheme } = useTheme();
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const query = e.target.value;
@@ -43,10 +43,10 @@ export const MainHeader: React.FC<HeaderProps> = ({
             <div className="twg-header-right">
                 <button
                     className="twg-btn twg-btn-ghost twg-btn-sm"
-                    onClick={onThemeToggle}
-                    title={isDarkTheme ? 'Switch to light theme' : 'Switch to dark theme'}
+                    onClick={toggleTheme}
+                    title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
                 >
-                    {isDarkTheme ? <Sun size={16} /> : <Moon size={16} />}
+                    {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
                 </button>
 
                 <NotificationBell />

@@ -16,13 +16,15 @@ import {
 import type {DocStatus, DocType} from "../../../types/enums.ts";
 import type {CreateDocDto} from "../../../api/docs.ts";
 import type {Doc} from "../../../types/doc";
+import type {Theme} from "../../../contexts/Theme/theme.utils.ts";
 
 interface DocNewFormProps {
     onClose: () => void;
     onSuccess?: (doc: Doc) => void;
+    theme: Theme
 }
 
-export const DocNewForm: FC<DocNewFormProps> = ({onClose, onSuccess}) => {
+export const DocNewForm: FC<DocNewFormProps> = ({onClose, onSuccess, theme}) => {
     const TYPE_OPTIONS: DocType[] = ["page", "document", "note"];
     const STATUS_OPTIONS: DocStatus[] = ["draft", "published", "archived"];
 
@@ -136,7 +138,7 @@ export const DocNewForm: FC<DocNewFormProps> = ({onClose, onSuccess}) => {
                     <EditableField label="Content *" icon="file-text">
                         <div
                             className="twg-doc-viewer-body"
-                            data-color-mode="light"
+                            data-color-mode={theme}
                         >
                             <MDEditor
                                 value={formData.content}

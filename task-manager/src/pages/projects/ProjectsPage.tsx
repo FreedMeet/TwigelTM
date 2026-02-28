@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {useProjectsStore} from "../../stores/projectsStore";
 import type {Project} from "../../types/project";
 import ProjectsEmptyState from "./components/ProjectsEmptyState";
@@ -30,20 +30,24 @@ export const ProjectsPage = () => {
     const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all");
     const [sortBy, setSortBy] = useState<SortByEnum>("priority");
 
+
     const {currentTeamspaceId} = useTeamspacesStore();
     const {comments, fetchComments} = useCommentsStore();
 
-    const filteredProjects = filterAndSortItems(projects, projectConfig, {
-        searchQuery: searchQuery,
-        status: statusFilter,
-        priority: priorityFilter,
-        sortBy: sortBy,
-    });
+    const filteredProjects = useMemo(() => {
+        return filterAndSortItems(projects, projectConfig, {
+            searchQuery: searchQuery,
+            status: statusFilter,
+            priority: priorityFilter,
+            sortBy: sortBy,
+        });
+    }, [projects, searchQuery, statusFilter, priorityFilter, sortBy])
 
-    const urgentTasks = filterAndSortItems(tasks, taskConfig, {
-        priority: "urgent",
-        status: "in_progress"
-    })
+    const filtredTasks = useMemo(() => {
+        return filterAndSortItems(tasks, taskConfig, {
+            sortBy: 'priority'
+        })
+    }, [tasks])
 
     const viewProjectEvent = (project: Project) => {
         if (currentTeamspaceId) {
@@ -63,10 +67,6 @@ export const ProjectsPage = () => {
         if (currentTeamspaceId)
             void fetchProjects(currentTeamspaceId);
     }, [currentTeamspaceId, fetchProjects]);
-
-    useEffect(() => {
-        console.log(comments)
-    }, [comments]);
 
 
     return (
@@ -128,7 +128,7 @@ export const ProjectsPage = () => {
                 {viewingProject && (
                     <ProjectView
                         project={viewingProject}
-                        tasks={urgentTasks}
+                        tasks={filtredTasks}
                         comments={comments}
                     />
                 )}

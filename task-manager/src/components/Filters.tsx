@@ -52,7 +52,7 @@ export const Filters: FC<FiltersProps> = ({
 
 
             {statusFilter && setStatusFilter &&
-                <select
+                <select className="twg-filter-select"
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as Status | "all")}
                 >
@@ -66,7 +66,7 @@ export const Filters: FC<FiltersProps> = ({
             }
 
             {priorityFilter && setPriorityFilter &&
-                <select
+                <select className="twg-filter-select"
                     value={priorityFilter}
                     onChange={(e) => setPriorityFilter(e.target.value as Priority | "all")}
                 >
@@ -79,7 +79,7 @@ export const Filters: FC<FiltersProps> = ({
             }
 
             {meetingsFilter && setMeetingsFilter &&
-                <select
+                <select className="twg-filter-select"
                     value={meetingsFilter}
                     onChange={(e) => setMeetingsFilter(e.target.value as MeetingStatus | "all")}
                 >
@@ -92,7 +92,7 @@ export const Filters: FC<FiltersProps> = ({
             }
 
             {docStatusFilter && setDocStatusFilter &&
-                <select
+                <select className="twg-filter-select"
                     value={priorityFilter}
                     onChange={(e) => setDocStatusFilter(e.target.value as DocStatus | "all")}
                 >
@@ -103,7 +103,7 @@ export const Filters: FC<FiltersProps> = ({
                 </select>
             }
 
-            <select
+            <select className="twg-filter-select"
                 value={sortBy}
                 onChange={(e) =>
                     setSortBy(e.target.value as SortByEnum)

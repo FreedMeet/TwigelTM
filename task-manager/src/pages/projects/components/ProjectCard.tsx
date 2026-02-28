@@ -1,6 +1,9 @@
 import {Calendar, Edit, Eye, Trash2, Users} from "lucide-react";
 import type {Project} from "../../../types/project.ts";
-import {getPriorityConfig, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx";
+import {getPriorityConfig, getProjectProgress, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx";
+import {useMemo} from "react";
+import {filterAndSortItems} from "../../../utils/filterAndSort.ts";
+import {taskConfig} from "../../../lib/filtersConfigs.ts";
 
 type Props = {
     project: Project;
@@ -10,12 +13,16 @@ type Props = {
 };
 
 export default function ProjectCard({project, onEdit, onView, onDelete}: Props) {
-    const getProgressPercentage = (progress: number) => Math.round(progress);
-
     const formatDate = (date?: Date | string) => {
         if (!date) return null;
         return new Date(date).toLocaleDateString();
     };
+
+    const doneTasks = useMemo(() => {
+        return filterAndSortItems(project.tasks, taskConfig, {
+            status: "done"
+        })
+    }, [project.tasks])
 
     return (
         <div className="twg-project-card">
@@ -40,11 +47,11 @@ export default function ProjectCard({project, onEdit, onView, onDelete}: Props) 
                         <div className="twg-progress-bar">
                             <div
                                 className="twg-progress-fill"
-                                style={{width: `${project.progress}%`}}
+                                style={{width: `${getProjectProgress(project.tasks.length, doneTasks.length)}%`}}
                             />
                         </div>
                         <span className="twg-progress-text">
-              {getProgressPercentage(project.progress)}%
+              {getProjectProgress(project.tasks.length, doneTasks.length)}%
             </span>
                     </div>
 

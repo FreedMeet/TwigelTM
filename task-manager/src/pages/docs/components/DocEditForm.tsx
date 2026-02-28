@@ -7,14 +7,16 @@ import {EditableField} from "../../../components/FieldWrapper.tsx";
 import MDEditor from "@uiw/react-md-editor";
 import {calcReadingTime, countWords, getDocStatusConfig, getDocTypeConfig} from "../../../utils/utilities.tsx";
 import type {DocStatus, DocType} from "../../../types/enums.ts";
+import type {Theme} from "../../../contexts/Theme/theme.utils.ts";
 
 interface DocViewerProps {
     doc: Doc;
     onClose: () => void;
     onSuccess?: (project: Doc) => void;
+    theme: Theme
 }
 
-export const DocEditForm: FC<DocViewerProps> = ({doc, onClose, onSuccess}) => {
+export const DocEditForm: FC<DocViewerProps> = ({doc, onClose, onSuccess, theme}) => {
     const TYPE_OPTIONS: DocType[] = ['page', 'document', 'note'];
     const STATUS_OPTIONS: DocStatus[] = ['draft', 'published', 'archived'];
 
@@ -107,7 +109,7 @@ export const DocEditForm: FC<DocViewerProps> = ({doc, onClose, onSuccess}) => {
                     </EditableField>
 
                     <EditableField label="Content *" icon="file-text">
-                        <div className="twg-doc-viewer-body" data-color-mode="light">
+                        <div className="twg-doc-viewer-body" data-color-mode={theme}>
                             <MDEditor
                                 value={formData.content}
                                 onChange={(val) => setFormData((d) => ({...d, content: val || ''}))}

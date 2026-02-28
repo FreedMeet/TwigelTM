@@ -166,7 +166,7 @@ export const useMeetingsStore = create<MeetingsState>()(
             }
         },
 
-        clearCurrentProject: () => {
+        clearCurrentMeeting: () => {
             set({currentMeeting: null});
         },
     }))

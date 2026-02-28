@@ -2,13 +2,13 @@ import React from 'react';
 import type {Project} from "../../../types/project.ts";
 import type {Task} from "../../../types/task.ts";
 import {ReadOnlyField} from "../../../components/FieldWrapper.tsx";
-import {ProjectTask} from "./ProjectTask.tsx";
 import {formatDate} from "../../../utils/formatDate.ts";
-import {Link} from "react-router-dom";
 import {getPriorityConfig, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx";
 import {CommentsSection} from "../../../components/CommentSection.tsx";
 import type {Comment} from "../../../types/comment.ts";
 import {Attachments} from "../../../components/Attachments/Attachments.tsx";
+import {ListTodo} from "lucide-react";
+import {CompactTaskCard} from "../../../components/CompactTaskCard.tsx";
 
 interface ProjectViewProps {
     project: Project;
@@ -76,21 +76,18 @@ const ProjectView: React.FC<ProjectViewProps> = ({project, tasks, comments}) => 
 
             {tasks && (
                 <div className="twg-form-section twg-mt-4 twg-mb-2">
-                    <h3 className="twg-form-section-title flex items-center gap-3">
+
+                    <span className="twg-attachments-title twg-mb-2">
+                        <ListTodo size={14}/>
                         Tasks
-                        <Link className="twg-auth-switch-link" to={`/projects/${project.id}/tasks`}>View All</Link>
-                    </h3>
+                            {tasks.length > 0 && (
+                                <span className="twg-attachments-count">{tasks.length}</span>
+                            )}
+                    </span>
 
                     {tasks.length > 0 ? (
                         tasks.map(task => (
-                            <ProjectTask
-                                key={task.id}
-                                task={task}
-                                formatDate={formatDate}
-                                onViewTask={(task: Task) => console.log(task.name)}
-                                onEditTask={(task: Task) => console.log("Not implemented.", task.name)}
-                                onDeleteTask={(task: Task) => console.log("Not implemented.", task.name)}
-                            />
+                            <CompactTaskCard task={task} formatDate={formatDate} onViewTask={(task) => console.log(task)} />
                         ))
                     ) : (
                         <p className="text-gray-500">No Urgent tasks!</p>

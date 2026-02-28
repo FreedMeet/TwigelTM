@@ -6,13 +6,15 @@ import {getDocStatusConfig, getDocTypeConfig} from "../../../utils/utilities.tsx
 import type {Comment} from "../../../types/comment";
 import {CommentsSection} from "../../../components/CommentSection.tsx";
 import {Attachments} from "../../../components/Attachments/Attachments.tsx";
+import type {Theme} from "../../../contexts/Theme/theme.utils.ts";
 
 interface DocViewerProps {
     doc: Doc;
     comments?: Comment[];
+    theme: Theme
 }
 
-export const DocViewForm: FC<DocViewerProps> = ({doc, comments}) => {
+export const DocViewForm: FC<DocViewerProps> = ({doc, comments, theme}) => {
     return (
         <div className="twg-doc-viewer">
             <div className="twg-form-row twg-gap-4">
@@ -57,7 +59,7 @@ export const DocViewForm: FC<DocViewerProps> = ({doc, comments}) => {
             <ReadOnlyField
                 label="Content"
                 value={
-                    <div className="twg-doc-viewer-body" data-color-mode="light">
+                    <div className="twg-doc-viewer-body" data-color-mode={theme}>
                         <MDEditor.Markdown source={doc.content}/>
                     </div>
                 }

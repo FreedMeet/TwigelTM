@@ -77,14 +77,6 @@ export const DashboardPage = () => {
             color: '#3B82F6',
             action: () => setShowCreateProject(true)
         },
-        // {
-        //     id: '2',
-        //     title: 'Add Task',
-        //     description: 'New task',
-        //     icon: <CheckCircle size={20}/>,
-        //     color: '#10B981',
-        //     action: () => setShowCreateTask(true)
-        // },
         {
             id: '2',
             title: 'Schedule Meeting',

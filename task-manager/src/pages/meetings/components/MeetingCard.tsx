@@ -99,7 +99,7 @@ export const MeetingCard = ({key, meeting, onView, onEdit, onDelete}: Props) => 
                             Join
                         </a>
                     )}
-                    {meeting.type === 'in-person' && meeting.location && (
+                    {meeting.type === 'in_person' && meeting.location && (
                         <span className="twg-meeting-location-text">
                                             <MapPin size={14}/>
                             {meeting.location}

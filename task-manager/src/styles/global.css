@@ -55,7 +55,7 @@
   --info-color-600: #0284c7;
   --info-color-700: #0369a1;
 
-  /* Neutral Colors - Light Theme - Enhanced */
+  /* Neutral Colors - Light ThemeUtils - Enhanced */
   --bg-color: #ffffff;
   --bg-secondary: #f8fafc;
   --bg-tertiary: #f1f5f9;
@@ -217,9 +217,9 @@
   --z-tooltip: 1090;
 }
 
-/* Dark Theme - Enhanced */
+/* Dark ThemeUtils - Enhanced */
 [data-theme="dark"] {
-  /* Neutral Colors - Dark Theme - Enhanced */
+  /* Neutral Colors - Dark ThemeUtils - Enhanced */
   --bg-color: #0f172a;
   --bg-secondary: #1e293b;
   --bg-tertiary: #334155;

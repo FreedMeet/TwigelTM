@@ -236,3 +236,9 @@ export function getFileColor(type: string): string {
     if (t.startsWith('audio/')) return 'var(--twg-purple)'
     return 'var(--twg-text-tertiary)'
 }
+
+export const getProjectProgress = (allTasks: number, doneTasks: number) => {
+    if (allTasks === 0) return 0;
+
+    return Math.round((doneTasks / allTasks) * 100);
+}

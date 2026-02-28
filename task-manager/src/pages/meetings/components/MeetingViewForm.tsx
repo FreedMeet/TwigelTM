@@ -1,5 +1,5 @@
 import type {Meeting} from "../../../types/meeting.ts";
-import {type FC, useEffect} from "react";
+import {type FC} from "react";
 import {ReadOnlyField} from "../../../components/FieldWrapper.tsx";
 import {
     getMeetingPatternConfig,
@@ -13,10 +13,6 @@ import type {Comment} from "../../../types/comment.ts";
 import {Attachments} from "../../../components/Attachments/Attachments.tsx";
 
 export const MeetingViewForm: FC<{ meeting: Meeting, comments?: Comment[] }> = ({meeting, comments}) => {
-
-    useEffect(() => {
-        console.log(meeting)
-    }, [meeting]);
     return (
         <div className="twg-meeting-form">
             <div className="twg-form-section">
@@ -97,7 +93,7 @@ export const MeetingViewForm: FC<{ meeting: Meeting, comments?: Comment[] }> = (
                                    icon="timer"/>
                 </div>
 
-                <Attachments entity="meetings" entityId={meeting.id} />
+                <Attachments entity="meetings" entityId={meeting.id}/>
 
                 {comments && (
                     <CommentsSection
