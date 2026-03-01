@@ -21,6 +21,7 @@ import SlidePanel from "../../layouts/SlidePanel.tsx";
 import {ProjectNewForm} from "../projects/components/ProjectNewForm.tsx";
 import {DocNewForm} from "../docs/components/DocNewForm.tsx";
 import {MeetingNewForm} from "../meetings/components/MeetingNewForm.tsx";
+import {useTheme} from "../../contexts/Theme/ThemeContext.tsx";
 
 export const DashboardPage = () => {
 
@@ -30,6 +31,7 @@ export const DashboardPage = () => {
     const fetchDocs = useDocsStore(state => state.fetchDocs);
 
     const {currentTeamspaceId} = useTeamspacesStore()
+    const { theme } = useTheme();
 
     useEffect(() => {
         if (currentTeamspaceId) {
@@ -166,6 +168,7 @@ export const DashboardPage = () => {
                     <DocNewForm
                         onClose={closeHandler}
                         onSuccess={closeHandler}
+                        theme={theme}
                     />
                 )}
                 {showCreateMeeting && (
