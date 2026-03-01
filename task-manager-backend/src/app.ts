@@ -23,8 +23,8 @@ export function buildApp() {
     app.register(import('./plugins/multipart'))
     app.register(prismaPlugin)
 
-    app.register(teamspaceRoutes, { prefix: '/teamspaces' })
-    app.register(userRoutes, { prefix: '/auth' });
+    app.register(teamspaceRoutes, { prefix: 'api/teamspaces' })
+    app.register(userRoutes, { prefix: 'api/auth' });
 
     app.get('/health', async () => ({ status: 'ok' }))
 

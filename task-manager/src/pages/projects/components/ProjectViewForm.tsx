@@ -9,6 +9,7 @@ import type {Comment} from "../../../types/comment.ts";
 import {Attachments} from "../../../components/Attachments/Attachments.tsx";
 import {ListTodo} from "lucide-react";
 import {CompactTaskCard} from "../../../components/CompactTaskCard.tsx";
+import {Link} from "react-router-dom";
 
 interface ProjectViewProps {
     project: Project;
@@ -83,6 +84,8 @@ const ProjectView: React.FC<ProjectViewProps> = ({project, tasks, comments}) => 
                             {tasks.length > 0 && (
                                 <span className="twg-attachments-count">{tasks.length}</span>
                             )}
+
+                        <Link className="twg-auth-switch-link" to={`/projects/${project.id}/tasks`}>All tasks</Link>
                     </span>
 
                     {tasks.length > 0 ? (
