@@ -1,30 +1,32 @@
 import Fastify from 'fastify'
 import prismaPlugin from './plugins/prisma'
-import docsRoutes from "./modules/doc/doc.routes";
 import cors from '@fastify/cors';
-import meetingsRoutes from "./modules/meetings/meetings.routes";
 import teamspaceRoutes from "./modules/teamspace/teamspace.routes";
 import userRoutes from "./modules/user/user.routes";
 
-
 export function buildApp() {
-    const app = Fastify({logger: true})
+    const app = Fastify({ logger: true })
 
-    app.register(import('./plugins/multipart'))
-
+    // Register CORS first, before anything else
     app.register(cors, {
-        origin: true,
+        origin: (origin, cb) => {
+            // Allow all origins in development
+            cb(null, true);
+        },
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
         allowedHeaders: ['Content-Type', 'Authorization'],
         credentials: true,
+        preflight: true,
+        strictPreflight: false,
     });
 
+    app.register(import('./plugins/multipart'))
     app.register(prismaPlugin)
 
-    app.register(teamspaceRoutes, {prefix: '/teamspaces'})
-    app.register(userRoutes, {prefix: '/auth'});
+    app.register(teamspaceRoutes, { prefix: '/teamspaces' })
+    app.register(userRoutes, { prefix: '/auth' });
 
-    app.get('/health', async () => ({status: 'ok'}))
+    app.get('/health', async () => ({ status: 'ok' }))
 
     return app
 }
