@@ -10,6 +10,7 @@
  */
 export type * from './models/User'
 export type * from './models/Teamspace'
+export type * from './models/Invitation'
 export type * from './models/TeamspaceUsersRole'
 export type * from './models/Project'
 export type * from './models/ProjectMember'

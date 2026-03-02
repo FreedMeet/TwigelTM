@@ -28,6 +28,11 @@ export type User = Prisma.UserModel
  */
 export type Teamspace = Prisma.TeamspaceModel
 /**
+ * Model Invitation
+ * 
+ */
+export type Invitation = Prisma.InvitationModel
+/**
  * Model TeamspaceUsersRole
  * 
  */

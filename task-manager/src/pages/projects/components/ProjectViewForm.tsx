@@ -90,7 +90,7 @@ const ProjectView: React.FC<ProjectViewProps> = ({project, tasks, comments}) => 
 
                     {tasks.length > 0 ? (
                         tasks.map(task => (
-                            <CompactTaskCard task={task} formatDate={formatDate} onViewTask={(task) => console.log(task)} />
+                            <CompactTaskCard key={task.id} task={task} formatDate={formatDate} onViewTask={(task) => console.log(task)} />
                         ))
                     ) : (
                         <p className="text-gray-500">No Urgent tasks!</p>

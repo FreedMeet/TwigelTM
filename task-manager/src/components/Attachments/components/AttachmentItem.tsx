@@ -2,8 +2,6 @@ import type {Attachment} from "../../../types/attachment.ts";
 import {formatDate, getFileColor, getFileIcon} from "../../../utils/utilities.tsx";
 import {Download, Loader2, Trash2} from "lucide-react";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
-
 interface AttachmentItemProps {
     attachment: Attachment
     onDelete: (id: number) => void
@@ -13,7 +11,7 @@ interface AttachmentItemProps {
 export const AttachmentItem = ({attachment, onDelete, deleting}: AttachmentItemProps) => {
     const color = getFileColor(attachment.type)
     const isImage = attachment.type.startsWith('image/')
-    const fileUrl = `${API_BASE}${attachment.url}`
+    const fileUrl = attachment.url
     const ext = attachment.name.split('.').pop()?.toUpperCase() ?? ''
 
     return (

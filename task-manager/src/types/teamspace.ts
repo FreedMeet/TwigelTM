@@ -14,8 +14,9 @@ export type TeamspaceUsersRole = {
 export interface Teamspace {
     id: number;
     name: string;
+    isPrivate: boolean;
     users: UserProfile[];
-    usersRole: TeamspaceUsersRole[];
+    userRoles: TeamspaceUsersRole[];
     projects: Project[];
     docs: Doc[];
     meetings: Meeting[]

@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Teamspace: 'Teamspace',
+  Invitation: 'Invitation',
   TeamspaceUsersRole: 'TeamspaceUsersRole',
   Project: 'Project',
   ProjectMember: 'ProjectMember',
@@ -106,10 +107,27 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 export const TeamspaceScalarFieldEnum = {
   id: 'id',
-  name: 'name'
+  name: 'name',
+  isPrivate: 'isPrivate'
 } as const
 
 export type TeamspaceScalarFieldEnum = (typeof TeamspaceScalarFieldEnum)[keyof typeof TeamspaceScalarFieldEnum]
+
+
+export const InvitationScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  token: 'token',
+  status: 'status',
+  role: 'role',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  teamspaceId: 'teamspaceId',
+  invitedById: 'invitedById',
+  invitedUserId: 'invitedUserId'
+} as const
+
+export type InvitationScalarFieldEnum = (typeof InvitationScalarFieldEnum)[keyof typeof InvitationScalarFieldEnum]
 
 
 export const TeamspaceUsersRoleScalarFieldEnum = {

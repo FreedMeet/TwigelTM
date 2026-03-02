@@ -154,6 +154,167 @@ body {
 
 /* ===== LAYOUT COMPONENTS ===== */
 
+.twg-teamspace-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--twg-space-6);
+    padding: var(--twg-space-6);
+}
+
+.twg-teamspace-info-header {
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-4);
+}
+
+.twg-teamspace-info-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--twg-radius-lg);
+    background: var(--twg-blue-bg);
+    color: var(--twg-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--twg-font-size-base);
+    font-weight: var(--twg-font-weight-bold);
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+}
+
+.twg-teamspace-info-title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--twg-space-1);
+}
+
+.twg-teamspace-info-name {
+    margin: 0;
+    font-size: var(--twg-font-size-lg);
+    font-weight: var(--twg-font-weight-semibold);
+    color: var(--twg-text);
+    line-height: var(--twg-line-height-tight);
+}
+
+.twg-teamspace-info-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--twg-font-size-xs);
+    color: var(--twg-text-secondary);
+    background: var(--twg-bg-tertiary);
+    padding: 2px 8px;
+    border-radius: 99px;
+    width: fit-content;
+}
+
+.twg-teamspace-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--twg-space-3);
+}
+
+.twg-teamspace-info-section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-2);
+    font-size: var(--twg-font-size-xs);
+    font-weight: var(--twg-font-weight-semibold);
+    color: var(--twg-text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.twg-teamspace-info-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--twg-bg-selected);
+    color: var(--twg-text-secondary);
+    font-size: 11px;
+}
+
+.twg-teamspace-info-members {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.twg-teamspace-info-member {
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-3);
+    padding: var(--twg-space-2) var(--twg-space-2);
+    border-radius: var(--twg-radius-md);
+    transition: background var(--twg-transition-fast);
+}
+
+.twg-teamspace-info-member:hover {
+    background: var(--twg-bg-hover);
+}
+
+.twg-teamspace-info-member-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--twg-font-size-xs);
+    font-weight: var(--twg-font-weight-semibold);
+    color: white;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.twg-teamspace-info-member-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.twg-teamspace-info-member-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+    min-width: 0;
+}
+
+.twg-teamspace-info-member-name {
+    font-size: var(--twg-font-size-sm);
+    font-weight: var(--twg-font-weight-medium);
+    color: var(--twg-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.twg-teamspace-info-member-email {
+    font-size: var(--twg-font-size-xs);
+    color: var(--twg-text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.twg-teamspace-info-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: var(--twg-font-weight-medium);
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1px solid;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
 .twg-multiselect {
     display: flex;
     flex-direction: column;

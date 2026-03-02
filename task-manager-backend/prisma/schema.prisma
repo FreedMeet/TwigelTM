@@ -78,43 +78,54 @@ enum MembershipStatus {
   removed
 }
 
+enum InvitationStatus {
+  pending
+  accepted
+  declined
+  expired
+}
+
+
 ////////////////////
 /// MODELS
 ////////////////////
 
 model User {
-  id            Int       @id @default(autoincrement())
-  email         String    @unique
-  username      String    @unique
-  avatar        String?
-  bio           String?
+  id       Int     @id @default(autoincrement())
+  email    String  @unique
+  username String  @unique
+  avatar   String?
+  bio      String?
 
-  passwordHash  String
+  passwordHash String
 
-  isActive      Boolean   @default(true)
-  emailVerified Boolean   @default(false)
+  isActive      Boolean @default(true)
+  emailVerified Boolean @default(false)
 
-  settings      Json      @default("{}")
+  settings Json @default("{}")
 
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  lastLoginAt   DateTime?
-  deletedAt     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  lastLoginAt DateTime?
+  deletedAt   DateTime?
 
-  refreshToken    String?   @unique
-  tokenExpiresAt  DateTime?
+  refreshToken   String?   @unique
+  tokenExpiresAt DateTime?
 
-  managedProjects      Project[]           @relation("ProjectManager")
-  assignedTasks        Task[]              @relation("TaskAssignees")
-  createdTasks         Task[]              @relation("TaskAuthor")
-  comments             Comment[]
-  docs                 Doc[]
-  organizedMeetings    Meeting[]           @relation("MeetingOrganizer")
-  meetings             Meeting[]           @relation("MeetingParticipants")
-  favorites            Favorite[]
-  projectMemberships   ProjectMember[]     @relation("UserInProjects")
-  teamspaces           Teamspace[]         @relation("TeamspaceUsers")
-  teamspaceRoles       TeamspaceUsersRole[] @relation("UserTeamspaceRole")
+  managedProjects    Project[]            @relation("ProjectManager")
+  assignedTasks      Task[]               @relation("TaskAssignees")
+  createdTasks       Task[]               @relation("TaskAuthor")
+  comments           Comment[]
+  docs               Doc[]
+  organizedMeetings  Meeting[]            @relation("MeetingOrganizer")
+  meetings           Meeting[]            @relation("MeetingParticipants")
+  favorites          Favorite[]
+  projectMemberships ProjectMember[]      @relation("UserInProjects")
+  teamspaces         Teamspace[]          @relation("TeamspaceUsers")
+  teamspaceRoles     TeamspaceUsersRole[] @relation("UserTeamspaceRole")
+
+  sentInvitations     Invitation[] @relation("SentInvitations")
+  receivedInvitations Invitation[] @relation("ReceivedInvitations")
 
   @@index([email])
   @@index([username])
@@ -123,19 +134,42 @@ model User {
 }
 
 model Teamspace {
-  id   Int    @id @default(autoincrement())
-  name String @unique
+  id        Int     @id @default(autoincrement())
+  name      String
+  isPrivate Boolean @default(false)
 
-  users     User[]                 @relation("TeamspaceUsers")
-  userRoles TeamspaceUsersRole[]   @relation("TeamspaceUserRole")
+  users     User[]               @relation("TeamspaceUsers")
+  userRoles TeamspaceUsersRole[] @relation("TeamspaceUserRole")
 
-  projects Project[] @relation("TeamspaceProjects")
-  docs     Doc[]     @relation("TeamspaceDocs")
-  meetings Meeting[] @relation("TeamspaceMeetings")
-
-  @@index([name])
+  projects    Project[]    @relation("TeamspaceProjects")
+  docs        Doc[]        @relation("TeamspaceDocs")
+  meetings    Meeting[]    @relation("TeamspaceMeetings")
+  invitations Invitation[]
 }
 
+model Invitation {
+  id        Int              @id @default(autoincrement())
+  email     String?
+  token     String           @unique @default(uuid()) // для ссылки
+  status    InvitationStatus @default(pending)
+  role      UserRole         @default(viewer)
+  expiresAt DateTime
+  createdAt DateTime         @default(now())
+
+  teamspaceId Int
+  teamspace   Teamspace @relation(fields: [teamspaceId], references: [id], onDelete: Cascade)
+
+  invitedById Int
+  invitedBy   User @relation("SentInvitations", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  invitedUserId Int?
+  invitedUser   User? @relation("ReceivedInvitations", fields: [invitedUserId], references: [id], onDelete: SetNull)
+
+  @@index([token])
+  @@index([email])
+  @@index([teamspaceId])
+  @@index([status])
+}
 
 model TeamspaceUsersRole {
   id Int @id @default(autoincrement())
@@ -165,18 +199,18 @@ model Project {
   progress    Int       @default(0)
   category    String?
 
-  managerId   Int?
-  manager     User?     @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
+  managerId Int?
+  manager   User? @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
 
-  members     ProjectMember[] @relation("ProjectMembers")
+  members ProjectMember[] @relation("ProjectMembers")
 
   tasks       Task[]
-  comments    Comment[]       @relation("ProjectComments")
-  attachments Attachment[]    @relation("ProjectAttachments")
+  comments    Comment[]     @relation("ProjectComments")
+  attachments Attachment[]  @relation("ProjectAttachments")
   tags        TagOnEntity[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   teamspaceId Int
   teamspace   Teamspace @relation("TeamspaceProjects", fields: [teamspaceId], references: [id], onDelete: Cascade)
@@ -193,11 +227,11 @@ model ProjectMember {
   projectId Int
   project   Project @relation("ProjectMembers", fields: [projectId], references: [id], onDelete: Cascade)
 
-  userId    Int
-  user      User    @relation("UserInProjects", fields: [userId], references: [id], onDelete: Cascade)
+  userId Int
+  user   User @relation("UserInProjects", fields: [userId], references: [id], onDelete: Cascade)
 
-  status    MembershipStatus @default(pending)
-  joinedAt  DateTime         @default(now())
+  status   MembershipStatus @default(pending)
+  joinedAt DateTime         @default(now())
 
   @@unique([projectId, userId])
   @@index([userId])
@@ -216,27 +250,27 @@ model Task {
   actualTime    Int?
   completedAt   DateTime?
 
-  authorId      Int
-  author        User @relation("TaskAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  authorId Int
+  author   User @relation("TaskAuthor", fields: [authorId], references: [id], onDelete: Cascade)
 
-  assignees     User[] @relation("TaskAssignees")
+  assignees User[] @relation("TaskAssignees")
 
-  projectId     Int
-  project       Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  parentTaskId  Int?
-  parentTask    Task?  @relation("TaskTree", fields: [parentTaskId], references: [id], onDelete: SetNull)
-  subtasks      Task[] @relation("TaskTree")
+  parentTaskId Int?
+  parentTask   Task?  @relation("TaskTree", fields: [parentTaskId], references: [id], onDelete: SetNull)
+  subtasks     Task[] @relation("TaskTree")
 
-  dependencies  TaskDependency[] @relation("FromTask")
-  dependents    TaskDependency[] @relation("ToTask")
+  dependencies TaskDependency[] @relation("FromTask")
+  dependents   TaskDependency[] @relation("ToTask")
 
-  comments      Comment[]     @relation("TaskComments")
-  attachments   Attachment[]  @relation("TaskAttachments")
-  tags          TagOnEntity[]
+  comments    Comment[]     @relation("TaskComments")
+  attachments Attachment[]  @relation("TaskAttachments")
+  tags        TagOnEntity[]
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([authorId])
   @@index([projectId])
@@ -246,13 +280,13 @@ model Task {
 }
 
 model TaskDependency {
-  id     Int  @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
   fromId Int
   toId   Int
 
-  from   Task @relation("FromTask", fields: [fromId], references: [id], onDelete: Cascade)
-  to     Task @relation("ToTask", fields: [toId],   references: [id], onDelete: Cascade)
+  from Task @relation("FromTask", fields: [fromId], references: [id], onDelete: Cascade)
+  to   Task @relation("ToTask", fields: [toId], references: [id], onDelete: Cascade)
 
   @@unique([fromId, toId])
   @@index([fromId])
@@ -265,17 +299,17 @@ model Comment {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  authorId  Int
-  author    User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId Int
+  author   User @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   projectId Int?
   project   Project? @relation("ProjectComments", fields: [projectId], references: [id], onDelete: Cascade)
 
-  taskId    Int?
-  task      Task?    @relation("TaskComments",    fields: [taskId],    references: [id], onDelete: Cascade)
+  taskId Int?
+  task   Task? @relation("TaskComments", fields: [taskId], references: [id], onDelete: Cascade)
 
-  docId     Int?
-  doc       Doc?     @relation("DocComments",     fields: [docId],     references: [id], onDelete: Cascade)
+  docId Int?
+  doc   Doc? @relation("DocComments", fields: [docId], references: [id], onDelete: Cascade)
 
   meetingId Int?
   meeting   Meeting? @relation("MeetingComments", fields: [meetingId], references: [id], onDelete: Cascade)
@@ -290,18 +324,18 @@ model Comment {
 model Attachment {
   id        Int      @id @default(autoincrement())
   name      String
-  url       String   @unique // обычно файлы уникальны по url
+  url       String   @unique
   type      String
   createdAt DateTime @default(now())
 
   projectId Int?
   project   Project? @relation("ProjectAttachments", fields: [projectId], references: [id], onDelete: Cascade)
 
-  taskId    Int?
-  task      Task?    @relation("TaskAttachments",    fields: [taskId],    references: [id], onDelete: Cascade)
+  taskId Int?
+  task   Task? @relation("TaskAttachments", fields: [taskId], references: [id], onDelete: Cascade)
 
-  docId     Int?
-  doc       Doc?     @relation("DocAttachments",     fields: [docId],     references: [id], onDelete: Cascade)
+  docId Int?
+  doc   Doc? @relation("DocAttachments", fields: [docId], references: [id], onDelete: Cascade)
 
   meetingId Int?
   meeting   Meeting? @relation("MeetingAttachments", fields: [meetingId], references: [id], onDelete: Cascade)
@@ -322,15 +356,15 @@ model Doc {
   wordCount Int       @default(0)
   readTime  Int       @default(0)
 
-  authorId  Int
-  author    User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId Int
+  author   User @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   comments    Comment[]     @relation("DocComments")
   attachments Attachment[]  @relation("DocAttachments")
   tags        TagOnEntity[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   teamspaceId Int
   teamspace   Teamspace @relation("TeamspaceDocs", fields: [teamspaceId], references: [id], onDelete: Cascade)
@@ -356,18 +390,18 @@ model Meeting {
   reminderMinutes  Int               @default(15)
   category         String?
 
-  organizerId      Int
-  organizer        User @relation("MeetingOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  organizerId Int
+  organizer   User @relation("MeetingOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
 
-  participants     User[]       @relation("MeetingParticipants")
-  comments         Comment[]    @relation("MeetingComments")
-  attachments      Attachment[] @relation("MeetingAttachments")
+  participants User[]       @relation("MeetingParticipants")
+  comments     Comment[]    @relation("MeetingComments")
+  attachments  Attachment[] @relation("MeetingAttachments")
 
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  teamspaceId      Int
-  teamspace        Teamspace @relation("TeamspaceMeetings", fields: [teamspaceId], references: [id], onDelete: Cascade)
+  teamspaceId Int
+  teamspace   Teamspace @relation("TeamspaceMeetings", fields: [teamspaceId], references: [id], onDelete: Cascade)
 
   @@index([organizerId])
   @@index([teamspaceId])
@@ -382,22 +416,22 @@ model Tag {
 }
 
 model TagOnEntity {
-  id         Int        @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  tagId      Int
-  tag        Tag        @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tagId Int
+  tag   Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   entityId   Int
   entityType EntityType
 
-  projectId  Int?
-  project    Project?   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId Int?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  taskId     Int?
-  task       Task?      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId Int?
+  task   Task? @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
-  docId      Int?
-  doc        Doc?       @relation(fields: [docId], references: [id], onDelete: Cascade)
+  docId Int?
+  doc   Doc? @relation(fields: [docId], references: [id], onDelete: Cascade)
 
   @@unique([tagId, entityId, entityType])
   @@index([tagId])
@@ -405,14 +439,14 @@ model TagOnEntity {
 }
 
 model Favorite {
-  id         Int        @id @default(autoincrement())
-  userId     Int
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     Int  @id @default(autoincrement())
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   entityId   Int
   entityType EntityType
 
-  createdAt  DateTime   @default(now())
+  createdAt DateTime @default(now())
 
   @@unique([userId, entityId, entityType])
   @@index([userId])

@@ -3,7 +3,7 @@ import {PrismaClient} from "../../generated/prisma/client";
 
 declare module 'fastify' {
     interface FastifyRequest {
-        user?: JwtPayload
+        user: JwtPayload
     }
 
     interface FastifyInstance {

@@ -440,18 +440,6 @@ export type TeamspaceUsersRoleUncheckedUpdateManyWithoutTeamspaceNestedInput = {
   deleteMany?: Prisma.TeamspaceUsersRoleScalarWhereInput | Prisma.TeamspaceUsersRoleScalarWhereInput[]
 }
 
-export type EnumUserRoleFieldUpdateOperationsInput = {
-  set?: $Enums.UserRole
-}
-
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type TeamspaceUsersRoleCreateWithoutUserInput = {
   role: $Enums.UserRole
   teamspace?: Prisma.TeamspaceCreateNestedOneWithoutUserRolesInput

@@ -303,6 +303,8 @@ export type UserWhereInput = {
   projectMemberships?: Prisma.ProjectMemberListRelationFilter
   teamspaces?: Prisma.TeamspaceListRelationFilter
   teamspaceRoles?: Prisma.TeamspaceUsersRoleListRelationFilter
+  sentInvitations?: Prisma.InvitationListRelationFilter
+  receivedInvitations?: Prisma.InvitationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -332,6 +334,8 @@ export type UserOrderByWithRelationInput = {
   projectMemberships?: Prisma.ProjectMemberOrderByRelationAggregateInput
   teamspaces?: Prisma.TeamspaceOrderByRelationAggregateInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleOrderByRelationAggregateInput
+  sentInvitations?: Prisma.InvitationOrderByRelationAggregateInput
+  receivedInvitations?: Prisma.InvitationOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -364,6 +368,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   projectMemberships?: Prisma.ProjectMemberListRelationFilter
   teamspaces?: Prisma.TeamspaceListRelationFilter
   teamspaceRoles?: Prisma.TeamspaceUsersRoleListRelationFilter
+  sentInvitations?: Prisma.InvitationListRelationFilter
+  receivedInvitations?: Prisma.InvitationListRelationFilter
 }, "id" | "email" | "username" | "refreshToken">
 
 export type UserOrderByWithAggregationInput = {
@@ -436,6 +442,8 @@ export type UserCreateInput = {
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -465,6 +473,8 @@ export type UserUncheckedCreateInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUpdateInput = {
@@ -493,6 +503,8 @@ export type UserUpdateInput = {
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -522,6 +534,8 @@ export type UserUncheckedUpdateInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -647,14 +661,14 @@ export type UserOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type UserNullableScalarRelationFilter = {
-  is?: Prisma.UserWhereInput | null
-  isNot?: Prisma.UserWhereInput | null
-}
-
 export type UserScalarRelationFilter = {
   is?: Prisma.UserWhereInput
   isNot?: Prisma.UserWhereInput
+}
+
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -721,6 +735,36 @@ export type UserUncheckedUpdateManyWithoutTeamspacesNestedInput = {
   update?: Prisma.UserUpdateWithWhereUniqueWithoutTeamspacesInput | Prisma.UserUpdateWithWhereUniqueWithoutTeamspacesInput[]
   updateMany?: Prisma.UserUpdateManyWithWhereWithoutTeamspacesInput | Prisma.UserUpdateManyWithWhereWithoutTeamspacesInput[]
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedOneWithoutSentInvitationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSentInvitationsInput, Prisma.UserUncheckedCreateWithoutSentInvitationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSentInvitationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReceivedInvitationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedInvitationsInput, Prisma.UserUncheckedCreateWithoutReceivedInvitationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedInvitationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSentInvitationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSentInvitationsInput, Prisma.UserUncheckedCreateWithoutSentInvitationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSentInvitationsInput
+  upsert?: Prisma.UserUpsertWithoutSentInvitationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSentInvitationsInput, Prisma.UserUpdateWithoutSentInvitationsInput>, Prisma.UserUncheckedUpdateWithoutSentInvitationsInput>
+}
+
+export type UserUpdateOneWithoutReceivedInvitationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedInvitationsInput, Prisma.UserUncheckedCreateWithoutReceivedInvitationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedInvitationsInput
+  upsert?: Prisma.UserUpsertWithoutReceivedInvitationsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReceivedInvitationsInput, Prisma.UserUpdateWithoutReceivedInvitationsInput>, Prisma.UserUncheckedUpdateWithoutReceivedInvitationsInput>
 }
 
 export type UserCreateNestedOneWithoutTeamspaceRolesInput = {
@@ -940,6 +984,8 @@ export type UserCreateWithoutTeamspacesInput = {
   favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutTeamspacesInput = {
@@ -968,6 +1014,8 @@ export type UserUncheckedCreateWithoutTeamspacesInput = {
   favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutTeamspacesInput = {
@@ -1012,6 +1060,274 @@ export type UserScalarWhereInput = {
   tokenExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
 }
 
+export type UserCreateWithoutSentInvitationsInput = {
+  email: string
+  username: string
+  avatar?: string | null
+  bio?: string | null
+  passwordHash: string
+  isActive?: boolean
+  emailVerified?: boolean
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  deletedAt?: Date | string | null
+  refreshToken?: string | null
+  tokenExpiresAt?: Date | string | null
+  managedProjects?: Prisma.ProjectCreateNestedManyWithoutManagerInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneesInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutAuthorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  docs?: Prisma.DocCreateNestedManyWithoutAuthorInput
+  organizedMeetings?: Prisma.MeetingCreateNestedManyWithoutOrganizerInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutParticipantsInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
+  teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
+}
+
+export type UserUncheckedCreateWithoutSentInvitationsInput = {
+  id?: number
+  email: string
+  username: string
+  avatar?: string | null
+  bio?: string | null
+  passwordHash: string
+  isActive?: boolean
+  emailVerified?: boolean
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  deletedAt?: Date | string | null
+  refreshToken?: string | null
+  tokenExpiresAt?: Date | string | null
+  managedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutManagerInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneesInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAuthorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutAuthorInput
+  organizedMeetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrganizerInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutParticipantsInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
+  teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
+}
+
+export type UserCreateOrConnectWithoutSentInvitationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSentInvitationsInput, Prisma.UserUncheckedCreateWithoutSentInvitationsInput>
+}
+
+export type UserCreateWithoutReceivedInvitationsInput = {
+  email: string
+  username: string
+  avatar?: string | null
+  bio?: string | null
+  passwordHash: string
+  isActive?: boolean
+  emailVerified?: boolean
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  deletedAt?: Date | string | null
+  refreshToken?: string | null
+  tokenExpiresAt?: Date | string | null
+  managedProjects?: Prisma.ProjectCreateNestedManyWithoutManagerInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneesInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutAuthorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  docs?: Prisma.DocCreateNestedManyWithoutAuthorInput
+  organizedMeetings?: Prisma.MeetingCreateNestedManyWithoutOrganizerInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutParticipantsInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
+  teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+}
+
+export type UserUncheckedCreateWithoutReceivedInvitationsInput = {
+  id?: number
+  email: string
+  username: string
+  avatar?: string | null
+  bio?: string | null
+  passwordHash: string
+  isActive?: boolean
+  emailVerified?: boolean
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  deletedAt?: Date | string | null
+  refreshToken?: string | null
+  tokenExpiresAt?: Date | string | null
+  managedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutManagerInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneesInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAuthorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutAuthorInput
+  organizedMeetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrganizerInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutParticipantsInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
+  teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+}
+
+export type UserCreateOrConnectWithoutReceivedInvitationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedInvitationsInput, Prisma.UserUncheckedCreateWithoutReceivedInvitationsInput>
+}
+
+export type UserUpsertWithoutSentInvitationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSentInvitationsInput, Prisma.UserUncheckedUpdateWithoutSentInvitationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSentInvitationsInput, Prisma.UserUncheckedCreateWithoutSentInvitationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSentInvitationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSentInvitationsInput, Prisma.UserUncheckedUpdateWithoutSentInvitationsInput>
+}
+
+export type UserUpdateWithoutSentInvitationsInput = {
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  managedProjects?: Prisma.ProjectUpdateManyWithoutManagerNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneesNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutAuthorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  docs?: Prisma.DocUpdateManyWithoutAuthorNestedInput
+  organizedMeetings?: Prisma.MeetingUpdateManyWithoutOrganizerNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutParticipantsNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
+  teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSentInvitationsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  managedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutManagerNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneesNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutAuthorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutAuthorNestedInput
+  organizedMeetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrganizerNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutParticipantsNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
+  teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
+}
+
+export type UserUpsertWithoutReceivedInvitationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReceivedInvitationsInput, Prisma.UserUncheckedUpdateWithoutReceivedInvitationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedInvitationsInput, Prisma.UserUncheckedCreateWithoutReceivedInvitationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReceivedInvitationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReceivedInvitationsInput, Prisma.UserUncheckedUpdateWithoutReceivedInvitationsInput>
+}
+
+export type UserUpdateWithoutReceivedInvitationsInput = {
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  managedProjects?: Prisma.ProjectUpdateManyWithoutManagerNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneesNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutAuthorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  docs?: Prisma.DocUpdateManyWithoutAuthorNestedInput
+  organizedMeetings?: Prisma.MeetingUpdateManyWithoutOrganizerNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutParticipantsNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
+  teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReceivedInvitationsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  managedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutManagerNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneesNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutAuthorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutAuthorNestedInput
+  organizedMeetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrganizerNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutParticipantsNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
+  teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+}
+
 export type UserCreateWithoutTeamspaceRolesInput = {
   email: string
   username: string
@@ -1037,6 +1353,8 @@ export type UserCreateWithoutTeamspaceRolesInput = {
   favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutTeamspaceRolesInput = {
@@ -1065,6 +1383,8 @@ export type UserUncheckedCreateWithoutTeamspaceRolesInput = {
   favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutTeamspaceRolesInput = {
@@ -1108,6 +1428,8 @@ export type UserUpdateWithoutTeamspaceRolesInput = {
   favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeamspaceRolesInput = {
@@ -1136,6 +1458,8 @@ export type UserUncheckedUpdateWithoutTeamspaceRolesInput = {
   favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserCreateWithoutManagedProjectsInput = {
@@ -1163,6 +1487,8 @@ export type UserCreateWithoutManagedProjectsInput = {
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutManagedProjectsInput = {
@@ -1191,6 +1517,8 @@ export type UserUncheckedCreateWithoutManagedProjectsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutManagedProjectsInput = {
@@ -1234,6 +1562,8 @@ export type UserUpdateWithoutManagedProjectsInput = {
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedProjectsInput = {
@@ -1262,6 +1592,8 @@ export type UserUncheckedUpdateWithoutManagedProjectsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserCreateWithoutProjectMembershipsInput = {
@@ -1289,6 +1621,8 @@ export type UserCreateWithoutProjectMembershipsInput = {
   favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectMembershipsInput = {
@@ -1317,6 +1651,8 @@ export type UserUncheckedCreateWithoutProjectMembershipsInput = {
   favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectMembershipsInput = {
@@ -1360,6 +1696,8 @@ export type UserUpdateWithoutProjectMembershipsInput = {
   favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
@@ -1388,6 +1726,8 @@ export type UserUncheckedUpdateWithoutProjectMembershipsInput = {
   favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserCreateWithoutCreatedTasksInput = {
@@ -1415,6 +1755,8 @@ export type UserCreateWithoutCreatedTasksInput = {
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTasksInput = {
@@ -1443,6 +1785,8 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTasksInput = {
@@ -1475,6 +1819,8 @@ export type UserCreateWithoutAssignedTasksInput = {
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTasksInput = {
@@ -1503,6 +1849,8 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTasksInput = {
@@ -1546,6 +1894,8 @@ export type UserUpdateWithoutCreatedTasksInput = {
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTasksInput = {
@@ -1574,6 +1924,8 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutAssignedTasksInput = {
@@ -1617,6 +1969,8 @@ export type UserCreateWithoutCommentsInput = {
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -1645,6 +1999,8 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -1688,6 +2044,8 @@ export type UserUpdateWithoutCommentsInput = {
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -1716,6 +2074,8 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserCreateWithoutDocsInput = {
@@ -1743,6 +2103,8 @@ export type UserCreateWithoutDocsInput = {
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutDocsInput = {
@@ -1771,6 +2133,8 @@ export type UserUncheckedCreateWithoutDocsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutDocsInput = {
@@ -1814,6 +2178,8 @@ export type UserUpdateWithoutDocsInput = {
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDocsInput = {
@@ -1842,6 +2208,8 @@ export type UserUncheckedUpdateWithoutDocsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserCreateWithoutOrganizedMeetingsInput = {
@@ -1869,6 +2237,8 @@ export type UserCreateWithoutOrganizedMeetingsInput = {
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizedMeetingsInput = {
@@ -1897,6 +2267,8 @@ export type UserUncheckedCreateWithoutOrganizedMeetingsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizedMeetingsInput = {
@@ -1929,6 +2301,8 @@ export type UserCreateWithoutMeetingsInput = {
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutMeetingsInput = {
@@ -1957,6 +2331,8 @@ export type UserUncheckedCreateWithoutMeetingsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutMeetingsInput = {
@@ -2000,6 +2376,8 @@ export type UserUpdateWithoutOrganizedMeetingsInput = {
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizedMeetingsInput = {
@@ -2028,6 +2406,8 @@ export type UserUncheckedUpdateWithoutOrganizedMeetingsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutMeetingsInput = {
@@ -2071,6 +2451,8 @@ export type UserCreateWithoutFavoritesInput = {
   projectMemberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserUncheckedCreateWithoutFavoritesInput = {
@@ -2099,6 +2481,8 @@ export type UserUncheckedCreateWithoutFavoritesInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   teamspaces?: Prisma.TeamspaceUncheckedCreateNestedManyWithoutUsersInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedUserInput
 }
 
 export type UserCreateOrConnectWithoutFavoritesInput = {
@@ -2142,6 +2526,8 @@ export type UserUpdateWithoutFavoritesInput = {
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFavoritesInput = {
@@ -2170,6 +2556,8 @@ export type UserUncheckedUpdateWithoutFavoritesInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUpdateWithoutTeamspacesInput = {
@@ -2197,6 +2585,8 @@ export type UserUpdateWithoutTeamspacesInput = {
   favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeamspacesInput = {
@@ -2225,6 +2615,8 @@ export type UserUncheckedUpdateWithoutTeamspacesInput = {
   favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutTeamspacesInput = {
@@ -2270,6 +2662,8 @@ export type UserUpdateWithoutAssignedTasksInput = {
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTasksInput = {
@@ -2298,6 +2692,8 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutAssignedTasksInput = {
@@ -2343,6 +2739,8 @@ export type UserUpdateWithoutMeetingsInput = {
   projectMemberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMeetingsInput = {
@@ -2371,6 +2769,8 @@ export type UserUncheckedUpdateWithoutMeetingsInput = {
   projectMemberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   teamspaces?: Prisma.TeamspaceUncheckedUpdateManyWithoutUsersNestedInput
   teamspaceRoles?: Prisma.TeamspaceUsersRoleUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutMeetingsInput = {
@@ -2408,6 +2808,8 @@ export type UserCountOutputType = {
   projectMemberships: number
   teamspaces: number
   teamspaceRoles: number
+  sentInvitations: number
+  receivedInvitations: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2422,6 +2824,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   projectMemberships?: boolean | UserCountOutputTypeCountProjectMembershipsArgs
   teamspaces?: boolean | UserCountOutputTypeCountTeamspacesArgs
   teamspaceRoles?: boolean | UserCountOutputTypeCountTeamspaceRolesArgs
+  sentInvitations?: boolean | UserCountOutputTypeCountSentInvitationsArgs
+  receivedInvitations?: boolean | UserCountOutputTypeCountReceivedInvitationsArgs
 }
 
 /**
@@ -2511,6 +2915,20 @@ export type UserCountOutputTypeCountTeamspaceRolesArgs<ExtArgs extends runtime.T
   where?: Prisma.TeamspaceUsersRoleWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSentInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvitationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReceivedInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvitationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2539,6 +2957,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   projectMemberships?: boolean | Prisma.User$projectMembershipsArgs<ExtArgs>
   teamspaces?: boolean | Prisma.User$teamspacesArgs<ExtArgs>
   teamspaceRoles?: boolean | Prisma.User$teamspaceRolesArgs<ExtArgs>
+  sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
+  receivedInvitations?: boolean | Prisma.User$receivedInvitationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2609,6 +3029,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   projectMemberships?: boolean | Prisma.User$projectMembershipsArgs<ExtArgs>
   teamspaces?: boolean | Prisma.User$teamspacesArgs<ExtArgs>
   teamspaceRoles?: boolean | Prisma.User$teamspaceRolesArgs<ExtArgs>
+  sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
+  receivedInvitations?: boolean | Prisma.User$receivedInvitationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2628,6 +3050,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     projectMemberships: Prisma.$ProjectMemberPayload<ExtArgs>[]
     teamspaces: Prisma.$TeamspacePayload<ExtArgs>[]
     teamspaceRoles: Prisma.$TeamspaceUsersRolePayload<ExtArgs>[]
+    sentInvitations: Prisma.$InvitationPayload<ExtArgs>[]
+    receivedInvitations: Prisma.$InvitationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -3050,6 +3474,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   projectMemberships<T extends Prisma.User$projectMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$projectMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   teamspaces<T extends Prisma.User$teamspacesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$teamspacesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamspacePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   teamspaceRoles<T extends Prisma.User$teamspaceRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$teamspaceRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamspaceUsersRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sentInvitations<T extends Prisma.User$sentInvitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receivedInvitations<T extends Prisma.User$receivedInvitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receivedInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3743,6 +4169,54 @@ export type User$teamspaceRolesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.TeamspaceUsersRoleScalarFieldEnum | Prisma.TeamspaceUsersRoleScalarFieldEnum[]
+}
+
+/**
+ * User.sentInvitations
+ */
+export type User$sentInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invitation
+   */
+  select?: Prisma.InvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invitation
+   */
+  omit?: Prisma.InvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvitationInclude<ExtArgs> | null
+  where?: Prisma.InvitationWhereInput
+  orderBy?: Prisma.InvitationOrderByWithRelationInput | Prisma.InvitationOrderByWithRelationInput[]
+  cursor?: Prisma.InvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvitationScalarFieldEnum | Prisma.InvitationScalarFieldEnum[]
+}
+
+/**
+ * User.receivedInvitations
+ */
+export type User$receivedInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invitation
+   */
+  select?: Prisma.InvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invitation
+   */
+  omit?: Prisma.InvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvitationInclude<ExtArgs> | null
+  where?: Prisma.InvitationWhereInput
+  orderBy?: Prisma.InvitationOrderByWithRelationInput | Prisma.InvitationOrderByWithRelationInput[]
+  cursor?: Prisma.InvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvitationScalarFieldEnum | Prisma.InvitationScalarFieldEnum[]
 }
 
 /**

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1772418460907" clover="3.2.0">
+  <project timestamp="1772418460907" name="All files">
+    <metrics statements="104" coveredstatements="97" conditionals="24" coveredconditionals="23" methods="20" coveredmethods="16" elements="148" coveredelements="136" complexity="0" loc="104" ncloc="104" packages="5" files="7" classes="7"/>
+    <package name="generated.prisma">
+      <metrics statements="12" coveredstatements="12" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+      <file name="client.ts" path="D:\Projects\TM\task-manager-backend\generated\prisma\client.ts">
+        <metrics statements="1" coveredstatements="1" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="36" count="2" type="stmt"/>
+      </file>
+      <file name="enums.ts" path="D:\Projects\TM\task-manager-backend\generated\prisma\enums.ts">
+        <metrics statements="11" coveredstatements="11" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="12" count="2" type="stmt"/>
+        <line num="21" count="2" type="stmt"/>
+        <line num="32" count="2" type="stmt"/>
+        <line num="42" count="2" type="stmt"/>
+        <line num="51" count="2" type="stmt"/>
+        <line num="60" count="2" type="stmt"/>
+        <line num="70" count="2" type="stmt"/>
+        <line num="80" count="2" type="stmt"/>
+        <line num="89" count="2" type="stmt"/>
+        <line num="99" count="2" type="stmt"/>
+        <line num="109" count="2" type="stmt"/>
+      </file>
+    </package>
+    <package name="generated.prisma.internal">
+      <metrics statements="50" coveredstatements="44" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="1"/>
+      <file name="class.ts" path="D:\Projects\TM\task-manager-backend\generated\prisma\internal\class.ts">
+        <metrics statements="10" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="1"/>
+        <line num="18" count="2" type="stmt"/>
+        <line num="31" count="2" type="stmt"/>
+        <line num="34" count="0" type="stmt"/>
+        <line num="35" count="0" type="stmt"/>
+        <line num="36" count="0" type="stmt"/>
+        <line num="39" count="2" type="stmt"/>
+        <line num="40" count="0" type="stmt"/>
+        <line num="43" count="0" type="stmt"/>
+        <line num="44" count="0" type="stmt"/>
+        <line num="331" count="2" type="stmt"/>
+      </file>
+      <file name="prismaNamespace.ts" path="D:\Projects\TM\task-manager-backend\generated\prisma\internal\prismaNamespace.ts">
+        <metrics statements="40" coveredstatements="40" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="32" count="2" type="stmt"/>
+        <line num="35" count="2" type="stmt"/>
+        <line num="38" count="2" type="stmt"/>
+        <line num="41" count="2" type="stmt"/>
+        <line num="44" count="2" type="stmt"/>
+        <line num="50" count="2" type="stmt"/>
+        <line num="51" count="2" type="stmt"/>
+        <line num="52" count="2" type="stmt"/>
+        <line num="53" count="2" type="stmt"/>
+        <line num="54" count="2" type="stmt"/>
+        <line num="62" count="2" type="stmt"/>
+        <line num="71" count="2" type="stmt"/>
+        <line num="86" count="2" type="stmt"/>
+        <line num="104" count="2" type="stmt"/>
+        <line num="114" count="2" type="stmt"/>
+        <line num="121" count="2" type="stmt"/>
+        <line num="128" count="2" type="stmt"/>
+        <line num="386" count="2" type="stmt"/>
+        <line num="1560" count="2" type="stmt"/>
+        <line num="1570" count="2" type="stmt"/>
+        <line num="1591" count="2" type="stmt"/>
+        <line num="1600" count="2" type="stmt"/>
+        <line num="1616" count="2" type="stmt"/>
+        <line num="1626" count="2" type="stmt"/>
+        <line num="1646" count="2" type="stmt"/>
+        <line num="1657" count="2" type="stmt"/>
+        <line num="1678" count="2" type="stmt"/>
+        <line num="1687" count="2" type="stmt"/>
+        <line num="1702" count="2" type="stmt"/>
+        <line num="1717" count="2" type="stmt"/>
+        <line num="1735" count="2" type="stmt"/>
+        <line num="1759" count="2" type="stmt"/>
+        <line num="1767" count="2" type="stmt"/>
+        <line num="1780" count="2" type="stmt"/>
+        <line num="1791" count="2" type="stmt"/>
+        <line num="1799" count="2" type="stmt"/>
+        <line num="1806" count="2" type="stmt"/>
+        <line num="1814" count="2" type="stmt"/>
+        <line num="1823" count="2" type="stmt"/>
+        <line num="2074" count="2" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.modules.attachments">
+      <metrics statements="5" coveredstatements="5" conditionals="0" coveredconditionals="0" methods="5" coveredmethods="5"/>
+      <file name="attachment.service.ts" path="D:\Projects\TM\task-manager-backend\src\modules\attachments\attachment.service.ts">
+        <metrics statements="5" coveredstatements="5" conditionals="0" coveredconditionals="0" methods="5" coveredmethods="5"/>
+        <line num="14" count="4" type="stmt"/>
+        <line num="18" count="2" type="stmt"/>
+        <line num="30" count="2" type="stmt"/>
+        <line num="41" count="2" type="stmt"/>
+        <line num="45" count="1" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.modules.invitation">
+      <metrics statements="33" coveredstatements="32" conditionals="24" coveredconditionals="23" methods="7" coveredmethods="6"/>
+      <file name="invitation.service.ts" path="D:\Projects\TM\task-manager-backend\src\modules\invitation\invitation.service.ts">
+        <metrics statements="33" coveredstatements="32" conditionals="24" coveredconditionals="23" methods="7" coveredmethods="6"/>
+        <line num="11" count="6" type="stmt"/>
+        <line num="12" count="6" type="stmt"/>
+        <line num="14" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="15" count="3" type="stmt"/>
+        <line num="16" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="18" count="2" type="stmt"/>
+        <line num="21" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="23" count="1" type="stmt"/>
+        <line num="37" count="3" type="stmt"/>
+        <line num="39" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="40" count="1" type="stmt"/>
+        <line num="43" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="46" count="3" type="stmt"/>
+        <line num="49" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="51" count="2" type="stmt"/>
+        <line num="66" count="0" type="stmt"/>
+        <line num="74" count="3" type="stmt"/>
+        <line num="78" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="79" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="81" count="1" type="stmt"/>
+        <line num="88" count="6" type="stmt"/>
+        <line num="93" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="94" count="5" type="cond" truecount="2" falsecount="0"/>
+        <line num="96" count="4" type="cond" truecount="2" falsecount="0"/>
+        <line num="97" count="1" type="stmt"/>
+        <line num="98" count="1" type="stmt"/>
+        <line num="101" count="3" type="stmt"/>
+        <line num="105" count="1" type="stmt"/>
+        <line num="107" count="1" type="stmt"/>
+        <line num="108" count="1" type="stmt"/>
+        <line num="113" count="1" type="stmt"/>
+        <line num="122" count="1" type="stmt"/>
+        <line num="124" count="1" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.modules.members">
+      <metrics statements="4" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="4"/>
+      <file name="members.service.ts" path="D:\Projects\TM\task-manager-backend\src\modules\members\members.service.ts">
+        <metrics statements="4" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="4"/>
+        <line num="4" count="1" type="stmt"/>
+        <line num="11" count="1" type="stmt"/>
+        <line num="22" count="1" type="stmt"/>
+        <line num="32" count="1" type="stmt"/>
+      </file>
+    </package>
+  </project>
+</coverage>

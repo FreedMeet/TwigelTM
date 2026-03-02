@@ -1,102 +1,180 @@
-import {create} from "zustand";
-import {persist} from "zustand/middleware";
-import type {Teamspace} from "../types/teamspace";
-import {ApiException} from "../helpers/api.ts";
-import {teamspacesApi} from "../api/teamspaces.ts";
+import {create} from 'zustand'
+import {devtools, persist} from 'zustand/middleware'
+import type {Teamspace} from '../types/teamspace'
+import {ApiException} from '../helpers/api.ts'
+import {teamspacesApi, type CreateTeamspaceDto, type UpdateTeamspaceDto} from '../api/teamspaces.ts'
 
 interface TeamspacesState {
-    teamspaces: Teamspace[];
-    currentTeamspaceId: number | null;
-    loading: boolean;
-    error: string | null;
+    teamspaces: Teamspace[]
+    teamspacesMap: Record<number, Teamspace>
+    currentTeamspaceId: number | null
 
-    setTeamspaces: (teamspaces: Teamspace[]) => void;
-    addTeamspace: (teamspace: Teamspace) => void;
-    updateTeamspace: (id: number, updates: Partial<Teamspace>) => void;
-    removeTeamspace: (id: number) => void;
-    setCurrentTeamspace: (id: number | null) => void;
+    loading: boolean
+    error: string | null
 
-    fetchTeamspaces: () => Promise<void>;
+    fetchTeamspaces: () => Promise<void>
+    fetchTeamspaceById: (teamspaceId: number) => Promise<void>
+    createTeamspace: (dto: CreateTeamspaceDto) => Promise<Teamspace | null>
+    updateTeamspace: (teamspaceId: number, dto: UpdateTeamspaceDto) => Promise<Teamspace | null>
+    deleteTeamspace: (teamspaceId: number) => Promise<boolean>
 
-    getCurrentTeamspace: () => Teamspace | undefined;
+    setCurrentTeamspaceId: (id: number | null) => void
+    getCurrentTeamspace: () => Teamspace | undefined
 }
 
-const STORAGE_KEY = "teamspaces-data-v1";
+const STORAGE_KEY = 'teamspaces-current-v1'
 
 export const useTeamspacesStore = create<TeamspacesState>()(
-    persist(
-        (set, get) => {
-            const initialState: TeamspacesState = {
+    devtools(
+        persist(
+            (set, get) => ({
                 teamspaces: [],
+                teamspacesMap: {},
                 currentTeamspaceId: null,
+
                 loading: false,
                 error: null,
 
-                setTeamspaces: (teamspaces) => set({teamspaces}),
-
-                addTeamspace: (teamspace) =>
-                    set((state) => ({
-                        teamspaces: [...state.teamspaces, teamspace],
-                    })),
-
-                updateTeamspace: (id, updates) =>
-                    set((state) => ({
-                        teamspaces: state.teamspaces.map((ts) =>
-                            ts.id === id ? {...ts, ...updates} : ts
-                        ),
-                    })),
-
-                removeTeamspace: (id) =>
-                    set((state) => {
-                        const newTeamspaces = state.teamspaces.filter((ts) => ts.id !== id);
-                        const wasCurrent = state.currentTeamspaceId === id;
-
-                        return {
-                            teamspaces: newTeamspaces,
-                            currentTeamspaceId: wasCurrent
-                                ? newTeamspaces[0]?.id ?? null
-                                : state.currentTeamspaceId,
-                        };
-                    }),
-
-                setCurrentTeamspace: (id) => set({currentTeamspaceId: id}),
-
                 fetchTeamspaces: async () => {
-                    set({loading: true, error: null});
+                    set({loading: true, error: null})
 
                     try {
-                        const data = await teamspacesApi.getAll();
+                        const data = await teamspacesApi.getAll()
 
-                        set({
-                            teamspaces: data,
-                            loading: false,
-                        });
+                        const map = data.reduce<Record<number, Teamspace>>((acc, ts) => {
+                            acc[ts.id] = ts
+                            return acc
+                        }, {})
+
+                        set({teamspaces: data, teamspacesMap: map, loading: false})
                     } catch (err) {
                         const errorMessage = err instanceof ApiException
                             ? err.message
-                            : 'Failed to load teamspaces';
+                            : 'Failed to load teamspaces'
 
-                        set({
-                            error: errorMessage,
-                            loading: false,
-                        });
+                        set({error: errorMessage, loading: false})
                     }
                 },
 
-                getCurrentTeamspace: () => {
-                    const state = get();
-                    return state.teamspaces.find((ts) => ts.id === state.currentTeamspaceId);
-                },
-            };
+                fetchTeamspaceById: async (teamspaceId) => {
+                    const {teamspacesMap} = get()
 
-            return initialState;
-        },
-        {
-            name: STORAGE_KEY,
-            partialize: (state) => ({
-                teamspaces: state.teamspaces,
-                currentTeamspaceId: state.currentTeamspaceId,
+                    if (teamspacesMap[teamspaceId]) {
+                        set({currentTeamspaceId: teamspaceId})
+                        return
+                    }
+
+                    set({loading: true, error: null})
+
+                    try {
+                        const teamspace = await teamspacesApi.getById(teamspaceId)
+
+                        set(state => ({
+                            currentTeamspaceId: teamspace.id,
+                            teamspacesMap: {...state.teamspacesMap, [teamspace.id]: teamspace},
+                            loading: false,
+                        }))
+                    } catch (err) {
+                        const errorMessage = err instanceof ApiException
+                            ? err.message
+                            : 'Failed to load teamspace'
+
+                        set({error: errorMessage, loading: false})
+                    }
+                },
+
+                createTeamspace: async (dto) => {
+                    set({loading: true, error: null})
+
+                    try {
+                        const teamspace = await teamspacesApi.create(dto)
+
+                        set(state => ({
+                            teamspaces: [...state.teamspaces, teamspace],
+                            teamspacesMap: {...state.teamspacesMap, [teamspace.id]: teamspace},
+                            loading: false,
+                        }))
+
+                        return teamspace
+                    } catch (err) {
+                        const errorMessage = err instanceof ApiException
+                            ? err.message
+                            : 'Failed to create teamspace'
+
+                        set({error: errorMessage, loading: false})
+                        return null
+                    }
+                },
+
+                updateTeamspace: async (teamspaceId, dto) => {
+                    set({loading: true, error: null})
+
+                    try {
+                        const teamspace = await teamspacesApi.update(teamspaceId, dto)
+
+                        set(state => ({
+                            teamspaces: state.teamspaces.map(ts => ts.id === teamspaceId ? teamspace : ts),
+                            teamspacesMap: {...state.teamspacesMap, [teamspace.id]: teamspace},
+                            loading: false,
+                        }))
+
+                        return teamspace
+                    } catch (err) {
+                        const errorMessage = err instanceof ApiException
+                            ? err.message
+                            : 'Failed to update teamspace'
+
+                        set({error: errorMessage, loading: false})
+                        return null
+                    }
+                },
+
+                deleteTeamspace: async (teamspaceId) => {
+                    set({loading: true, error: null})
+
+                    try {
+                        await teamspacesApi.delete(teamspaceId)
+
+                        set(state => {
+                            const newTeamspaces = state.teamspaces.filter(ts => ts.id !== teamspaceId)
+                            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                            const {[teamspaceId]: _, ...newMap} = state.teamspacesMap
+
+                            return {
+                                teamspaces: newTeamspaces,
+                                teamspacesMap: newMap,
+                                currentTeamspaceId: state.currentTeamspaceId === teamspaceId
+                                    ? newTeamspaces[0]?.id ?? null
+                                    : state.currentTeamspaceId,
+                                loading: false,
+                            }
+                        })
+
+                        return true
+                    } catch (err) {
+                        const errorMessage = err instanceof ApiException
+                            ? err.message
+                            : 'Failed to delete teamspace'
+
+                        set({error: errorMessage, loading: false})
+                        return false
+                    }
+                },
+
+                setCurrentTeamspaceId: (id) => set({currentTeamspaceId: id}),
+
+                getCurrentTeamspace: () => {
+                    const {currentTeamspaceId, teamspacesMap} = get()
+                    return currentTeamspaceId ? teamspacesMap[currentTeamspaceId] : undefined
+                },
             }),
-        }
+            {
+                name: STORAGE_KEY,
+                partialize: (state) => ({
+                    currentTeamspaceId: state.currentTeamspaceId,
+                }),
+            }
+        ),
+        {name: 'TeamspacesStore'}
     )
-);
+)
