@@ -1,4 +1,4 @@
-import {Calendar, Edit, Eye, Trash2, Users} from "lucide-react";
+import {Calendar, Eye, Trash2, Users} from "lucide-react";
 import type {Project} from "../../../types/project.ts";
 import {getPriorityConfig, getProjectProgress, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx";
 import {useMemo} from "react";
@@ -7,12 +7,11 @@ import {taskConfig} from "../../../lib/filtersConfigs.ts";
 
 type Props = {
     project: Project;
-    onEdit: () => void;
     onView: () => void;
     onDelete: () => void;
 };
 
-export default function ProjectCard({project, onEdit, onView, onDelete}: Props) {
+export default function ProjectCard({project, onView, onDelete}: Props) {
     const formatDate = (date?: Date | string) => {
         if (!date) return null;
         return new Date(date).toLocaleDateString();
@@ -90,9 +89,6 @@ export default function ProjectCard({project, onEdit, onView, onDelete}: Props) 
                 <div className="twg-project-actions">
                     <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onView} aria-label="View project">
                         <Eye size={14}/>
-                    </button>
-                    <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onEdit} aria-label="Edit project">
-                        <Edit size={14}/>
                     </button>
                     <button className="twg-btn twg-btn-ghost twg-btn-sm">
                         <Trash2 size={14} onClick={onDelete} aria-label="Delete project"/>

@@ -1,22 +1,11 @@
 import {
-    Briefcase,
-    Home,
-    Calendar,
-    FileText,
-    Search,
-    Eye,
-    Globe,
-    Settings,
-    Plus,
-    Loader2,
-    CheckSquare
+    Briefcase, Home, Calendar, FileText, Search,
+    Eye, Globe, Plus, CheckSquare
 } from "lucide-react";
 import {Link, useLocation, useNavigate} from "react-router-dom";
-import {type FC, useEffect, useState} from "react";
-import {useTeamspacesStore} from "../stores/teamspacesStore.ts";
+import {type FC} from "react";
 import {useAuthStore} from "../stores/authStore.ts";
-import SlidePanel from "../layouts/SlidePanel.tsx";
-import {TeamspaceEditForm} from "./Teamspace/TeamspaceEditForm.tsx";
+import {TeamspaceContainer} from "./Teamspace/TeamspaceContainer.tsx";
 
 interface SidebarProps {
     collapsed?: boolean;
@@ -27,10 +16,9 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
     const location = useLocation();
     const pathname = location.pathname;
 
-    const [showTeamspaceSettings, setShowTeamspaceSettings] = useState<boolean>(false)
 
-    const logout = useAuthStore((state) => state.logout);
     const navigate = useNavigate();
+    const logout = useAuthStore(state => state.logout)
 
     const handleLogout = async () => {
         try {
@@ -41,29 +29,6 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
         }
     };
 
-    const {
-        teamspaces,
-        currentTeamspaceId,
-        loading,
-        error,
-        setCurrentTeamspaceId,
-        getCurrentTeamspace,
-        fetchTeamspaces,
-    } = useTeamspacesStore();
-
-    useEffect(() => {
-        void fetchTeamspaces();
-    }, [fetchTeamspaces]);
-
-    const currentTeamspace = getCurrentTeamspace()
-
-    console.log(currentTeamspace)
-
-    useEffect(() => {
-        if (!loading && teamspaces.length > 0 && currentTeamspaceId === null) {
-            setCurrentTeamspaceId(teamspaces[0].id);
-        }
-    }, [loading, teamspaces, currentTeamspaceId, setCurrentTeamspaceId]);
 
     const isActive = (to: string) => {
         const path = `/${to}`;
@@ -86,49 +51,8 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
 
     return (
         <div className={`twg-sidebar ${collapsed ? "collapsed" : ""}`}>
-            {/* Header */}
-            <div className="twg-sidebar-header">
-                <div className="twg-flex twg-items-center twg-gap-2 twg-w-full">
-                    {loading ? (
-                        <div className="twg-teamspace-select twg-flex twg-items-center twg-gap-2 twg-opacity-70">
-                            <Loader2 size={16} className="twg-animate-spin"/>
-                            <span>Loading...</span>
-                        </div>
-                    ) : error ? (
-                        <div className="twg-teamspace-select twg-text-red-500 twg-text-sm">
-                            Error: {error}
-                        </div>
-                    ) : (
-                        <select
-                            className="twg-teamspace-select twg-w-full"
-                            value={currentTeamspaceId ?? ""}
-                            onChange={(e) => {
-                                const val = e.target.value;
-                                setCurrentTeamspaceId(val === "" ? null : Number(val));
-                            }}
-                            disabled={teamspaces.length === 0}
-                        >
-                            <option value="No teamspaces" disabled>
-                                {teamspaces.length === 0 ? "No teamspaces" : "Select teamspace..."}
-                            </option>
-                            {teamspaces.map((ts) => (
-                                <option key={ts.id} value={ts.id}>
-                                    {ts.name}
-                                    {ts.id === 0 && " (Personal)"}
-                                </option>
-                            ))}
-                        </select>
-                    )}
-                </div>
 
-                <button
-                    className="twg-btn twg-btn-ghost twg-btn-sm"
-                    onClick={() => setShowTeamspaceSettings(true)}
-                    title="Collapse sidebar"
-                >
-                    <Settings size={16}/>
-                </button>
-            </div>
+            <TeamspaceContainer/>
 
             <div className="twg-sidebar-content">
                 <div className="twg-sidebar-section">
@@ -180,13 +104,6 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
                         Logout
                     </button>
                 </div>
-
-                {currentTeamspace && (
-                    <SlidePanel isOpen={showTeamspaceSettings} title={"Teamspace Settings"}
-                                onClose={() => setShowTeamspaceSettings(false)} width="xl">
-                        <TeamspaceEditForm teamspace={currentTeamspace}/>
-                    </SlidePanel>
-                )}
 
 
             </div>

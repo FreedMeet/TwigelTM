@@ -6,9 +6,10 @@ import type {Meeting} from "./meeting.ts";
 
 export type TeamspaceUsersRole = {
     id: number;
-    teamspaceId: number;
-    userId: number;
     role: UserRole
+    teamspaceId: number;
+    user: UserProfile;
+
 }
 
 export interface Teamspace {

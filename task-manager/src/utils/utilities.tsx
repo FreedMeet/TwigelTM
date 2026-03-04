@@ -1,7 +1,16 @@
-import type {DocStatus, DocType, MeetingPattern, MeetingStatus, MeetingType, Priority, Status} from "../types/enums.ts";
+import type {
+    DocStatus,
+    DocType,
+    MeetingPattern,
+    MeetingStatus,
+    MeetingType,
+    Priority,
+    Status,
+    UserRole
+} from "../types/enums.ts";
 import {
     Archive, Calendar, CheckCircle, Circle, Code2, FileSpreadsheet,
-    FileText, MapPin, Music, Phone, Users, Video, Image, File
+    FileText, MapPin, Music, Phone, Users, Video, Image, File, Crown, Edit2, Eye
 } from "lucide-react";
 
 export const getPriorityConfig = (priority: Priority) => {
@@ -241,4 +250,38 @@ export const getProjectProgress = (allTasks: number, doneTasks: number) => {
     if (allTasks === 0) return 0;
 
     return Math.round((doneTasks / allTasks) * 100);
+}
+
+export const roleConfig: Record<UserRole, { label: string; icon: React.ReactNode; color: string }> = {
+    admin: {
+        label: 'Admin',
+        icon: <Crown size={11}/>,
+        color: 'var(--twg-orange)',
+    },
+    editor: {
+        label: 'Editor',
+        icon: <Edit2 size={11}/>,
+        color: 'var(--twg-blue)',
+    },
+    viewer: {
+        label: 'Viewer',
+        icon: <Eye size={11}/>,
+        color: 'var(--twg-text-tertiary)',
+    },
+}
+
+export function getInitials(username: string) {
+    return username.slice(0, 2).toUpperCase()
+}
+
+export function getAvatarColor(username: string) {
+    const colors = [
+        '#2eaadc', '#10B981', '#8B5CF6', '#F59E0B',
+        '#EF4444', '#06B6D4', '#84CC16', '#F97316',
+    ]
+    let hash = 0
+    for (let i = 0; i < username.length; i++) {
+        hash = username.charCodeAt(i) + ((hash << 5) - hash)
+    }
+    return colors[Math.abs(hash) % colors.length]
 }

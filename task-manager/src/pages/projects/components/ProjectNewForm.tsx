@@ -11,7 +11,7 @@ const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancell
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 
 interface CreateProjectFormProps {
-    onClose: () => void;
+    onClose?: () => void;
     onSuccess?: (project: Project) => void;
 }
 
@@ -57,7 +57,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
                 metadata: { projectId: `${created.id}` }
             });
             onSuccess?.(created);
-            onClose();
+            onClose?.();
         }
     };
 

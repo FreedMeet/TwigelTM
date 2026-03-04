@@ -1,7 +1,7 @@
 import {useDocsStore} from "../../stores/docsStore.ts";
 import {useEffect, useState} from "react";
 import {DocsList} from "./components/DocsList.tsx";
-import type {DocStatus, SortByEnum, ViewModeEnum} from "../../types/enums.ts";
+import type {DocStatus, SortByEnum} from "../../types/enums.ts";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
 import {DocEditForm} from "./components/DocEditForm.tsx";
 import type {Doc} from "../../types/doc.ts";
@@ -14,6 +14,7 @@ import {DocViewForm} from "./components/DocViewForm.tsx";
 import {DocNewForm} from "./components/DocNewForm.tsx";
 import {useCommentsStore} from "../../stores/commentsStore.ts";
 import {useTheme} from "../../contexts/Theme/ThemeContext.tsx";
+import {useUiStore} from "../../stores/uiStore.ts";
 
 
 export const DocsPage = () => {
@@ -51,7 +52,7 @@ export const DocsPage = () => {
     const [statusFilter, setStatusFilter] = useState<DocStatus | "all">("all");
     const [sortBy, setSortBy] = useState<SortByEnum>("name");
     const [searchQuery, setSearchQuery] = useState("");
-    const [viewMode, setViewMode] = useState<ViewModeEnum>("grid");
+    const {viewMode, setViewMode} = useUiStore();
 
     const [viewingDoc, setViewingDoc] = useState<Doc | null>(null);
     const [editingDoc, setEditingDoc] = useState<Doc | null>(null);

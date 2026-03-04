@@ -9,6 +9,7 @@ import type {
     RefreshTokenResponse,
     ApiError
 } from "../types/user";
+import {useTeamspacesStore} from "./teamspacesStore.ts";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 const STORAGE_KEY = 'auth-storage';
@@ -26,6 +27,20 @@ interface AuthState {
     logout: () => Promise<void>;
     refreshAccessToken: () => Promise<boolean>;
     clearError: () => void;
+}
+
+async function selectDefaultTeamspace() {
+    const teamspacesStore = useTeamspacesStore.getState()
+    await teamspacesStore.fetchTeamspaces()
+
+    const { teamspaces, setCurrentTeamspaceId } = useTeamspacesStore.getState()
+    const privateTeamspace = teamspaces.find(ts => ts.isPrivate)
+
+    if (privateTeamspace) {
+        setCurrentTeamspaceId(privateTeamspace.id)
+    } else if (teamspaces.length > 0) {
+        setCurrentTeamspaceId(teamspaces[0].id)
+    }
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -70,6 +85,8 @@ export const useAuthStore = create<AuthState>()(
                             loading: false,
                             error: null,
                         });
+
+                        await selectDefaultTeamspace()
                     } catch (error) {
                         const errorMessage = error instanceof Error
                             ? error.message
@@ -109,6 +126,8 @@ export const useAuthStore = create<AuthState>()(
                             loading: false,
                             error: null,
                         });
+
+                        await selectDefaultTeamspace();
                     } catch (error) {
                         const errorMessage = error instanceof Error
                             ? error.message

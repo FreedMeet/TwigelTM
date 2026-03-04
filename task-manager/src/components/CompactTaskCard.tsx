@@ -4,13 +4,12 @@ import {formatMinutes, getPriorityConfig, getStatusIcon, isOverdue} from "../uti
 import type { Task } from "../types/task.ts";
 
 interface Props {
-    key: number;
     task: Task;
     formatDate: (d: string) => string;
-    onViewTask: (task: Task) => void;
+    onViewTask?: (task: Task) => void;
 }
 
-export const CompactTaskCard: FC<Props> = ({key, task, formatDate, onViewTask}) => {
+export const CompactTaskCard: FC<Props> = ({task, formatDate, onViewTask}) => {
     const priorityCfg = getPriorityConfig(task.priority);
     const subtasksDone = task.subtasks?.filter(s => s.status === 'done').length ?? 0;
     const subtasksTotal = task.subtasks?.length ?? 0;
@@ -18,12 +17,11 @@ export const CompactTaskCard: FC<Props> = ({key, task, formatDate, onViewTask}) 
 
     return (
         <div
-            key={key}
             className="twg-compact-task-card"
-            onClick={() => onViewTask(task)}
+            onClick={() => onViewTask ? onViewTask(task) : {}}
             role="button"
             tabIndex={0}
-            onKeyDown={e => e.key === 'Enter' && onViewTask(task)}
+            onKeyDown={e => onViewTask ? e.key === 'Enter' && onViewTask(task) : {}}
         >
             {/* Left: status icon */}
             <div

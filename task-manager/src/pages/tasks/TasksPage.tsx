@@ -17,6 +17,7 @@ import {formatDate} from "../../utils/formatDate.ts"
 import type {Task} from "../../types/task.ts"
 import type {Priority, SortByEnum, Status} from "../../types/enums.ts"
 import {useCommentsStore} from "../../stores/commentsStore.ts";
+import {useUiStore} from "../../stores/uiStore.ts";
 
 export const TasksPage = () => {
     const {projectId} = useParams<{ projectId: string }>()
@@ -24,8 +25,8 @@ export const TasksPage = () => {
     const {tasks, loading, error, fetchTasks, deleteTask} = useTasksStore()
     const {currentProject, fetchProjectById} = useProjectsStore()
     const {currentTeamspaceId} = useTeamspacesStore()
+    const {viewMode, setViewMode} = useUiStore();
 
-    const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
 
     const [viewingTask, setViewingTask] = useState<Task | null>(null)
     const [editingTask, setEditingTask] = useState<Task | null>(null)

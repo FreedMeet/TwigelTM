@@ -1,5 +1,6 @@
-import type {ReactNode} from "react";
+import {type ReactNode, useRef, useState} from "react";
 import {DynamicIcon, type IconName} from "lucide-react/dynamic";
+import {Edit2} from "lucide-react";
 
 interface FieldWrapperProps {
     label: string;
@@ -10,7 +11,6 @@ interface FieldWrapperProps {
 
 export const FieldWrapper = ({label, children, className = "", icon}: FieldWrapperProps) => (
     <div className={`twg-form-field ${className}`}>
-
         <label className="twg-form-label">
             {icon && <DynamicIcon name={icon} color="#37352f" size={16}/>}
             {label}
@@ -18,6 +18,160 @@ export const FieldWrapper = ({label, children, className = "", icon}: FieldWrapp
         {children}
     </div>
 );
+
+
+type FieldType = "text" | "number" | "textarea" | "select" | "date" | "datetime-local";
+
+interface SelectOption {
+    value: string;
+    label: string;
+}
+
+interface InlineEditFieldProps {
+    label: string;
+    value: string | number;
+    icon?: IconName;
+    className?: string;
+    type?: FieldType;
+    options?: SelectOption[];
+    displayValue?: ReactNode;
+    onSave: (value: string | number) => void;
+}
+
+export const InlineEditField = ({
+                                    label,
+                                    value,
+                                    icon,
+                                    className = "",
+                                    type = "text",
+                                    options = [],
+                                    displayValue,
+                                    onSave,
+                                }: InlineEditFieldProps) => {
+    const [isEditing, setIsEditing] = useState(false);
+    const [draftValue, setDraftValue] = useState<string | number>('');
+    const originalValue = useRef(value);
+
+    const handleEdit = () => {
+        originalValue.current = value;
+        setDraftValue(value);
+        setIsEditing(true);
+    };
+
+    const handleSave = () => {
+        setIsEditing(false);
+        onSave(draftValue);
+    };
+
+    const handleCancel = () => {
+        setIsEditing(false);
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && type !== 'textarea') {
+            e.currentTarget.blur();
+        } else if (e.key === 'Escape') {
+            handleCancel();
+        }
+    };
+
+    const sharedInputProps = {
+        autoFocus: true,
+        className: `twg-form-input ${className}`,
+    };
+
+    const renderEditControl = () => {
+        switch (type) {
+            case "select":
+                return (
+                    <select
+                        value={String(draftValue)}
+                        onChange={(e) => {
+                            setIsEditing(false);
+                            onSave(e.target.value);
+                        }}
+                        onBlur={handleCancel}
+                        autoFocus
+                        className={`twg-form-input ${className}`}
+                    >
+                        {options.map((opt) => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                    </select>
+                );
+
+            case "datetime-local":
+            case "date":
+                return (
+                    <input
+                        {...sharedInputProps}
+                        type={type}
+                        value={String(draftValue)}
+                        onChange={(e) => {
+                            setIsEditing(false);
+                            onSave(e.target.value);
+                        }}
+                        onBlur={handleCancel}
+                    />
+                );
+
+            case "number":
+                return (
+                    <input
+                        {...sharedInputProps}
+                        type="number"
+                        value={Number(draftValue)}
+                        onChange={(e) => setDraftValue(e.target.valueAsNumber)}
+                        onBlur={handleSave}
+                        onKeyDown={handleKeyDown}
+                    />
+                );
+
+            case "textarea":
+                return (
+                    <textarea
+                        autoFocus
+                        className={`twg-form-input ${className}`}
+                        value={String(draftValue)}
+                        onChange={(e) => setDraftValue(e.target.value)}
+                        onBlur={handleSave}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Escape') handleCancel();
+                        }}
+                    />
+                );
+
+            default:
+                return (
+                    <input
+                        {...sharedInputProps}
+                        type="text"
+                        value={String(draftValue)}
+                        onChange={(e) => setDraftValue(e.target.value)}
+                        onBlur={handleSave}
+                        onKeyDown={handleKeyDown}
+                    />
+                );
+        }
+    };
+
+    return (
+        <FieldWrapper label={label} icon={icon}>
+            {isEditing ? (
+                renderEditControl()
+            ) : (
+                <div className={`twg-readonly-value twg-flex twg-gap-2 items-center group ${className}`}>
+                    <span>{displayValue ?? value ?? '—'}</span>
+                    <Edit2
+                        size={14}
+                        className="cursor-pointer opacity-0 group-hover:opacity-50 hover:!opacity-100 transition-opacity text-gray-400"
+                        onClick={handleEdit}
+                    />
+                </div>
+            )}
+        </FieldWrapper>
+    );
+};
 
 
 interface ReadOnlyFieldProps {

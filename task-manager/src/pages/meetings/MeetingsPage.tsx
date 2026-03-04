@@ -14,13 +14,14 @@ import {MeetingEditForm} from "./components/MeetingEditForm.tsx";
 import {MeetingViewForm} from "./components/MeetingViewForm.tsx";
 import {MeetingNewForm} from "./components/MeetingNewForm.tsx";
 import {useCommentsStore} from "../../stores/commentsStore.ts";
+import {useUiStore} from "../../stores/uiStore.ts";
 
 export const MeetingsPage = () => {
 
     const [searchQuery, setSearchQuery] = useState<string>("");
     const [statusFilter, setStatusFilter] = useState<MeetingStatus | "all">("all");
     const [sortBy, setSortBy] = useState<SortByEnum>("createdAt");
-    const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+    const {viewMode, setViewMode} = useUiStore();
     const {currentTeamspaceId} = useTeamspacesStore();
 
     const {loading, error, meetings, fetchMeetings, clearCurrentMeeting} = useMeetingsStore();

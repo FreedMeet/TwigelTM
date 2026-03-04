@@ -1,117 +1,120 @@
-import {Users, Lock, Globe, Crown, Edit2, Eye} from 'lucide-react'
-import type {UserRole} from '../../types/enums.ts'
-import type {Teamspace} from "../../types/teamspace.ts";
+import {Users, Lock, Globe, Edit} from 'lucide-react'
+import type {Teamspace, TeamspaceUsersRole} from "../../types/teamspace.ts";
+import {type FC, useMemo, useState} from "react";
+import {MemberRow} from "./TeamspaceMemberRow.tsx";
+import type {UpdateTeamspaceDto} from "../../api/teamspaces.ts";
+import type {UserProfile} from "../../types/user.ts";
+import {filterAndSortItems} from "../../utils/filterAndSort.ts";
+import {memberConfig} from "../../lib/filtersConfigs.ts";
+import type {UpdateMembersDto} from "../../api/members.ts";
+import type {UserRole} from "../../types/enums.ts";
 
-const roleConfig: Record<UserRole, { label: string; icon: React.ReactNode; color: string }> = {
-    admin: {
-        label: 'Admin',
-        icon: <Crown size={11}/>,
-        color: 'var(--twg-orange)',
-    },
-    editor: {
-        label: 'Editor',
-        icon: <Edit2 size={11}/>,
-        color: 'var(--twg-blue)',
-    },
-    viewer: {
-        label: 'Viewer',
-        icon: <Eye size={11}/>,
-        color: 'var(--twg-text-tertiary)',
-    },
+type Props = {
+    teamspace: Teamspace
+    loading: boolean
+    currentUser: UserProfile
+    updateTeamspace: (teamspaceId: number, dto: UpdateTeamspaceDto) => Promise<Teamspace | null>
+    updateMember: (teamspaceId: number, userId: number, dto: UpdateMembersDto) => Promise<TeamspaceUsersRole | null>
+    members: TeamspaceUsersRole[]
 }
 
-function getInitials(username: string) {
-    return username.slice(0, 2).toUpperCase()
-}
+export const TeamspaceEditForm: FC<Props> = ({teamspace, currentUser, updateTeamspace, members, updateMember}) => {
 
-function getAvatarColor(username: string) {
-    const colors = [
-        '#2eaadc', '#10B981', '#8B5CF6', '#F59E0B',
-        '#EF4444', '#06B6D4', '#84CC16', '#F97316',
-    ]
-    let hash = 0
-    for (let i = 0; i < username.length; i++) {
-        hash = username.charCodeAt(i) + ((hash << 5) - hash)
-    }
-    return colors[Math.abs(hash) % colors.length]
-}
+    const [teamspaceName, setTeamspaceName] = useState<string>(teamspace.name)
 
-export const TeamspaceEditForm = ({teamspace}: { teamspace: Teamspace }) => {
-    const rolesMap = Object.fromEntries(
-        teamspace.userRoles.map(r => [r.userId, r.role])
-    )
+    const handleSubmit = async (userId?: number, role?: UserRole) => {
 
-    const roleOrder: Record<UserRole, number> = {admin: 0, editor: 1, viewer: 2}
-    const sortedUsers = [...teamspace.users].sort((a, b) => {
-        const ra = roleOrder[rolesMap[a.id]] ?? 99
-        const rb = roleOrder[rolesMap[b.id]] ?? 99
-        return ra - rb
-    })
+        const dto: UpdateTeamspaceDto = {
+            name: teamspaceName
+        };
+
+        if (userId && role) {
+            const memberDto: UpdateMembersDto = {
+                userId,
+                role
+            }
+
+            await updateMember(teamspace.id, userId, memberDto)
+        }
+
+        await updateTeamspace(teamspace.id, dto)
+    };
+
+    const isCanEdit = members.filter(m => m.user.id === currentUser.id).some(m => m.role === 'admin')
+
+    const [isEditName, setIsEditName] = useState<boolean>(false)
+
+    const filteredMembers = useMemo(() => {
+        return filterAndSortItems(members, memberConfig, {
+            sortBy: 'role',
+        })
+    }, [members])
+
 
     return (
         <div className="twg-teamspace-info">
-
-            {/* Header */}
             <div className="twg-teamspace-info-header">
                 <div className="twg-teamspace-info-avatar">
                     {teamspace.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="twg-teamspace-info-title">
-                    <h2 className="twg-teamspace-info-name">{teamspace.name}</h2>
-                    <div className="twg-teamspace-info-badge">
-                        {teamspace.isPrivate
-                            ? <><Lock size={11}/> Private</>
-                            : <><Globe size={11}/> Public</>
-                        }
-                    </div>
+                    <h2 className="twg-teamspace-info-name twg-flex twg-gap-2 items-center">
+                        {isEditName ? (
+                            <input
+                                type="text"
+                                value={teamspaceName}
+                                onChange={(e) => setTeamspaceName(e.target.value)}
+                                onBlur={() => {
+                                    setIsEditName(false);
+                                    void handleSubmit();
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.currentTarget.blur();
+                                    } else if (e.key === 'Escape') {
+                                        setTeamspaceName(teamspace.name);
+                                        setIsEditName(false);
+                                    }
+                                }}
+                                autoFocus
+                                className="twg-form-input"
+                                required
+                            />
+                        ) : (
+                            <>
+                                {teamspace.name}
+                                <Edit className="cursor-pointer" size={16} onClick={() => setIsEditName(true)}/>
+                            </>
+                        )}
+                    </h2>
+                    {!isEditName && (
+                        <div className="twg-teamspace-info-badge">
+                            {teamspace.isPrivate
+                                ? <><Lock size={11}/> Private</>
+                                : <><Globe size={11}/> Public</>
+                            }
+                        </div>
+                    )}
                 </div>
             </div>
 
-            {/* Members */}
             <div className="twg-teamspace-info-section">
                 <div className="twg-teamspace-info-section-title">
                     <Users size={13}/>
                     Members
-                    <span className="twg-teamspace-info-count">{teamspace.users.length}</span>
+                    <span className="twg-teamspace-info-count">{members.length}</span>
                 </div>
 
                 <div className="twg-teamspace-info-members">
-                    {sortedUsers.map(user => {
-                        const role = rolesMap[user.id] as UserRole | undefined
-                        const config = role ? roleConfig[role] : null
-                        const color = getAvatarColor(user.username)
-
+                    {filteredMembers.map(member => {
                         return (
-                            <div key={user.id} className="twg-teamspace-info-member">
-                                <div
-                                    className="twg-teamspace-info-member-avatar"
-                                    style={{background: color}}
-                                >
-                                    {user.avatar
-                                        ? <img src={user.avatar} alt={user.username}/>
-                                        : getInitials(user.username)
-                                    }
-                                </div>
-
-                                <div className="twg-teamspace-info-member-info">
-                                    <span className="twg-teamspace-info-member-name">
-                                        {user.username}
-                                    </span>
-                                    <span className="twg-teamspace-info-member-email">
-                                        {user.email}
-                                    </span>
-                                </div>
-
-                                {config && (
-                                    <div
-                                        className="twg-teamspace-info-role"
-                                        style={{color: config.color, borderColor: `${config.color}30`}}
-                                    >
-                                        {config.icon}
-                                        {config.label}
-                                    </div>
-                                )}
-                            </div>
+                            <MemberRow
+                                key={member.id}
+                                member={member}
+                                currentUser={currentUser}
+                                canEdit={isCanEdit}
+                                submit={handleSubmit}
+                            />
                         )
                     })}
                 </div>

@@ -1,61 +1,71 @@
-import {useEffect, useMemo, useState} from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import {useProjectsStore} from "../../stores/projectsStore";
 import type {Project} from "../../types/project";
 import ProjectsEmptyState from "./components/ProjectsEmptyState";
 import ProjectsView from "./components/ProjectsView";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import ProjectEditForm from "./components/ProjectEditForm.tsx";
 import {useTasksStore} from "../../stores/tasksStore.ts";
 import {Filters} from "../../components/Filters.tsx";
 import type {Priority, SortByEnum, Status} from "../../types/enums.ts";
 import {filterAndSortItems} from "../../utils/filterAndSort.ts";
-import {projectConfig, taskConfig} from "../../lib/filtersConfigs.ts";
+import {projectConfig} from "../../lib/filtersConfigs.ts";
 import {Header} from "../../components/Header.tsx";
 import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
 import {ProjectNewForm} from "./components/ProjectNewForm.tsx";
 import ProjectView from "./components/ProjectViewForm.tsx";
-import {useCommentsStore} from "../../stores/commentsStore.ts";
+import {useUiStore} from "../../stores/uiStore.ts";
 
 export const ProjectsPage = () => {
+
     const {projects, loading, error, fetchProjects, deleteProject} = useProjectsStore();
-    const {tasks, fetchTasks, clearTasks} = useTasksStore();
-    const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+    const {clearTasks} = useTasksStore();
+
+    const {currentTeamspaceId} = useTeamspacesStore();
+    const {viewMode, setViewMode, openAside} = useUiStore();
 
     const [showCreateModal, setShowCreateModal] = useState(false);
-    const [editingProject, setEditingProject] = useState<Project | null>(null);
-    const [viewingProject, setViewingProject] = useState<Project | null>(null);
+    const [viewingProjectId, setViewingProjectId] = useState<number | null>(null);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState<Status | "all">("all");
     const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all");
     const [sortBy, setSortBy] = useState<SortByEnum>("priority");
 
-
-    const {currentTeamspaceId} = useTeamspacesStore();
-    const {comments, fetchComments} = useCommentsStore();
-
     const filteredProjects = useMemo(() => {
         return filterAndSortItems(projects, projectConfig, {
-            searchQuery: searchQuery,
+            searchQuery,
             status: statusFilter,
             priority: priorityFilter,
-            sortBy: sortBy,
+            sortBy,
         });
     }, [projects, searchQuery, statusFilter, priorityFilter, sortBy])
 
-    const filtredTasks = useMemo(() => {
-        return filterAndSortItems(tasks, taskConfig, {
-            sortBy: 'priority'
-        })
-    }, [tasks])
+    const viewingProject = useMemo(
+        () => projects.find(p => p.id === viewingProjectId) ?? null,
+        [projects, viewingProjectId]
+    );
 
-    const viewProjectEvent = (project: Project) => {
-        if (currentTeamspaceId) {
-            void fetchTasks(currentTeamspaceId, project.id)
-            void fetchComments(currentTeamspaceId, 'projects', project.id)
-            setViewingProject(project)
+    const asideProject = useMemo(
+        () => viewingProject ?? filteredProjects[0] ?? null,
+        [viewingProject, filteredProjects]
+    );
+
+    const viewProjectEvent = useCallback((project: Project) => {
+        if (showCreateModal) {
+            setShowCreateModal(false);
         }
-    }
+        setViewingProjectId(project.id)
+    }, [showCreateModal, setViewingProjectId]);
+
+    useEffect(() => {
+        if (showCreateModal) {
+            openAside("New Project", <ProjectNewForm onSuccess={viewProjectEvent}/>);
+            return;
+        }
+        if (!asideProject) return;
+        openAside(asideProject.name, <ProjectView project={asideProject}/>);
+    }, [asideProject, openAside, showCreateModal, viewProjectEvent]);
+
 
     const deleteProjectEvent = (project: Project) => {
         if (currentTeamspaceId) {
@@ -63,15 +73,19 @@ export const ProjectsPage = () => {
         }
     }
 
+    const handleCloseModal = () => {
+        setShowCreateModal(false);
+        setViewingProjectId(null);
+        clearTasks();
+    }
+
     useEffect(() => {
         if (currentTeamspaceId)
             void fetchProjects(currentTeamspaceId);
     }, [currentTeamspaceId, fetchProjects]);
 
-
     return (
         <div className="twg-project-manager">
-
             <Header
                 title="Projects"
                 filteredCount={filteredProjects.length}
@@ -81,9 +95,12 @@ export const ProjectsPage = () => {
                 onCreateClick={() => setShowCreateModal(true)}
             />
 
-            <Filters searchQuery={searchQuery} setSearchQuery={setSearchQuery} statusFilter={statusFilter}
-                     setStatusFilter={setStatusFilter} priorityFilter={priorityFilter}
-                     setPriorityFilter={setPriorityFilter} sortBy={sortBy} setSortBy={setSortBy}/>
+            <Filters
+                searchQuery={searchQuery} setSearchQuery={setSearchQuery}
+                statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+                priorityFilter={priorityFilter} setPriorityFilter={setPriorityFilter}
+                sortBy={sortBy} setSortBy={setSortBy}
+            />
 
             {loading && <ProjectsEmptyState type="loading"/>}
             {error && <ProjectsEmptyState type="error" message={error}/>}
@@ -95,55 +112,31 @@ export const ProjectsPage = () => {
                 <ProjectsView
                     projects={filteredProjects}
                     viewMode={viewMode}
-                    onEditProject={(project) => setEditingProject(project)}
-                    onViewProject={(project) => viewProjectEvent(project)}
-                    onDeleteProject={(project) => deleteProjectEvent(project)}
+                    onViewProject={viewProjectEvent}
+                    onDeleteProject={deleteProjectEvent}
                 />
             )}
 
-            <SlidePanel
-                isOpen={showCreateModal || !!editingProject || !!viewingProject}
-                onClose={() => {
-                    setShowCreateModal(false);
-                    setEditingProject(null);
-                    setViewingProject(null);
-                    clearTasks();
-                }}
-                title={
-                    viewingProject
-                        ? viewingProject.name
-                        : editingProject
-                            ? "Edit Project"
-                            : "New Project"
-                }
-                width="xl"
-            >
-                {showCreateModal && (
-                    <ProjectNewForm
-                        onClose={() => setShowCreateModal(false)}
-                        onSuccess={() => setShowCreateModal(false)}
-                    />
-                )}
+            {viewMode === "grid" && (
+                <SlidePanel
+                    isOpen={showCreateModal || !!viewingProjectId}
+                    onClose={handleCloseModal}
+                    title={viewingProject ? viewingProject.name : "New Project"
+                    }
+                    width="xl"
+                >
+                    {showCreateModal && (
+                        <ProjectNewForm
+                            onClose={handleCloseModal}
+                            onSuccess={handleCloseModal}
+                        />
+                    )}
 
-                {viewingProject && (
-                    <ProjectView
-                        project={viewingProject}
-                        tasks={filtredTasks}
-                        comments={comments}
-                    />
-                )}
-
-                {editingProject && (
-                    <ProjectEditForm
-                        project={editingProject}
-                        onClose={() => {
-                            setEditingProject(null);
-                            clearTasks();
-                        }}
-                        onSuccess={() => setEditingProject(null)}
-                    />
-                )}
-            </SlidePanel>
+                    {viewingProjectId && viewingProject && (
+                        <ProjectView project={viewingProject}/>
+                    )}
+                </SlidePanel>
+            )}
         </div>
     );
 };

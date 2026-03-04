@@ -26,7 +26,7 @@ export function buildApp() {
 
     app.register(teamspaceRoutes, {prefix: 'api/teamspaces'})
     app.register(userRoutes, {prefix: 'api/auth'});
-    app.register(invitationRoutes, {prefix: '/invitations'})
+    app.register(invitationRoutes, {prefix: 'api/invitations'})
 
     app.get('/health', async () => ({status: 'ok'}))
 

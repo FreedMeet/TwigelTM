@@ -1,11 +1,6 @@
 import {
-    Activity,
-    Calendar,
-    CheckCircle,
-    FileText,
-    Folder,
-    MessageCircle,
-    Plus
+    Activity, Calendar, CheckCircle, FileText,
+    Folder, MessageCircle, Plus
 } from "lucide-react";
 import {useEffect, useMemo, useState} from "react";
 import {useProjectsStore} from "../../stores/projectsStore.ts";
@@ -31,7 +26,8 @@ export const DashboardPage = () => {
     const fetchDocs = useDocsStore(state => state.fetchDocs);
 
     const {currentTeamspaceId} = useTeamspacesStore()
-    const { theme } = useTheme();
+
+    const {theme} = useTheme();
 
     useEffect(() => {
         if (currentTeamspaceId) {

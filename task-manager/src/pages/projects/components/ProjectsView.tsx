@@ -4,7 +4,6 @@ import ProjectCard from "./ProjectCard.tsx";
 type ProjectsViewProps = {
     projects: Project[];
     viewMode: "grid" | "list";
-    onEditProject: (project: Project) => void;
     onViewProject: (project: Project) => void;
     onDeleteProject: (project: Project) => void;
 };
@@ -12,7 +11,6 @@ type ProjectsViewProps = {
 export default function ProjectsView({
                                          projects,
                                          viewMode,
-                                         onEditProject,
                                          onViewProject,
                                          onDeleteProject,
                                      }: ProjectsViewProps) {
@@ -22,7 +20,6 @@ export default function ProjectsView({
                 <ProjectCard
                     key={project.id}
                     project={project}
-                    onEdit={() => onEditProject(project)}
                     onView={() => onViewProject(project)}
                     onDelete={() => onDeleteProject(project)}
                 />

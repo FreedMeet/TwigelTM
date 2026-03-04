@@ -1,4 +1,4 @@
-import React, {useState} from "react"
+import React, {useEffect, useState} from "react"
 import type {FC} from "react"
 import {EditableField} from "../../../components/FieldWrapper.tsx"
 import {useTasksStore} from "../../../stores/tasksStore.ts"
@@ -20,8 +20,13 @@ export const TaskEditForm: FC<Props> = ({task, projectId, onCancel, onSuccess}) 
     const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
     const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 
-    const {updateTask, loading, tasks} = useTasksStore()
+    const {updateTask, loading, tasks, fetchTasks} = useTasksStore()
     const {currentTeamspaceId} = useTeamspacesStore()
+
+    useEffect(() => {
+        if (!currentTeamspaceId) return
+        void fetchTasks(currentTeamspaceId, projectId)
+    }, [currentTeamspaceId, fetchTasks, projectId]);
 
     const projectMembers = task.project?.members?.map(m => m.user) ?? []
 
@@ -34,10 +39,14 @@ export const TaskEditForm: FC<Props> = ({task, projectId, onCancel, onSuccess}) 
             ? new Date(task.dueDate).toISOString().slice(0, 16)
             : '',
         estimatedTime: task.estimatedTime?.toString() || '',
-        parentTaskId: task.parentTask?.id.toString() || '',
+        parentTaskId: task.parentTask?.id ?? null,
         assigneeIds: task.assignees?.map(a => a.id) ?? [],
         tags: task.tags?.map((t) => t.tag.name).join(', ') || '',
     })
+
+    useEffect(() => {
+        console.log('formData', formData)
+    }, [formData]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -142,16 +151,15 @@ export const TaskEditForm: FC<Props> = ({task, projectId, onCancel, onSuccess}) 
                     {tasks.filter(t => t.id !== task.id).length > 0 && (
                         <EditableField label="Parent Task" icon="corner-right-up">
                             <select
-                                value={formData.parentTaskId}
-                                onChange={e => setFormData(p => ({...p, parentTaskId: e.target.value}))}
-                                className="twg-form-select"
+                                value={formData.parentTaskId ?? ''}
+                                onChange={e => setFormData(p => ({...p, parentTaskId: e.target.value ? Number(e.target.value) : null}))}                                className="twg-form-select"
                             >
                                 <option value="">— No parent —</option>
                                 {tasks
                                     .filter(t => t.id !== task.id)
                                     .map(t => (
                                         <option key={t.id} value={t.id}>
-                                            #{t.id} {t.name}
+                                            #{String(t.id)} {t.name}
                                         </option>
                                     ))
                                 }

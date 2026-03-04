@@ -4,27 +4,21 @@ import {CreateTaskDto, UpdateTaskDto} from "./task.routes";
 const taskInclude = {
     assignees: {select: {id: true, username: true, avatar: true}},
     tags: {include: {tag: true}},
-    parentTask: {select: {id: true, name: true, status: true}},
+    parentTask: true,
     project: {
         select: {
             members: {select: {user: true}},
         }
     },
-    subtasks: {
-        include: {
-            assignees: {select: {id: true, username: true}},
-            tags: {include: {tag: true}},
-            subtasks: true,
-        }
-    },
+    subtasks: true,
     dependencies: {
         include: {
-            from: {select: {id: true, name: true, status: true}}
+            to: {select: {id: true, name: true, status: true}}  // было from, должно быть to
         }
     },
     dependents: {
         include: {
-            to: {select: {id: true, name: true, status: true}}
+            from: {select: {id: true, name: true, status: true}}  // было to, должно быть from
         }
     },
     _count: {

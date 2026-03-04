@@ -25,7 +25,7 @@ export interface Task {
     author: UserProfile;
     assignees: UserProfile[];
 
-    parentTask?: { id: number; name: string; status: Status };
+    parentTask?: Task;
     subtasks: Task[];
 
     dependencies: TaskDependency[];

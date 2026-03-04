@@ -1,10 +1,11 @@
-import type {Priority} from "../types/enums";
+import type {Priority, UserRole} from "../types/enums";
 import type {FilterSortConfig} from "../utils/filterAndSort.ts";
 import type {TagOnEntity} from "../types/tag.ts";
 import type {Project} from "../types/project.ts";
 import type {Doc} from "../types/doc.ts";
 import type {Task} from "../types/task.ts";
 import type {Meeting} from "../types/meeting.ts";
+import type {TeamspaceUsersRole} from "../types/teamspace.ts";
 
 export const taskConfig: FilterSortConfig<Task> = {
     searchFields: (task) => [
@@ -159,3 +160,29 @@ export const meetingConfig: FilterSortConfig<Meeting> = {
         }
     },
 };
+
+const roleOrder: Record<UserRole, number> = {
+    admin: 0,
+    editor: 1,
+    viewer: 2,
+};
+
+export const memberConfig: FilterSortConfig<TeamspaceUsersRole> = {
+    searchFields: (member) => [
+        member.user.username
+    ],
+
+    filter: (member, filters) => {
+        if (filters.role && member.role !== filters.role) return false;
+        return !(filters.teamspaceId && member.teamspaceId !== filters.teamspaceId);
+    },
+
+    getSortComparator: (sortBy) => {
+        switch (sortBy) {
+            case "role":
+                return (a, b) => (roleOrder[a.role] ?? 99) - (roleOrder[b.role] ?? 99);
+            default:
+                return null;
+        }
+    }
+}

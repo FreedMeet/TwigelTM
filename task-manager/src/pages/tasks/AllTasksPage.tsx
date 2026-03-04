@@ -16,12 +16,13 @@ import type {Task} from "../../types/task.ts"
 import type {Project} from "../../types/project.ts"
 import type {Priority, SortByEnum, Status} from "../../types/enums.ts"
 import {useCommentsStore} from "../../stores/commentsStore.ts";
+import {useUiStore} from "../../stores/uiStore.ts";
 
 export const AllTasksPage = () => {
     const {fetchProjects} = useProjectsStore()
     const {currentTeamspaceId} = useTeamspacesStore()
 
-    const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+    const {viewMode, setViewMode} = useUiStore();
 
     const [viewingTask, setViewingTask] = useState<Task | null>(null)
     const [editingTask, setEditingTask] = useState<Task | null>(null)

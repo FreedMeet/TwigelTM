@@ -5,10 +5,10 @@ import {MoreHorizontal, Share2, Star} from "lucide-react"
 import {ReadOnlyField} from "../../../components/FieldWrapper.tsx"
 import {getPriorityConfig, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx"
 import {formatDate} from "../../../utils/formatDate.ts";
-import {ProjectTask} from "../../projects/components/ProjectTask.tsx";
 import {CommentsSection} from "../../../components/CommentSection.tsx";
 import type {Comment} from "../../../types/comment.ts";
 import {Attachments} from "../../../components/Attachments/Attachments.tsx";
+import {CompactTaskCard} from "../../../components/CompactTaskCard.tsx";
 
 
 type Props = {
@@ -59,10 +59,10 @@ export const TaskDetail: FC<Props> = ({task, projectName, comments}) => {
             <div className="twg-form-section">
                 <div className="twg-form-row twg-gap-4">
                     <ReadOnlyField label="Status" value={getStatusConfig(task.status).label || '—'}
-                                   className={getStatusConfig(task.status).color} icon="activity"/>
+                                   className={`${getStatusConfig(task.status).color} twg-w-max-content`} icon="activity"/>
 
                     <ReadOnlyField label="Priority" value={getPriorityConfig(task.priority).label || '—'}
-                                   className={getPriorityConfig(task.priority).color} icon="flag"/>
+                                   className={`${getPriorityConfig(task.priority).color} twg-w-max-content`} icon="flag"/>
                 </div>
 
                 <div className="twg-form-row twg-gap-4">
@@ -127,13 +127,7 @@ export const TaskDetail: FC<Props> = ({task, projectName, comments}) => {
                     <ReadOnlyField
                         label="Parent Task"
                         value={
-                            <ProjectTask
-                                task={task}
-                                formatDate={formatDate}
-                                onViewTask={(task: Task) => console.log(task.name)}
-                                onEditTask={(task: Task) => console.log("Not implemented.", task.name)}
-                                onDeleteTask={(task: Task) => console.log("Not implemented.", task.name)}
-                            />
+                            <CompactTaskCard task={task.parentTask} formatDate={formatDate}/>
                         }
                         icon='corner-right-up'
                     />
@@ -145,26 +139,19 @@ export const TaskDetail: FC<Props> = ({task, projectName, comments}) => {
                         icon="list-tree"
                         value={task.subtasks.map(s => (
                             <div className="twg-mb-2">
-                                <ProjectTask
-                                    key={s.id}
-                                    task={s}
-                                    formatDate={formatDate}
-                                    onViewTask={(task: Task) => console.log(task.name)}
-                                    onEditTask={(task: Task) => console.log("Not implemented.", task.name)}
-                                    onDeleteTask={(task: Task) => console.log("Not implemented.", task.name)}
-                                />
+                                <CompactTaskCard key={s.id}  task={s} formatDate={formatDate}/>
                             </div>
                         ))}
                     />
                 )}
 
-                <Attachments entity="tasks" entityId={task.id} meta={{ projectId: task.projectId }} />
+                <Attachments entity="tasks" entityId={task.id} meta={{projectId: task.projectId}}/>
 
                 {comments && (
                     <CommentsSection
                         entity="tasks"
                         entityId={task.id}
-                        meta={{ projectId: task.projectId }}
+                        meta={{projectId: task.projectId}}
                     />
                 )}
             </div>

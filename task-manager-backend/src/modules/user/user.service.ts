@@ -36,6 +36,22 @@ export async function registerService({prisma, email, username, password}: Regis
         },
     });
 
+    await prisma.teamspace.create({
+        data: {
+            name: `${username.trim()}'s space`,
+            isPrivate: true,
+            users: {
+                connect: {id: user.id},
+            },
+            userRoles: {
+                create: {
+                    userId: user.id,
+                    role: 'admin',
+                },
+            },
+        },
+    });
+
     const accessToken = generateAccessToken({
         userId: user.id,
         email: user.email,

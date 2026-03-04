@@ -154,6 +154,117 @@ body {
 
 /* ===== LAYOUT COMPONENTS ===== */
 
+/* Добавь эти стили в свой CSS файл для teamspace info */
+
+.twg-member-role-wrapper {
+    position: relative;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.twg-teamspace-info-role.twg-role-clickable {
+    cursor: pointer;
+    transition: opacity 0.15s ease, background 0.15s ease;
+    gap: 5px;
+    padding-right: 6px;
+}
+
+.twg-teamspace-info-role.twg-role-clickable:hover {
+    opacity: 0.8;
+}
+
+.twg-role-chevron {
+    flex-shrink: 0;
+}
+
+@keyframes twg-role-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.twg-role-spinner {
+    animation: twg-role-spin 0.7s linear infinite;
+}
+
+/* Dropdown */
+.twg-role-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 100;
+    background: var(--twg-bg-secondary, #1e1e1e);
+    border: 1px solid var(--twg-border, rgba(255, 255, 255, 0.08));
+    border-radius: 8px;
+    padding: 4px;
+    min-width: 130px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    animation: twg-dropdown-in 0.12s ease;
+}
+
+@keyframes twg-dropdown-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.twg-role-option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(#e0e0e0);
+    font-size: 12px;
+    text-align: left;
+    transition: background 0.1s ease;
+}
+
+.twg-role-option:hover {
+    background: var(rgba(255, 255, 255, 0.06));
+}
+
+.twg-role-option--active {
+    background: var(rgba(255, 255, 255, 0.04));
+}
+
+.twg-role-option-icon {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.twg-role-option-label {
+    flex: 1;
+}
+
+.twg-role-option-check {
+    color: var(--twg-text-tertiary, #666);
+    flex-shrink: 0;
+}
+
+/* "you" badge */
+.twg-member-you-badge {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--twg-hover, rgba(255, 255, 255, 0.07));
+    color: var(--twg-text-tertiary, #888);
+    font-weight: 400;
+    vertical-align: middle;
+}
+
 .twg-teamspace-info {
     display: flex;
     flex-direction: column;
@@ -209,6 +320,7 @@ body {
 }
 
 .twg-teamspace-info-section {
+    margin-top: 16px;
     display: flex;
     flex-direction: column;
     gap: var(--twg-space-3);
@@ -359,8 +471,7 @@ body {
 .twg-readonly-value {
     font-weight: 600;
     font-size: 16px;
-    max-width: max-content;
-    padding: 0 4px;
+    padding: 2px 4px;
     border-radius: 4px;
 }
 
@@ -639,6 +750,10 @@ body {
 
 .twg-w-full {
     width: 100%;
+}
+
+.twg-w-max-content {
+    max-width: max-content;
 }
 
 .twg-ml-2 {
@@ -1994,6 +2109,13 @@ body {
 
 /* ===== SLIDE PANEL COMPONENTS ===== */
 
+.twg-aside-panel {
+    overflow: scroll;
+    padding: 80px 20px 20px 20px;
+    width: 50vw;
+    height: 100%;
+}
+
 .twg-slide-panel-backdrop {
     position: fixed;
     top: 0;
@@ -2033,7 +2155,7 @@ body {
 }
 
 .twg-slide-panel-xl {
-    width: 700px;
+    width: 50vw;
 }
 
 .twg-slide-panel-header {

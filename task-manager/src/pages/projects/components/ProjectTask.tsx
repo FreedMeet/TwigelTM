@@ -262,8 +262,8 @@ export const ProjectTask: FC<Props> = ({
                                             {task.dependencies.map(dep => (
                                                 <DependencyBadge
                                                     key={dep.id}
-                                                    name={dep.from.name}
-                                                    status={dep.from.status}
+                                                    name={dep.to.name}
+                                                    status={dep.to.status}
                                                     direction="blocks-this"
                                                 />
                                             ))}
@@ -282,8 +282,8 @@ export const ProjectTask: FC<Props> = ({
                                             {task.dependents.map(dep => (
                                                 <DependencyBadge
                                                     key={dep.id}
-                                                    name={dep.to.name}
-                                                    status={dep.to.status}
+                                                    name={dep.from.name}
+                                                    status={dep.from.status}
                                                     direction="this-blocks"
                                                 />
                                             ))}

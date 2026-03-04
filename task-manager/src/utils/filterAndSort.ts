@@ -2,7 +2,7 @@ import type {DocStatus, MeetingStatus, Priority, SortByEnum, Status} from "../ty
 
 type FilterOptions = {
     searchQuery?: string;
-    sortBy?: SortByEnum;
+    sortBy?: SortByEnum | 'role';
 
     status?: Status | "all";
     docStatus?: DocStatus | "all";
