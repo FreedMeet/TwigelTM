@@ -1,4 +1,4 @@
-import {EditableField} from "../../../components/FieldWrapper.tsx";
+import { EditableField } from "../../../components/FieldWrapper.tsx";
 import {
     getMeetingPatternConfig,
     getMeetingStatusConfig,
@@ -11,22 +11,22 @@ import type {
     MeetingType
 } from "../../../types/enums.ts";
 
-import React, {type FC, useState} from "react";
+import React, { type FC, useState } from "react";
 
-import {useTeamspacesStore} from "../../../stores/teamspacesStore.ts";
-import {useMeetingsStore} from "../../../stores/meetingsStore.ts";
+import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
+import { useMeetingsStore } from "../../../stores/meetingsStore.ts";
 
-import type {Meeting} from "../../../types/meeting.ts";
-import type {CreateMeetingDto} from "../../../api/meetings.ts";
+import type { Meeting } from "../../../types/meeting.ts";
+import type { CreateMeetingDto } from "../../../api/meetings.ts";
 
 
 type Props = {
-    onClose: () => void;
+    onClose?: () => void;
     onSuccess?: (meeting: Meeting) => void;
 };
 
 
-export const MeetingNewForm: FC<Props> = ({onClose, onSuccess}) => {
+export const MeetingNewForm: FC<Props> = ({ onClose, onSuccess }) => {
 
     const STATUS_OPTIONS: MeetingStatus[] = [
         "scheduled",
@@ -49,8 +49,8 @@ export const MeetingNewForm: FC<Props> = ({onClose, onSuccess}) => {
     ];
 
 
-    const {createMeeting, loading} = useMeetingsStore();
-    const {currentTeamspaceId} = useTeamspacesStore();
+    const { createMeeting, loading } = useMeetingsStore();
+    const { currentTeamspaceId } = useTeamspacesStore();
 
 
     const [formData, setFormData] = useState({
@@ -93,13 +93,7 @@ export const MeetingNewForm: FC<Props> = ({onClose, onSuccess}) => {
 
             description: formData.description || undefined,
 
-            startTime: formData.startTime
-                ? new Date(`${formData.startTime}:00.000Z`)
-                : undefined,
-
-            endTime: formData.endTime
-                ? new Date(`${formData.endTime}:00.000Z`)
-                : undefined,
+            startTime: `${formData.startTime}:00.000Z`,
 
             type: formData.type,
             status: formData.status,
@@ -131,7 +125,7 @@ export const MeetingNewForm: FC<Props> = ({onClose, onSuccess}) => {
 
         if (created) {
             onSuccess?.(created);
-            onClose();
+            onClose?.();
         }
     };
 
@@ -342,11 +336,10 @@ export const MeetingNewForm: FC<Props> = ({onClose, onSuccess}) => {
                             >
                                 <select
                                     value={formData.recurringPattern ?? ""}
-                                    className={`twg-form-select ${
-                                        formData.recurringPattern
-                                            ? getMeetingPatternConfig(formData.recurringPattern).color
-                                            : ""
-                                    }`}
+                                    className={`twg-form-select ${formData.recurringPattern
+                                        ? getMeetingPatternConfig(formData.recurringPattern).color
+                                        : ""
+                                        }`}
                                     onChange={(e) =>
                                         setFormData(p => ({
                                             ...p,

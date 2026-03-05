@@ -1,7 +1,7 @@
-import type {MeetingPattern, MeetingStatus, MeetingType} from "./enums.ts";
-import type {UserProfile} from "./user.ts";
-import type {Attachment} from "./attachment.ts";
-import type {TagOnEntity} from "./tag.ts";
+import type { MeetingPattern, MeetingStatus, MeetingType } from "./enums.ts";
+import type { UserProfile } from "./user.ts";
+import type { Attachment } from "./attachment.ts";
+import type { TagOnEntity } from "./tag.ts";
 
 export interface Meeting {
     id: number;

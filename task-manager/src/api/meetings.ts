@@ -1,12 +1,11 @@
 import * as api from "../helpers/api.ts";
-import type {Meeting} from "../types/meeting.ts";
-import type {MeetingPattern, MeetingStatus, MeetingType} from "../types/enums.ts";
+import type { Meeting } from "../types/meeting.ts";
+import type { MeetingPattern, MeetingStatus, MeetingType } from "../types/enums.ts";
 
 export interface CreateMeetingDto {
     title: string;
     description?: string;
-    startTime?: Date;
-    endTime?: Date;
+    startTime: string;
     type: MeetingType;
     status: MeetingStatus;
     location?: string;

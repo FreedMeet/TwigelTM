@@ -16,43 +16,43 @@ import {
 export const getPriorityConfig = (priority: Priority) => {
     switch (priority) {
         case 'urgent':
-            return {color: 'bg-red-100 text-red-700', label: 'Urgent'};
+            return { color: 'bg-red-100 text-red-700', label: 'Urgent' };
         case 'high':
-            return {color: 'bg-orange-100 text-orange-700', label: 'High'};
+            return { color: 'bg-orange-100 text-orange-700', label: 'High' };
         case 'medium':
-            return {color: 'bg-yellow-100 text-yellow-700', label: 'Medium'};
+            return { color: 'bg-yellow-100 text-yellow-700', label: 'Medium' };
         case 'low':
-            return {color: 'bg-green-100 text-green-700', label: 'Low'};
+            return { color: 'bg-green-100 text-green-700', label: 'Low' };
         default:
-            return {color: 'bg-gray-100 text-gray-700', label: priority};
+            return { color: 'bg-gray-100 text-gray-700', label: priority };
     }
 };
 
 export const getStatusConfig = (status: Status) => {
     switch (status) {
         case 'done':
-            return {color: 'bg-green-100 text-green-700', label: 'Done'};
+            return { color: 'bg-green-100 text-green-700', label: 'Done' };
         case 'in_progress':
-            return {color: 'bg-blue-100 text-blue-700', label: 'In Progress'};
+            return { color: 'bg-blue-100 text-blue-700', label: 'In Progress' };
         case 'not_started':
-            return {color: 'bg-gray-100 text-gray-700', label: 'Not Started'};
+            return { color: 'bg-gray-100 text-gray-700', label: 'Not Started' };
         case 'on_hold':
-            return {color: 'bg-yellow-100 text-yellow-700', label: 'On Hold'};
+            return { color: 'bg-yellow-100 text-yellow-700', label: 'On Hold' };
         case 'cancelled':
-            return {color: 'bg-red-100 text-red-700', label: 'Cancelled'};
+            return { color: 'bg-red-100 text-red-700', label: 'Cancelled' };
         default:
-            return {color: 'bg-gray-100 text-gray-700', label: status};
+            return { color: 'bg-gray-100 text-gray-700', label: status };
     }
 };
 
 export const getDocStatusConfig = (status: DocStatus) => {
     switch (status) {
         case 'published':
-            return {color: 'bg-green-100 text-green-700', label: 'Published'};
+            return { color: 'bg-green-100 text-green-700', label: 'Published' };
         case 'draft':
-            return {color: 'bg-yellow-100 text-yellow-700', label: 'Draft'};
+            return { color: 'bg-yellow-100 text-yellow-700', label: 'Draft' };
         case 'archived':
-            return {color: 'bg-gray-100 text-gray-700', label: 'Archived'};
+            return { color: 'bg-gray-100 text-gray-700', label: 'Archived' };
     }
 }
 
@@ -60,43 +60,43 @@ export const getDocStatusConfig = (status: DocStatus) => {
 export const getMeetingStatusConfig = (status: MeetingStatus) => {
     switch (status) {
         case 'scheduled':
-            return {color: 'bg-blue-100 text-blue-700', label: 'Scheduled'};
+            return { color: 'bg-blue-100 text-blue-700', label: 'Scheduled' };
         case 'in_progress':
-            return {color: 'bg-yellow-100 text-yellow-700', label: 'In Progress'};
+            return { color: 'bg-yellow-100 text-yellow-700', label: 'In Progress' };
         case 'completed':
-            return {color: 'bg-green-100 text-green-700', label: 'Completed'};
+            return { color: 'bg-green-100 text-green-700', label: 'Completed' };
         case 'cancelled':
-            return {color: 'bg-red-100 text-red-700', label: 'Cancelled'};
+            return { color: 'bg-red-100 text-red-700', label: 'Cancelled' };
         default:
-            return {color: 'bg-red-100 text-red-700', label: 'Cancelled'};
+            return { color: 'bg-red-100 text-red-700', label: 'Cancelled' };
     }
 };
 
 export const getMeetingTypeConfig = (status: MeetingType) => {
     switch (status) {
         case 'audio':
-            return {color: 'bg-blue-100 text-blue-700', label: 'Audio'};
+            return { color: 'bg-blue-100 text-blue-700', label: 'Audio' };
         case 'video':
-            return {color: 'bg-yellow-100 text-yellow-700', label: 'Video'};
+            return { color: 'bg-yellow-100 text-yellow-700', label: 'Video' };
         case 'in_person':
-            return {color: 'bg-green-100 text-green-700', label: 'In person'};
+            return { color: 'bg-green-100 text-green-700', label: 'In person' };
         case 'hybrid':
-            return {color: 'bg-red-100 text-red-700', label: 'Hybrid'};
+            return { color: 'bg-red-100 text-red-700', label: 'Hybrid' };
         default:
-            return {color: 'bg-red-100 text-red-700', label: 'Hybrid'};
+            return { color: 'bg-red-100 text-red-700', label: 'Hybrid' };
     }
 };
 
 export const getMeetingPatternConfig = (status: MeetingPattern) => {
     switch (status) {
         case 'weekly':
-            return {color: 'bg-blue-100 text-blue-700', label: 'Weekly'};
+            return { color: 'bg-blue-100 text-blue-700', label: 'Weekly' };
         case 'monthly':
-            return {color: 'bg-yellow-100 text-yellow-700', label: 'Monthly'};
+            return { color: 'bg-yellow-100 text-yellow-700', label: 'Monthly' };
         case 'daily':
-            return {color: 'bg-green-100 text-green-700', label: 'Daily'};
+            return { color: 'bg-green-100 text-green-700', label: 'Daily' };
         default:
-            return {color: 'bg-red-100 text-red-700', label: 'Daily'};
+            return { color: 'bg-red-100 text-red-700', label: 'Daily' };
     }
 };
 
@@ -104,43 +104,43 @@ export const getMeetingPatternConfig = (status: MeetingPattern) => {
 export const getDocTypeConfig = (type: DocType) => {
     switch (type) {
         case 'page':
-            return {color: 'bg-blue-100 text-blue-700', label: 'Page'};
+            return { color: 'bg-blue-100 text-blue-700', label: 'Page' };
         case 'note':
-            return {color: 'bg-yellow-100 text-yellow-700', label: 'Note'};
+            return { color: 'bg-yellow-100 text-yellow-700', label: 'Note' };
         case 'document':
-            return {color: 'bg-green-100 text-green-700', label: 'Document'};
+            return { color: 'bg-green-100 text-green-700', label: 'Document' };
     }
 }
 
 export const getStatusIcon = (status: Status) => {
     switch (status) {
         case 'done':
-            return <CheckCircle size={16} className="text-green-500"/>;
+            return <CheckCircle size={16} className="text-green-500" />;
         case 'in_progress':
-            return <Circle size={16} className="text-blue-500"/>;
+            return <Circle size={16} className="text-blue-500" />;
         case 'not_started':
-            return <Circle size={16} className="text-gray-700"/>;
+            return <Circle size={16} className="text-gray-700" />;
         case 'on_hold':
-            return <Circle size={16} className="text-yellow-700"/>;
+            return <Circle size={16} className="text-yellow-700" />;
         case 'cancelled':
-            return <Circle size={16} className=" text-red-700"/>;
+            return <Circle size={16} className=" text-red-700" />;
         default:
-            return <Circle size={16} className=" text-gray-700"/>;
+            return <Circle size={16} className=" text-gray-700" />;
     }
 };
 
 export const getMeetingTypeIcon = (type: MeetingType) => {
     switch (type) {
         case 'video':
-            return <Video size={16}/>;
+            return <Video size={16} />;
         case 'audio':
-            return <Phone size={16}/>;
+            return <Phone size={16} />;
         case 'in_person':
-            return <MapPin size={16}/>;
+            return <MapPin size={16} />;
         case 'hybrid':
-            return <Users size={16}/>;
+            return <Users size={16} />;
         default:
-            return <Calendar size={16}/>;
+            return <Calendar size={16} />;
     }
 };
 
@@ -223,16 +223,16 @@ export const calcReadingTime = (words: number, wpm = 200, factor = 1) => {
 export function getFileIcon(type: string): React.ReactNode {
     const t = type.toLowerCase()
 
-    if (t.startsWith('image/')) return <Image size={16}/>
-    if (t === 'application/pdf') return <FileText size={16}/>
-    if (t.includes('word') || t.includes('document')) return <FileText size={16}/>
-    if (t.includes('sheet') || t.includes('excel') || t.includes('csv')) return <FileSpreadsheet size={16}/>
-    if (t.includes('zip') || t.includes('rar') || t.includes('7z') || t.includes('archive')) return <Archive size={16}/>
-    if (t.startsWith('video/')) return <Video size={16}/>
-    if (t.startsWith('audio/')) return <Music size={16}/>
+    if (t.startsWith('image/')) return <Image size={16} />
+    if (t === 'application/pdf') return <FileText size={16} />
+    if (t.includes('word') || t.includes('document')) return <FileText size={16} />
+    if (t.includes('sheet') || t.includes('excel') || t.includes('csv')) return <FileSpreadsheet size={16} />
+    if (t.includes('zip') || t.includes('rar') || t.includes('7z') || t.includes('archive')) return <Archive size={16} />
+    if (t.startsWith('video/')) return <Video size={16} />
+    if (t.startsWith('audio/')) return <Music size={16} />
     if (t.includes('text/') || t.includes('javascript') || t.includes('json') || t.includes('xml')) return <Code2
-        size={16}/>
-    return <File size={16}/>
+        size={16} />
+    return <File size={16} />
 }
 
 export function getFileColor(type: string): string {
@@ -255,17 +255,17 @@ export const getProjectProgress = (allTasks: number, doneTasks: number) => {
 export const roleConfig: Record<UserRole, { label: string; icon: React.ReactNode; color: string }> = {
     admin: {
         label: 'Admin',
-        icon: <Crown size={11}/>,
+        icon: <Crown size={11} />,
         color: 'var(--twg-orange)',
     },
     editor: {
         label: 'Editor',
-        icon: <Edit2 size={11}/>,
+        icon: <Edit2 size={11} />,
         color: 'var(--twg-blue)',
     },
     viewer: {
         label: 'Viewer',
-        icon: <Eye size={11}/>,
+        icon: <Eye size={11} />,
         color: 'var(--twg-text-tertiary)',
     },
 }
@@ -285,3 +285,15 @@ export function getAvatarColor(username: string) {
     }
     return colors[Math.abs(hash) % colors.length]
 }
+
+
+export const toDatetimeLocal = (date: string | Date | undefined) =>
+    date ? new Date(date).toISOString().slice(0, 16) : '';
+
+export const fromDatetimeLocal = (value: string | number): string | undefined => {
+    if (!value) return undefined;
+    const str = String(value);
+    if (str.length === 10) return `${str}T00:00:00.000Z`;
+    if (str.length === 16) return `${str}:00.000Z`;
+    return undefined;
+};
