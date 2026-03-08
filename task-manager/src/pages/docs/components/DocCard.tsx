@@ -1,11 +1,10 @@
-import {Star, Eye, Edit, Trash2, User, Calendar, Tag, FileText, BookOpen} from "lucide-react";
-import type {Doc} from "../../../types/doc";
-import type {FC} from "react";
+import { Star, Eye, Edit, Trash2, User, Calendar, Tag, FileText, BookOpen } from "lucide-react";
+import type { Doc } from "../../../types/doc";
+import type { FC } from "react";
 
 interface Props {
     doc: Doc;
     onView: () => void;
-    onEdit: () => void;
     onDelete: () => void;
 }
 
@@ -13,11 +12,11 @@ const getTypeIcon = (type: Doc["type"]) => {
     switch (type) {
         case "page":
         case "note":
-            return <FileText size={16}/>;
+            return <FileText size={16} />;
         case "document":
-            return <BookOpen size={16}/>;
+            return <BookOpen size={16} />;
         default:
-            return <FileText size={16}/>;
+            return <FileText size={16} />;
     }
 };
 
@@ -36,7 +35,7 @@ const getStatusColor = (status: Doc["status"]) => {
 
 const formatDate = (date: Date) => new Date(date).toLocaleDateString();
 
-export const DocCard: FC<Props> = ({doc, onView, onEdit, onDelete}) => {
+export const DocCard: FC<Props> = ({ doc, onView, onDelete }) => {
     return (
         <div className="twg-doc-card">
             <div className="twg-doc-card-header">
@@ -50,13 +49,10 @@ export const DocCard: FC<Props> = ({doc, onView, onEdit, onDelete}) => {
                         />
                     </button>
                     <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onView}>
-                        <Eye size={14}/>
-                    </button>
-                    <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onEdit}>
-                        <Edit size={14}/>
+                        <Eye size={14} />
                     </button>
                     <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onDelete}>
-                        <Trash2 size={14}/>
+                        <Trash2 size={14} />
                     </button>
                 </div>
             </div>
@@ -68,11 +64,11 @@ export const DocCard: FC<Props> = ({doc, onView, onEdit, onDelete}) => {
 
                 <div className="twg-doc-meta">
                     <div className="twg-doc-author">
-                        <User size={12}/>
+                        <User size={12} />
                         <span>{doc.author.username}</span>
                     </div>
                     <div className="twg-doc-date">
-                        <Calendar size={12}/>
+                        <Calendar size={12} />
                         <span>{formatDate(doc.updatedAt)}</span>
                     </div>
                 </div>
@@ -85,20 +81,20 @@ export const DocCard: FC<Props> = ({doc, onView, onEdit, onDelete}) => {
                 <div className="twg-doc-tags">
                     {doc.tags.map((tag) => (
                         <span key={tag.tag.name} className="twg-doc-tag">
-              <Tag size={10}/>
+                            <Tag size={10} />
                             {tag.tag.name}
-            </span>
+                        </span>
                     ))}
                 </div>
 
                 <div className="twg-doc-status">
-          <span className={`twg-doc-status-badge ${getStatusColor(doc.status)}`}>
-            {doc.status === "published"
-                ? "Published"
-                : doc.status === "draft"
-                    ? "Draft"
-                    : "Archived"}
-          </span>
+                    <span className={`twg-doc-status-badge ${getStatusColor(doc.status)}`}>
+                        {doc.status === "published"
+                            ? "Published"
+                            : doc.status === "draft"
+                                ? "Draft"
+                                : "Archived"}
+                    </span>
                     {doc.isPublic && <span className="twg-doc-public-badge">Public</span>}
                 </div>
             </div>

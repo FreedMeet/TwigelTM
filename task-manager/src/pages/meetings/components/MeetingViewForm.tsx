@@ -1,5 +1,5 @@
 import type { Meeting } from "../../../types/meeting.ts";
-import { type FC, useEffect } from "react";
+import { type FC } from "react";
 import { EditableField } from "../../../components/FieldWrapper.tsx";
 import {
     fromDatetimeLocal,
@@ -16,7 +16,6 @@ import type { UpdateMeetingDto } from "../../../api/meetings.ts";
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useMeetingsStore } from "../../../stores/meetingsStore.ts";
 import type { MeetingPattern, MeetingStatus, MeetingType } from "../../../types/enums.ts";
-import { useCommentsStore } from "../../../stores/commentsStore.ts";
 
 type Props = {
     meeting: Meeting
@@ -31,14 +30,6 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
 
     const { currentTeamspaceId } = useTeamspacesStore()
     const { updateMeeting } = useMeetingsStore()
-    const { comments, fetchComments } = useCommentsStore()
-
-    useEffect(() => {
-        if (currentTeamspaceId) {
-            void fetchComments(currentTeamspaceId, 'meetings', meeting.id);
-        }
-    }, [fetchComments, currentTeamspaceId, meeting]);
-
 
     const handleSave = async (patch: Partial<UpdateMeetingDto>) => {
         if (!currentTeamspaceId) return;
@@ -229,12 +220,7 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
 
                 <Attachments entity="meetings" entityId={meeting.id} />
 
-                {comments && (
-                    <CommentsSection
-                        entity="meetings"
-                        entityId={meeting.id}
-                    />
-                )}
+                <CommentsSection entity="meetings" entityId={meeting.id} />
             </div>
         </div>
     )

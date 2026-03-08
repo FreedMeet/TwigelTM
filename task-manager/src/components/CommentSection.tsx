@@ -1,9 +1,9 @@
-import {useState, useEffect, useRef} from "react";
-import type {Comment} from "../types/comment.ts";
-import type {CommentMeta, EntityType} from "../api/comments.ts";
-import {useCommentsStore} from "../stores/commentsStore.ts";
-import {useTeamspacesStore} from "../stores/teamspacesStore.ts";
-import {useAuthStore} from "../stores/authStore.ts";
+import { useState, useEffect, useRef } from "react";
+import type { Comment } from "../types/comment.ts";
+import type { CommentMeta, EntityType } from "../api/comments.ts";
+import { useCommentsStore } from "../stores/commentsStore.ts";
+import { useTeamspacesStore } from "../stores/teamspacesStore.ts";
+import { useAuthStore } from "../stores/authStore.ts";
 
 interface CommentsSectionProps {
     entity: EntityType;
@@ -24,11 +24,11 @@ function timeAgo(date: Date | string): string {
 
 
 function CommentItem({
-                         comment,
-                         currentUserId,
-                         onDelete,
-                         onUpdate,
-                     }: {
+    comment,
+    currentUserId,
+    onDelete,
+    onUpdate,
+}: {
     comment: Comment;
     currentUserId: number;
     onDelete: (id: number) => void;
@@ -82,9 +82,9 @@ function CommentItem({
                                 title="Edit"
                             >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                     strokeWidth="2">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                    strokeWidth="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                                 </svg>
                             </button>
                             <button
@@ -93,12 +93,12 @@ function CommentItem({
                                 title="Delete"
                             >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                     strokeWidth="2">
-                                    <polyline points="3 6 5 6 21 6"/>
+                                    strokeWidth="2">
+                                    <polyline points="3 6 5 6 21 6" />
                                     <path
-                                        d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                                    <path d="M10 11v6M14 11v6"/>
-                                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                                        d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                    <path d="M10 11v6M14 11v6" />
+                                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                                 </svg>
                             </button>
                         </div>
@@ -117,10 +117,10 @@ function CommentItem({
                         />
                         <div className="twg-comment-edit-actions">
                             <button className="twg-btn twg-btn-ghost twg-btn-xs"
-                                    onClick={() => {
-                                        setEditText(comment.text);
-                                        setEditing(false);
-                                    }}>
+                                onClick={() => {
+                                    setEditText(comment.text);
+                                    setEditing(false);
+                                }}>
                                 Cancel
                             </button>
                             <button className="twg-btn twg-btn-primary twg-btn-xs" onClick={handleEditSave}>
@@ -136,10 +136,10 @@ function CommentItem({
     );
 }
 
-export function CommentsSection({entity, entityId, meta}: CommentsSectionProps) {
-    const {comments, loading, fetchComments, createComment, updateComment, deleteComment} = useCommentsStore();
-    const {currentTeamspaceId} = useTeamspacesStore();
-    const {user} = useAuthStore();
+export function CommentsSection({ entity, entityId, meta }: CommentsSectionProps) {
+    const { comments, loading, fetchComments, createComment, updateComment, deleteComment } = useCommentsStore();
+    const { currentTeamspaceId } = useTeamspacesStore();
+    const { user } = useAuthStore();
     const [text, setText] = useState("");
     const [focused, setFocused] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -152,7 +152,7 @@ export function CommentsSection({entity, entityId, meta}: CommentsSectionProps) 
 
     const handleSubmit = async () => {
         if (!text.trim() || !currentTeamspaceId) return;
-        await createComment(currentTeamspaceId, entity, entityId, {text: text.trim()}, meta);
+        await createComment(currentTeamspaceId, entity, entityId, { text: text.trim() }, meta);
         setText("");
         setFocused(false);
     };
@@ -174,7 +174,7 @@ export function CommentsSection({entity, entityId, meta}: CommentsSectionProps) 
 
     const handleUpdate = (commentId: number, newText: string) => {
         if (currentTeamspaceId) {
-            void updateComment(currentTeamspaceId, entity, entityId, commentId, {text: newText}, meta);
+            void updateComment(currentTeamspaceId, entity, entityId, commentId, { text: newText }, meta);
         }
     };
 
@@ -184,7 +184,7 @@ export function CommentsSection({entity, entityId, meta}: CommentsSectionProps) 
                 <span className="twg-comments-title">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path
-                            d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                     </svg>
                     Comments
                 </span>
@@ -239,8 +239,8 @@ export function CommentsSection({entity, entityId, meta}: CommentsSectionProps) 
                 {!loading && comments.length === 0 && (
                     <div className="twg-comments-empty">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             strokeWidth="1.5">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            strokeWidth="1.5">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
                         <span>No comments yet</span>
                     </div>

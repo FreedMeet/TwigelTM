@@ -1,9 +1,9 @@
-import React, {type FC, useState} from "react";
+import React, { type FC, useState } from "react";
 
-import {useTeamspacesStore} from "../../../stores/teamspacesStore.ts";
-import {useDocsStore} from "../../../stores/docsStore.ts";
+import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
+import { useDocsStore } from "../../../stores/docsStore.ts";
 
-import {EditableField} from "../../../components/FieldWrapper.tsx";
+import { EditableField } from "../../../components/FieldWrapper.tsx";
 import MDEditor from "@uiw/react-md-editor";
 
 import {
@@ -13,23 +13,23 @@ import {
     getDocTypeConfig
 } from "../../../utils/utilities.tsx";
 
-import type {DocStatus, DocType} from "../../../types/enums.ts";
-import type {CreateDocDto} from "../../../api/docs.ts";
-import type {Doc} from "../../../types/doc";
-import type {Theme} from "../../../contexts/Theme/theme.utils.ts";
+import type { DocStatus, DocType } from "../../../types/enums.ts";
+import type { CreateDocDto } from "../../../api/docs.ts";
+import type { Doc } from "../../../types/doc";
+import type { Theme } from "../../../contexts/Theme/theme.utils.ts";
 
 interface DocNewFormProps {
-    onClose: () => void;
+    onClose?: () => void;
     onSuccess?: (doc: Doc) => void;
     theme: Theme
 }
 
-export const DocNewForm: FC<DocNewFormProps> = ({onClose, onSuccess, theme}) => {
+export const DocNewForm: FC<DocNewFormProps> = ({ onClose, onSuccess, theme }) => {
     const TYPE_OPTIONS: DocType[] = ["page", "document", "note"];
     const STATUS_OPTIONS: DocStatus[] = ["draft", "published", "archived"];
 
-    const {currentTeamspaceId} = useTeamspacesStore();
-    const {createDoc, loading} = useDocsStore();
+    const { currentTeamspaceId } = useTeamspacesStore();
+    const { createDoc, loading } = useDocsStore();
 
     const [formData, setFormData] = useState({
         title: "",
@@ -75,7 +75,7 @@ export const DocNewForm: FC<DocNewFormProps> = ({onClose, onSuccess, theme}) => 
                             type="text"
                             value={formData.title}
                             onChange={(e) =>
-                                setFormData(d => ({...d, title: e.target.value}))
+                                setFormData(d => ({ ...d, title: e.target.value }))
                             }
                             className="twg-form-input"
                             required
@@ -129,7 +129,7 @@ export const DocNewForm: FC<DocNewFormProps> = ({onClose, onSuccess, theme}) => 
                             type="text"
                             value={formData.category}
                             onChange={(e) =>
-                                setFormData(d => ({...d, category: e.target.value}))
+                                setFormData(d => ({ ...d, category: e.target.value }))
                             }
                             className="twg-form-input"
                         />
