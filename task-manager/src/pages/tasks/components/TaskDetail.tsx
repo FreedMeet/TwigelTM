@@ -1,94 +1,131 @@
-import {useState} from "react"
-import type {FC} from "react"
-import type {Task} from "../../../types/task.ts"
-import {MoreHorizontal, Share2, Star} from "lucide-react"
-import {ReadOnlyField} from "../../../components/FieldWrapper.tsx"
-import {getPriorityConfig, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx"
-import {formatDate} from "../../../utils/formatDate.ts";
-import {CommentsSection} from "../../../components/CommentSection.tsx";
-import type {Comment} from "../../../types/comment.ts";
-import {Attachments} from "../../../components/Attachments/Attachments.tsx";
-import {CompactTaskCard} from "../../../components/CompactTaskCard.tsx";
+import { useEffect, type FC } from "react"
+import type { Task } from "../../../types/task.ts"
+import { ReadOnlyField, InlineEditField } from "../../../components/FieldWrapper.tsx"
+import { fromDatetimeLocal, getPriorityConfig, getStatusConfig, isOverdue, toDatetimeLocal } from "../../../utils/utilities.tsx"
+import { formatDate } from "../../../utils/formatDate.ts";
+import { CommentsSection } from "../../../components/CommentSection.tsx";
+import { Attachments } from "../../../components/Attachments/Attachments.tsx";
+import { CompactTaskCard } from "../../../components/CompactTaskCard.tsx";
+import type { Priority, Status } from "../../../types/enums.ts"
+import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts"
+import type { UpdateTaskDto } from "../../../api/tasks.ts"
+import { useTasksStore } from "../../../stores/tasksStore.ts"
+import { useProjectsStore } from "../../../stores/projectsStore.ts";
+import { useMembersStore } from "../../../stores/membersStore.ts";
 
 
 type Props = {
     task: Task
-    projectName?: string
-    comments?: Comment[]
+    onSuccess?: (updated: Task) => void
 }
 
-export const TaskDetail: FC<Props> = ({task, projectName, comments}) => {
-    const [isFavorite, setIsFavorite] = useState(false)
+const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold'];
+const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
+
+export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
+
+    const { currentTeamspaceId } = useTeamspacesStore()
+    const { currentMember, fetchMemberById } = useMembersStore()
+    const { fetchProjectById, fetchProjects, currentProject } = useProjectsStore()
+    const { updateTask } = useTasksStore()
+
+    const handleSave = async (patch: Partial<UpdateTaskDto>) => {
+        if (!currentTeamspaceId) return;
+        const updated = await updateTask(currentTeamspaceId, task.projectId, task.id, patch);
+        if (updated) onSuccess?.(updated);
+    };
+
+    const statusOptions = STATUS_OPTIONS.map((s) => ({
+        value: s,
+        label: getStatusConfig(s).label,
+    }));
+
+    const priorityOptions = PRIORITY_OPTIONS.map((p) => ({
+        value: p,
+        label: getPriorityConfig(p).label,
+    }))
+
+    useEffect(() => {
+        if (!currentTeamspaceId) return
+        void fetchProjectById(currentTeamspaceId, task.projectId)
+        void fetchProjects(currentTeamspaceId)
+
+    }, [fetchProjectById, fetchProjects])
+
+    useEffect(() => {
+        console.log(task.author?.id, task.authorId)
+    }, [task])
 
     return (
         <div className="twg-project-form">
-            <div className="twg-task-detail-header">
-                <div className="twg-task-detail-title-section">
-                    <div className="twg-task-detail-title">
-                        <h1 className="twg-task-detail-title-text">{task.name}</h1>
-                        <div className="twg-task-detail-meta">
-                            <span className="twg-task-detail-id">#{task.id}</span>
-                            <span className="twg-task-detail-date">
-                                    Created {new Date(task.createdAt).toLocaleDateString()}
-                                </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="twg-task-detail-actions">
-                    <button
-                        className="twg-btn twg-btn-ghost twg-btn-sm"
-                        onClick={() => setIsFavorite(!isFavorite)}
-                    >
-                        <Star size={16} className={isFavorite ? 'text-yellow-500 fill-current' : ''}/>
-                    </button>
-                    <button className="twg-btn twg-btn-ghost twg-btn-sm"><Share2 size={16}/></button>
-                    <button className="twg-btn twg-btn-ghost twg-btn-sm"><MoreHorizontal size={16}/></button>
-                </div>
-            </div>
-
             <div className="twg-form-section">
-                <ReadOnlyField
+                <InlineEditField
                     label="Description"
-                    value={task.description || '—'}
+                    value={task.description || ''}
                     className="whitespace-pre-wrap"
                     icon="file-text"
+                    type="textarea"
+                    onSave={(val) => handleSave({ description: String(val) || undefined })}
                 />
             </div>
 
             <div className="twg-form-section">
                 <div className="twg-form-row twg-gap-4">
-                    <ReadOnlyField label="Status" value={getStatusConfig(task.status).label || '—'}
-                                   className={`${getStatusConfig(task.status).color} twg-w-max-content`} icon="activity"/>
+                    <InlineEditField
+                        label="Status"
+                        value={task.status}
+                        displayValue={
+                            <span className={`${getStatusConfig(task.status).color} twg-readonly-value`}>
+                                {getStatusConfig(task.status).label}
+                            </span>
+                        }
+                        icon="activity"
+                        type="select"
+                        options={statusOptions}
+                        onSave={(val) => handleSave({ status: val as Status })}
+                    />
 
-                    <ReadOnlyField label="Priority" value={getPriorityConfig(task.priority).label || '—'}
-                                   className={`${getPriorityConfig(task.priority).color} twg-w-max-content`} icon="flag"/>
+                    <InlineEditField
+                        label="Priority"
+                        value={task.priority}
+                        displayValue={
+                            <span className={`${getPriorityConfig(task.priority).color} twg-readonly-value`}>
+                                {getPriorityConfig(task.priority).label}
+                            </span>
+                        }
+                        icon="flag"
+                        type="select"
+                        options={priorityOptions}
+                        onSave={(val) => handleSave({ priority: val as Priority })}
+                    />
                 </div>
 
                 <div className="twg-form-row twg-gap-4">
-                    <ReadOnlyField
-                        label="Estimated Date"
-                        value={formatDate(task.estimatedTime)} icon="calendar-check"
-                        className="twg-date"/>
+                    <InlineEditField
+                        label="Estimated Time (H)"
+                        value={task.estimatedTime || ''}
+                        icon="timer"
+                        type="number"
+                        onSave={(val) => handleSave({ estimatedTime: Number(val) || undefined })}
+                    />
 
-                    <ReadOnlyField
+                    <InlineEditField
                         label="Due Date"
-                        value={formatDate(task.dueDate)}
+                        value={toDatetimeLocal(task.dueDate)}
+                        displayValue={formatDate(task.dueDate)}
                         icon="calendar-x"
                         className={`twg-date twg-due-date ${isOverdue(task.dueDate) ? 'overdue' : ''}`}
+                        type="datetime-local"
+                        onSave={(val) => handleSave({ dueDate: fromDatetimeLocal(val) })}
                     />
                 </div>
 
-                <ReadOnlyField label="Actual Time" value={task.actualTime ? `${task.actualTime}h` : '0h'} icon="timer"/>
+                <ReadOnlyField label="Actual Time" value={task.actualTime ? `${task.actualTime}h` : '0h'} icon="timer" />
 
                 <div className="twg-form-row twg-gap-4">
-                    <ReadOnlyField label="Project" value={projectName || '—'} icon="folder-kanban"/>
+                    <ReadOnlyField label="Project" value={currentProject?.name || '—'} icon="folder-kanban" />
 
-                    <ReadOnlyField
-                        label="Author"
-                        value={task.author?.username || '—'}
-                        icon="user-pen"
-                    />
+                    <ReadOnlyField label="Author" value={task.author?.username || '—'} icon="user-pen" />
                 </div>
 
 
@@ -121,13 +158,13 @@ export const TaskDetail: FC<Props> = ({task, projectName, comments}) => {
                     <div className="twg-task-detail-property-value">
                         {task.summary || <span className="twg-task-detail-empty">Empty</span>}
                     </div>
-                }/>
+                } />
 
                 {task.parentTask && (
                     <ReadOnlyField
                         label="Parent Task"
                         value={
-                            <CompactTaskCard task={task.parentTask} formatDate={formatDate}/>
+                            <CompactTaskCard task={task.parentTask} formatDate={formatDate} />
                         }
                         icon='corner-right-up'
                     />
@@ -139,21 +176,19 @@ export const TaskDetail: FC<Props> = ({task, projectName, comments}) => {
                         icon="list-tree"
                         value={task.subtasks.map(s => (
                             <div className="twg-mb-2">
-                                <CompactTaskCard key={s.id}  task={s} formatDate={formatDate}/>
+                                <CompactTaskCard key={s.id} task={s} formatDate={formatDate} />
                             </div>
                         ))}
                     />
                 )}
 
-                <Attachments entity="tasks" entityId={task.id} meta={{projectId: task.projectId}}/>
+                <Attachments entity="tasks" entityId={task.id} meta={{ projectId: task.projectId }} />
 
-                {comments && (
-                    <CommentsSection
-                        entity="tasks"
-                        entityId={task.id}
-                        meta={{projectId: task.projectId}}
-                    />
-                )}
+                <CommentsSection
+                    entity="tasks"
+                    entityId={task.id}
+                    meta={{ projectId: task.projectId }}
+                />
             </div>
         </div>
     )

@@ -1,26 +1,37 @@
 {
   "compilerOptions": {
-    "rootDir": "./src",
+    "baseUrl": ".",
+    "paths": {
+      "@shared/*": [
+        "../shared/*"
+      ],
+      "@generated/*": [
+        "../task-manager-backend/generated/*"
+      ]
+    },
+    "rootDirs": [
+      "./src",
+      "../shared"
+    ],
     "outDir": "dist",
-
     "module": "commonjs",
     "target": "ES2020",
-    "types": ["./src/types/fastify"],
+    "types": [
+      "./src/types/fastify"
+    ],
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,
-
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "esModuleInterop": true,
-
     "strict": true,
     "jsx": "react-jsx",
     "verbatimModuleSyntax": false,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
-    "skipLibCheck": true,
+    "skipLibCheck": true
   },
   "include": [
     "server/**/*",

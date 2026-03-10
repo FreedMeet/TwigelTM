@@ -1,34 +1,32 @@
-import {type FC, useState} from 'react';
+import { type FC, useState } from 'react';
 import {
-    Eye, Edit, Trash2, Tag, Calendar,
+    Eye, Trash2, Tag, Calendar,
     User, Users, ChevronDown, ChevronRight,
     GitBranch, Paperclip, MessageSquare, Clock,
 } from 'lucide-react';
 
-import type {Task} from "../../../types/task";
-import {SubtaskRow} from "./task-components/subTaskRow.tsx";
-import {DependencyBadge} from "./task-components/dependencyBadge.tsx";
-import {formatMinutes, getPriorityConfig, getStatusIcon, isOverdue} from "../../../utils/utilities.tsx";
+import type { Task } from "../../../types/task";
+import { SubtaskRow } from "./task-components/subTaskRow.tsx";
+import { DependencyBadge } from "./task-components/dependencyBadge.tsx";
+import { formatMinutes, getPriorityConfig, getStatusIcon, isOverdue } from "../../../utils/utilities.tsx";
 
 interface Props {
     task: Task;
     formatDate: (d: string) => string;
     onViewTask: (task: Task) => void;
-    onEditTask: (task: Task) => void;
     onDeleteTask: (task: Task) => void;
     onStatusToggle?: (task: Task) => void;
     depth?: number;
 }
 
 export const ProjectTask: FC<Props> = ({
-                                           task,
-                                           formatDate,
-                                           onViewTask,
-                                           onEditTask,
-                                           onDeleteTask,
-                                           onStatusToggle,
-                                           depth = 0,
-                                       }) => {
+    task,
+    formatDate,
+    onViewTask,
+    onDeleteTask,
+    onStatusToggle,
+    depth = 0,
+}) => {
     const [subtasksOpen, setSubtasksOpen] = useState(false);
     const [depsOpen, setDepsOpen] = useState(false);
 
@@ -42,7 +40,7 @@ export const ProjectTask: FC<Props> = ({
     return (
         <div
             className="twg-task-card"
-            style={{marginLeft: depth > 0 ? depth * 16 : 0}}
+            style={{ marginLeft: depth > 0 ? depth * 16 : 0 }}
         >
             {task.parentTask && (
                 <div style={{
@@ -53,7 +51,7 @@ export const ProjectTask: FC<Props> = ({
                     fontSize: 'var(--twg-font-size-xs)',
                     color: 'var(--twg-text-tertiary)',
                 }}>
-                    <GitBranch size={10}/>
+                    <GitBranch size={10} />
                     <span>subtask: {task.parentTask.name}</span>
                 </div>
             )}
@@ -70,25 +68,21 @@ export const ProjectTask: FC<Props> = ({
 
                 <div className="twg-task-card-content">
 
-                    <div style={{display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16}}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
                         <h3
                             className={`twg-task-title ${task.status === 'done' ? 'completed' : ''}`}
-                            style={{margin: 0, flex: 1}}
+                            style={{ margin: 0, flex: 1 }}
                         >
                             {task.name}
                         </h3>
                         <div className="twg-task-actions">
                             <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={() => onViewTask(task)}
-                                    title="Просмотр">
-                                <Eye size={14}/>
-                            </button>
-                            <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={() => onEditTask(task)}
-                                    title="Редактировать">
-                                <Edit size={14}/>
+                                title="Просмотр">
+                                <Eye size={14} />
                             </button>
                             <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={() => onDeleteTask(task)}
-                                    title="Удалить">
-                                <Trash2 size={14}/>
+                                title="Удалить">
+                                <Trash2 size={14} />
                             </button>
                         </div>
                     </div>
@@ -102,13 +96,13 @@ export const ProjectTask: FC<Props> = ({
                         {task.assignees?.length > 0 && (
                             task.assignees.length === 1 ? (
                                 <div className="twg-task-assignee">
-                                    <User size={12}/>
+                                    <User size={12} />
                                     <span>{task.assignees[0].username}</span>
                                 </div>
                             ) : (
                                 <div className="twg-task-assignee"
-                                     title={task.assignees.map(a => a.username).join(', ')}>
-                                    <Users size={12}/>
+                                    title={task.assignees.map(a => a.username).join(', ')}>
+                                    <Users size={12} />
                                     <span>{task.assignees.length} assignees</span>
                                 </div>
                             )
@@ -116,13 +110,13 @@ export const ProjectTask: FC<Props> = ({
 
                         {task.dueDate && (
                             <div className={`twg-task-due-date ${isOverdue(task.dueDate) ? 'overdue' : ''}`}>
-                                <Calendar size={12}/>
+                                <Calendar size={12} />
                                 <span>{formatDate(task.dueDate.toString())}</span>
                             </div>
                         )}
 
                         <span className={`twg-task-priority ${getPriorityConfig(task.priority).color}`}>
-                                {getPriorityConfig(task.priority).label}
+                            {getPriorityConfig(task.priority).label}
                         </span>
 
                         {task.estimatedTime && (
@@ -133,7 +127,7 @@ export const ProjectTask: FC<Props> = ({
                                 fontSize: 'var(--twg-font-size-xs)',
                                 color: 'var(--twg-text-secondary)'
                             }}>
-                                <Clock size={12}/>
+                                <Clock size={12} />
                                 <span title="Assessment / fact">
                                     {formatMinutes(task.estimatedTime)}
                                     {task.actualTime ? ` / ${formatMinutes(task.actualTime)}` : ''}
@@ -149,7 +143,7 @@ export const ProjectTask: FC<Props> = ({
                                 fontSize: 'var(--twg-font-size-xs)',
                                 color: 'var(--twg-text-secondary)'
                             }}>
-                                <MessageSquare size={11}/>
+                                <MessageSquare size={11} />
                                 <span>{task._count!.comments}</span>
                             </div>
                         )}
@@ -161,7 +155,7 @@ export const ProjectTask: FC<Props> = ({
                                 fontSize: 'var(--twg-font-size-xs)',
                                 color: 'var(--twg-text-secondary)'
                             }}>
-                                <Paperclip size={11}/>
+                                <Paperclip size={11} />
                                 <span>{task._count!.attachments}</span>
                             </div>
                         )}
@@ -169,10 +163,10 @@ export const ProjectTask: FC<Props> = ({
 
                     {/* Теги */}
                     {task.tags?.length > 0 && (
-                        <div className="twg-task-tags" style={{marginTop: 6}}>
+                        <div className="twg-task-tags" style={{ marginTop: 6 }}>
                             {task.tags.map(t => (
                                 <span key={t.tag.id} className="twg-task-tag">
-                                    <Tag size={10}/>{t.tag.name}
+                                    <Tag size={10} />{t.tag.name}
                                 </span>
                             ))}
                         </div>
@@ -180,14 +174,14 @@ export const ProjectTask: FC<Props> = ({
 
                     {/* Подзадачи */}
                     {hasSubtasks && (
-                        <div style={{marginTop: 8}}>
+                        <div style={{ marginTop: 8 }}>
                             <button
                                 className="twg-btn twg-btn-ghost twg-btn-sm"
-                                style={{padding: '2px 6px', gap: 4}}
+                                style={{ padding: '2px 6px', gap: 4 }}
                                 onClick={() => setSubtasksOpen(v => !v)}
                             >
-                                {subtasksOpen ? <ChevronDown size={13}/> : <ChevronRight size={13}/>}
-                                <span style={{fontSize: 'var(--twg-font-size-xs)'}}>
+                                {subtasksOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                                <span style={{ fontSize: 'var(--twg-font-size-xs)' }}>
                                     Subtasks ({subtasksDone}/{task.subtasks.length})
                                 </span>
                                 <div style={{
@@ -205,7 +199,7 @@ export const ProjectTask: FC<Props> = ({
                                             : 'var(--twg-blue)',
                                         borderRadius: 999,
                                         transition: 'width 0.3s',
-                                    }}/>
+                                    }} />
                                 </div>
                             </button>
 
@@ -219,7 +213,7 @@ export const ProjectTask: FC<Props> = ({
                                     gap: 2,
                                 }}>
                                     {task.subtasks.map(sub => (
-                                        <SubtaskRow key={sub.id} task={sub} formatDate={formatDate}/>
+                                        <SubtaskRow key={sub.id} task={sub} formatDate={formatDate} />
                                     ))}
                                 </div>
                             )}
@@ -227,15 +221,15 @@ export const ProjectTask: FC<Props> = ({
                     )}
 
                     {(hasDeps || hasDependents) && (
-                        <div style={{marginTop: 6}}>
+                        <div style={{ marginTop: 6 }}>
                             <button
                                 className="twg-btn twg-btn-ghost twg-btn-sm"
-                                style={{padding: '2px 6px', gap: 4}}
+                                style={{ padding: '2px 6px', gap: 4 }}
                                 onClick={() => setDepsOpen(v => !v)}
                             >
-                                {depsOpen ? <ChevronDown size={13}/> : <ChevronRight size={13}/>}
-                                <GitBranch size={12}/>
-                                <span style={{fontSize: 'var(--twg-font-size-xs)'}}>
+                                {depsOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                                <GitBranch size={12} />
+                                <span style={{ fontSize: 'var(--twg-font-size-xs)' }}>
                                     Dependencies
                                     {hasDeps && ` · is waiting ${task.dependencies.length}`}
                                     {hasDependents && ` · blocks ${task.dependents.length}`}

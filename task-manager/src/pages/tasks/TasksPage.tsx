@@ -1,49 +1,37 @@
-import {useEffect, useMemo, useState} from "react"
-import {useParams} from "react-router-dom"
-import {useTasksStore} from "../../stores/tasksStore.ts"
-import {useProjectsStore} from "../../stores/projectsStore.ts"
-import {useTeamspacesStore} from "../../stores/teamspacesStore.ts"
-import {ProjectTask} from "../projects/components/ProjectTask.tsx"
-import {TasksEmptyState} from "./components/TasksEmptyState.tsx"
-import {TaskDetail} from "./components/TaskDetail.tsx"
-import {TaskEditForm} from "./components/TaskEditForm.tsx"
-import {TaskNewForm} from "./components/TaskNewForm.tsx"
-import {Filters} from "../../components/Filters.tsx"
-import {Header} from "../../components/Header.tsx"
+import { useEffect, useMemo, useState, useCallback } from "react"
+import { useParams } from "react-router-dom"
+import { useTasksStore } from "../../stores/tasksStore.ts"
+import { useProjectsStore } from "../../stores/projectsStore.ts"
+import { useTeamspacesStore } from "../../stores/teamspacesStore.ts"
+import { ProjectTask } from "../projects/components/ProjectTask.tsx"
+import { TasksEmptyState } from "./components/TasksEmptyState.tsx"
+import { TaskDetail } from "./components/TaskDetail.tsx"
+import { TaskNewForm } from "./components/TaskNewForm.tsx"
+import { Filters } from "../../components/Filters.tsx"
+import { Header } from "../../components/Header.tsx"
 import SlidePanel from "../../layouts/SlidePanel.tsx"
-import {filterAndSortItems} from "../../utils/filterAndSort.ts"
-import {taskConfig} from "../../lib/filtersConfigs.ts"
-import {formatDate} from "../../utils/formatDate.ts"
-import type {Task} from "../../types/task.ts"
-import type {Priority, SortByEnum, Status} from "../../types/enums.ts"
-import {useCommentsStore} from "../../stores/commentsStore.ts";
-import {useUiStore} from "../../stores/uiStore.ts";
+import { filterAndSortItems } from "../../utils/filterAndSort.ts"
+import { taskConfig } from "../../lib/filtersConfigs.ts"
+import { formatDate } from "../../utils/formatDate.ts"
+import type { Task } from "../../types/task.ts"
+import type { Priority, SortByEnum, Status } from "../../types/enums.ts"
+import { useUiStore } from "../../stores/uiStore.ts";
 
 export const TasksPage = () => {
-    const {projectId} = useParams<{ projectId: string }>()
+    const { projectId } = useParams<{ projectId: string }>()
 
-    const {tasks, loading, error, fetchTasks, deleteTask} = useTasksStore()
-    const {currentProject, fetchProjectById} = useProjectsStore()
-    const {currentTeamspaceId} = useTeamspacesStore()
-    const {viewMode, setViewMode} = useUiStore();
+    const { tasks, loading, error, fetchTasks, deleteTask } = useTasksStore()
+    const { currentProject, fetchProjectById } = useProjectsStore()
+    const { currentTeamspaceId } = useTeamspacesStore()
+    const { viewMode, setViewMode, openAside } = useUiStore();
 
-
-    const [viewingTask, setViewingTask] = useState<Task | null>(null)
-    const [editingTask, setEditingTask] = useState<Task | null>(null)
-    const [isCreateOpen, setIsCreateOpen] = useState(false)
+    const [viewingTaskId, setViewingTaskId] = useState<number | null>(null)
+    const [showCreateModal, setShowCreateModal] = useState(false)
 
     const [searchQuery, setSearchQuery] = useState("")
     const [statusFilter, setStatusFilter] = useState<Status | "all">("all")
     const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all")
     const [sortBy, setSortBy] = useState<SortByEnum>("priority")
-
-    const {comments} = useCommentsStore()
-
-    useEffect(() => {
-        if (!currentTeamspaceId || !projectId) return
-        void fetchTasks(currentTeamspaceId, Number(projectId))
-        void fetchProjectById(currentTeamspaceId, Number(projectId))
-    }, [projectId, currentTeamspaceId, fetchTasks, fetchProjectById])
 
     const filteredTasks = useMemo(() => {
         return filterAndSortItems(tasks, taskConfig, {
@@ -54,6 +42,38 @@ export const TasksPage = () => {
         })
     }, [tasks, searchQuery, statusFilter, priorityFilter, sortBy])
 
+    const viewingTask = useMemo(
+        () => tasks.find(t => t.id === viewingTaskId) ?? null,
+        [tasks, viewingTaskId]
+    );
+
+    const asideTask = useMemo(
+        () => viewingTask ?? filteredTasks[0] ?? null,
+        [viewingTask, filteredTasks]
+    );
+
+    const viewTaskEvent = useCallback((task: Task) => {
+        if (showCreateModal) {
+            setShowCreateModal(false);
+        }
+        setViewingTaskId(task.id)
+    }, [showCreateModal, setViewingTaskId]);
+
+    useEffect(() => {
+        if (!currentTeamspaceId || !projectId) return
+        void fetchTasks(currentTeamspaceId, Number(projectId))
+        void fetchProjectById(currentTeamspaceId, Number(projectId))
+    }, [projectId, currentTeamspaceId, fetchTasks, fetchProjectById])
+
+    useEffect(() => {
+        if (showCreateModal) {
+            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} projectId={projectId} />);
+            return;
+        }
+        if (!asideTask) return;
+        openAside(asideTask.name, <TaskDetail task={asideTask} />);
+    }, [asideTask, openAside, showCreateModal, viewTaskEvent]);
+
     const onDeleteTask = (task: Task) => {
         if (currentTeamspaceId) {
             void deleteTask(currentTeamspaceId, task.projectId, task.id)
@@ -61,16 +81,9 @@ export const TasksPage = () => {
     }
 
     const closePanel = () => {
-        setViewingTask(null)
-        setEditingTask(null)
-        setIsCreateOpen(false)
+        setViewingTaskId(null)
+        setShowCreateModal(false)
     }
-
-    const panelTitle = isCreateOpen
-        ? "New Task"
-        : editingTask
-            ? editingTask.name
-            : "Task Details"
 
     return (
         <div className="twg-task-manager">
@@ -80,7 +93,7 @@ export const TasksPage = () => {
                 totalCount={tasks.length}
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
-                onCreateClick={() => setIsCreateOpen(true)}
+                onCreateClick={() => setShowCreateModal(true)}
             />
 
             <Filters
@@ -94,10 +107,10 @@ export const TasksPage = () => {
                 setSortBy={setSortBy}
             />
 
-            {loading && <TasksEmptyState type="loading"/>}
-            {error && <TasksEmptyState type="error" message={error}/>}
+            {loading && <TasksEmptyState type="loading" />}
+            {error && <TasksEmptyState type="error" message={error} />}
             {!loading && !error && filteredTasks.length === 0 && (
-                <TasksEmptyState type="empty"/>
+                <TasksEmptyState type="empty" />
             )}
 
             {!loading && !error && (
@@ -107,41 +120,37 @@ export const TasksPage = () => {
                             key={task.id}
                             task={task}
                             formatDate={formatDate}
-                            onViewTask={setViewingTask}
-                            onEditTask={setEditingTask}
+                            onViewTask={() => viewTaskEvent(task)}
                             onDeleteTask={onDeleteTask}
                         />
                     ))}
                 </div>
             )}
 
-            <SlidePanel
-                isOpen={!!viewingTask || !!editingTask || isCreateOpen}
-                onClose={closePanel}
-                title={panelTitle}
-                width="xl"
-            >
-                {isCreateOpen && projectId ? (
-                    <TaskNewForm
-                        projectId={projectId}
-                        onSuccess={closePanel}
-                        onClose={closePanel}
-                    />
-                ) : editingTask ? (
-                    <TaskEditForm
-                        task={editingTask}
-                        projectId={editingTask.projectId}
-                        onSuccess={closePanel}
-                        onCancel={closePanel}
-                    />
-                ) : viewingTask && (
-                    <TaskDetail
-                        task={viewingTask}
-                        projectName={currentProject?.name}
-                        comments={comments}
-                    />
-                )}
-            </SlidePanel>
+            {viewMode === 'grid' && (
+                <SlidePanel
+                    isOpen={!!viewingTask || showCreateModal}
+                    onClose={closePanel}
+                    title={showCreateModal ? "New Task" : "Task Details"}
+                    width="xl"
+                >
+                    {showCreateModal && projectId && (
+                        <TaskNewForm
+                            projectId={projectId}
+                            onSuccess={closePanel}
+                            onClose={closePanel}
+                        />
+                    )}
+
+                    {viewingTask && projectId && (
+                        <TaskDetail
+                            task={viewingTask}
+                            projectName={currentProject?.name}
+                        />
+                    )}
+
+                </SlidePanel>
+            )}
         </div>
     )
 }

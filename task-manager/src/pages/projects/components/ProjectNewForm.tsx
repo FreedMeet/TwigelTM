@@ -1,11 +1,11 @@
-import React, {useState} from 'react';
-import {EditableField} from "../../../components/FieldWrapper.tsx";
-import {useProjectsStore} from "../../../stores/projectsStore.ts";
-import {useTeamspacesStore} from "../../../stores/teamspacesStore.ts";
-import type {CreateProjectDto} from "../../../api/projects.ts";
-import type {Project} from "../../../types/project.ts";
-import type {Priority, Status} from "../../../types/enums.ts";
-import {useNotifications} from "../../../layouts/notification/components/NotificationContext.tsx";
+import React, { useState } from 'react';
+import { EditableField } from "../../../components/FieldWrapper.tsx";
+import { useProjectsStore } from "../../../stores/projectsStore.ts";
+import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
+import { useNotifications } from "../../../layouts/notification/components/NotificationContext.tsx";
+import type { Priority, Status } from '@shared/types/enums.ts';
+import type { ProjectWithDetails as Project } from "@shared/types/models.ts";
+import type { CreateProjectDto } from '@shared/schemas/project.schemas.ts';
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
@@ -15,9 +15,9 @@ interface CreateProjectFormProps {
     onSuccess?: (project: Project) => void;
 }
 
-export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuccess}) => {
-    const {createProject, loading} = useProjectsStore();
-    const {currentTeamspaceId} = useTeamspacesStore();
+export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({ onClose, onSuccess }) => {
+    const { createProject, loading } = useProjectsStore();
+    const { currentTeamspaceId } = useTeamspacesStore();
     const { addNotification } = useNotifications();
 
     const [formData, setFormData] = useState({
@@ -45,6 +45,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
             startDate: formData.startDate ? `${formData.startDate}:00.000Z` : undefined,
             endDate: formData.endDate ? `${formData.endDate}:00.000Z` : undefined,
             budget: formData.budget > 0 ? formData.budget : undefined,
+            progress: 0,
             category: formData.category || undefined,
         };
 
@@ -72,7 +73,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
                         <input
                             type="text"
                             value={formData.name}
-                            onChange={(e) => setFormData((p) => ({...p, name: e.target.value}))}
+                            onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
                             className="twg-form-input"
                             required
                         />
@@ -81,7 +82,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
                     <EditableField label="Description">
                         <textarea
                             value={formData.description}
-                            onChange={(e) => setFormData((p) => ({...p, description: e.target.value}))}
+                            onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
                             className="twg-form-textarea"
                             rows={4}
                         />
@@ -91,7 +92,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
                         <EditableField label="Status">
                             <select
                                 value={formData.status}
-                                onChange={(e) => setFormData((p) => ({...p, status: e.target.value as Status}))}
+                                onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value as Status }))}
                                 className="twg-form-select"
                             >
                                 {STATUS_OPTIONS.map(s => (
@@ -103,7 +104,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
                         <EditableField label="Priority">
                             <select
                                 value={formData.priority}
-                                onChange={(e) => setFormData((p) => ({...p, priority: e.target.value as Priority}))}
+                                onChange={(e) => setFormData((p) => ({ ...p, priority: e.target.value as Priority }))}
                                 className="twg-form-select"
                             >
                                 {PRIORITY_OPTIONS.map(p => (
@@ -118,7 +119,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
                             <input
                                 type="datetime-local"
                                 value={formData.startDate}
-                                onChange={(e) => setFormData((p) => ({...p, startDate: e.target.value}))}
+                                onChange={(e) => setFormData((p) => ({ ...p, startDate: e.target.value }))}
                                 className="twg-form-input"
                             />
                         </EditableField>
@@ -127,7 +128,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
                             <input
                                 type="datetime-local"
                                 value={formData.endDate}
-                                onChange={(e) => setFormData((p) => ({...p, endDate: e.target.value}))}
+                                onChange={(e) => setFormData((p) => ({ ...p, endDate: e.target.value }))}
                                 className="twg-form-input"
                             />
                         </EditableField>
@@ -139,7 +140,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
                                 type="number"
                                 min={0}
                                 value={formData.budget}
-                                onChange={(e) => setFormData((p) => ({...p, budget: Number(e.target.value) || 0}))}
+                                onChange={(e) => setFormData((p) => ({ ...p, budget: Number(e.target.value) || 0 }))}
                                 className="twg-form-input"
                                 placeholder="0"
                             />
@@ -149,7 +150,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({onClose, onSuc
                             <input
                                 type="text"
                                 value={formData.category}
-                                onChange={(e) => setFormData((p) => ({...p, category: e.target.value}))}
+                                onChange={(e) => setFormData((p) => ({ ...p, category: e.target.value }))}
                                 className="twg-form-input"
                             />
                         </EditableField>

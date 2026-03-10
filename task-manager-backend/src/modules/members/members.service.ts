@@ -1,9 +1,27 @@
-import {PrismaClient, UserRole} from "../../../generated/prisma/client";
+import { PrismaClient, UserRole } from "../../../generated/prisma/client";
 
 export async function getMembers(prisma: PrismaClient, teamspaceId: number) {
     return prisma.teamspaceUsersRole.findMany({
-        where: {teamspaceId},
-        include: {user: true},
+        where: { teamspaceId },
+        include: { user: true },
+    })
+}
+
+export async function getMemberById(
+    prisma: PrismaClient,
+    teamspaceId: number,
+    userId: number
+) {
+    return prisma.teamspaceUsersRole.findUnique({
+        where: {
+            teamspaceId_userId: {
+                teamspaceId: teamspaceId,
+                userId: userId,
+            },
+        },
+        include: {
+            user: true,
+        },
     })
 }
 
@@ -14,24 +32,24 @@ export async function addMember(prisma: PrismaClient, teamspaceId: number, userI
             userId,
             role,
         },
-        include: {user: true},
+        include: { user: true },
     })
 }
 
 export async function updateMemberRole(prisma: PrismaClient, teamspaceId: number, userId: number, role: UserRole) {
     return prisma.teamspaceUsersRole.update({
         where: {
-            teamspaceId_userId: {teamspaceId, userId},
+            teamspaceId_userId: { teamspaceId, userId },
         },
-        data: {role},
-        include: {user: true},
+        data: { role },
+        include: { user: true },
     })
 }
 
 export async function removeMember(prisma: PrismaClient, teamspaceId: number, userId: number) {
     return prisma.teamspaceUsersRole.delete({
         where: {
-            teamspaceId_userId: {teamspaceId, userId},
+            teamspaceId_userId: { teamspaceId, userId },
         },
     })
 }

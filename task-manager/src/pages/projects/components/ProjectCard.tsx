@@ -1,9 +1,9 @@
-import {Calendar, Eye, Trash2, Users} from "lucide-react";
-import type {Project} from "../../../types/project.ts";
-import {getPriorityConfig, getProjectProgress, getStatusConfig, isOverdue} from "../../../utils/utilities.tsx";
-import {useMemo} from "react";
-import {filterAndSortItems} from "../../../utils/filterAndSort.ts";
-import {taskConfig} from "../../../lib/filtersConfigs.ts";
+import { Calendar, Eye, Trash2, Users } from "lucide-react";
+import type { ProjectWithDetails as Project } from "@shared/types/models";
+import { getPriorityConfig, getProjectProgress, getStatusConfig, isOverdue } from "../../../utils/utilities.tsx";
+import { useMemo } from "react";
+import { filterAndSortItems } from "../../../utils/filterAndSort.ts";
+import { taskConfig } from "../../../lib/filtersConfigs.ts";
 
 type Props = {
     project: Project;
@@ -11,7 +11,7 @@ type Props = {
     onDelete: () => void;
 };
 
-export default function ProjectCard({project, onView, onDelete}: Props) {
+export default function ProjectCard({ project, onView, onDelete }: Props) {
     const formatDate = (date?: Date | string) => {
         if (!date) return null;
         return new Date(date).toLocaleDateString();
@@ -46,17 +46,17 @@ export default function ProjectCard({project, onView, onDelete}: Props) {
                         <div className="twg-progress-bar">
                             <div
                                 className="twg-progress-fill"
-                                style={{width: `${getProjectProgress(project.tasks.length, doneTasks.length)}%`}}
+                                style={{ width: `${getProjectProgress(project.tasks.length, doneTasks.length)}%` }}
                             />
                         </div>
                         <span className="twg-progress-text">
-              {getProjectProgress(project.tasks.length, doneTasks.length)}%
-            </span>
+                            {getProjectProgress(project.tasks.length, doneTasks.length)}%
+                        </span>
                     </div>
 
                     <div className="twg-project-meta">
                         <div className="twg-project-team">
-                            <Users size={12}/>
+                            <Users size={12} />
                             <span>{project.members.length} members</span>
                         </div>
 
@@ -66,7 +66,7 @@ export default function ProjectCard({project, onView, onDelete}: Props) {
 
                         {project.endDate && (
                             <div className={`twg-project-due-date ${isOverdue(project.endDate) ? 'overdue' : ''}`}>
-                                <Calendar size={12}/>
+                                <Calendar size={12} />
                                 <span>Due {formatDate(project.endDate)}</span>
                             </div>
                         )}
@@ -75,8 +75,8 @@ export default function ProjectCard({project, onView, onDelete}: Props) {
                             <div className="twg-project-tags">
                                 {project.tags.slice(0, 3).map((tag) => (
                                     <span key={tag.tag.id} className="twg-project-tag">
-                    {tag.tag.name}
-                  </span>
+                                        {tag.tag.name}
+                                    </span>
                                 ))}
                                 {project.tags.length > 3 && (
                                     <span className="twg-project-tag-more">+{project.tags.length - 3}</span>
@@ -88,10 +88,10 @@ export default function ProjectCard({project, onView, onDelete}: Props) {
 
                 <div className="twg-project-actions">
                     <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onView} aria-label="View project">
-                        <Eye size={14}/>
+                        <Eye size={14} />
                     </button>
                     <button className="twg-btn twg-btn-ghost twg-btn-sm">
-                        <Trash2 size={14} onClick={onDelete} aria-label="Delete project"/>
+                        <Trash2 size={14} onClick={onDelete} aria-label="Delete project" />
                     </button>
                 </div>
             </div>

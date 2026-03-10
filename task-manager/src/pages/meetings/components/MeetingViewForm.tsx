@@ -80,7 +80,6 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                         onSave={(val) => handleSave({ status: val as MeetingStatus })}
                     />
 
-
                     <InlineEditField
                         label="Type"
                         value={meeting.type}
@@ -97,7 +96,6 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                 </div>
 
                 <div className="twg-form-row twg-gap-4">
-
                     <InlineEditField
                         label="Start Time"
                         value={toDatetimeLocal(meeting.startTime)}

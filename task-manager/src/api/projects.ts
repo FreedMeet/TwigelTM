@@ -1,21 +1,6 @@
+import type { ProjectWithDetails as Project } from '@shared/types/models'
 import * as api from "../helpers/api.ts";
-import type {Project} from "../types/project.ts";
-import type {Priority, Status} from "../types/enums.ts";
-
-export interface CreateProjectDto {
-    name: string
-    description?: string
-    status: Status
-    priority: Priority
-    startDate?: string
-    endDate?: string
-    budget?: number
-    progress?: number
-    category?: string
-    teamspaceId: number
-}
-
-export type UpdateProjectDto = Partial<Omit<CreateProjectDto, 'teamspaceId'>>
+import type { CreateProjectDto, UpdateProjectDto } from "@shared/schemas/project.schemas.ts";
 
 export const projectsApi = {
 

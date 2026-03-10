@@ -1,24 +1,24 @@
-import {useState} from "react"
-import type {FC} from "react"
-import {EditableField} from "../../../components/FieldWrapper.tsx"
-import {useTasksStore} from "../../../stores/tasksStore.ts"
-import {useTeamspacesStore} from "../../../stores/teamspacesStore.ts"
-import type {CreateTaskDto} from "../../../api/tasks.ts"
-import type {Task} from "../../../types/task.ts"
-import type {Priority, Status} from "../../../types/enums.ts"
+import { useState } from "react"
+import type { FC } from "react"
+import { EditableField } from "../../../components/FieldWrapper.tsx"
+import { useTasksStore } from "../../../stores/tasksStore.ts"
+import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts"
+import type { CreateTaskDto } from "../../../api/tasks.ts"
+import type { Task } from "../../../types/task.ts"
+import type { Priority, Status } from "../../../types/enums.ts"
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 
 type Props = {
-    projectId: string
-    onClose: () => void
+    projectId?: string
+    onClose?: () => void
     onSuccess?: (task: Task) => void
 }
 
-export const TaskNewForm: FC<Props> = ({projectId, onClose, onSuccess}) => {
-    const {createTask, loading, tasks} = useTasksStore()
-    const {currentTeamspaceId} = useTeamspacesStore()
+export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
+    const { createTask, loading, tasks } = useTasksStore()
+    const { currentTeamspaceId } = useTeamspacesStore()
 
     const [formData, setFormData] = useState({
         name: '',
@@ -62,7 +62,7 @@ export const TaskNewForm: FC<Props> = ({projectId, onClose, onSuccess}) => {
                         <input
                             type="text"
                             value={formData.name}
-                            onChange={e => setFormData(p => ({...p, name: e.target.value}))}
+                            onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
                             className="twg-form-input"
                             required
                         />
@@ -71,7 +71,7 @@ export const TaskNewForm: FC<Props> = ({projectId, onClose, onSuccess}) => {
                     <EditableField label="Description">
                         <textarea
                             value={formData.description}
-                            onChange={e => setFormData(p => ({...p, description: e.target.value}))}
+                            onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
                             className="twg-form-textarea"
                             rows={3}
                         />
@@ -81,7 +81,7 @@ export const TaskNewForm: FC<Props> = ({projectId, onClose, onSuccess}) => {
                         <EditableField label="Status">
                             <select
                                 value={formData.status}
-                                onChange={e => setFormData(p => ({...p, status: e.target.value as Status}))}
+                                onChange={e => setFormData(p => ({ ...p, status: e.target.value as Status }))}
                                 className="twg-form-select"
                             >
                                 {STATUS_OPTIONS.map(s => (
@@ -93,7 +93,7 @@ export const TaskNewForm: FC<Props> = ({projectId, onClose, onSuccess}) => {
                         <EditableField label="Priority">
                             <select
                                 value={formData.priority}
-                                onChange={e => setFormData(p => ({...p, priority: e.target.value as Priority}))}
+                                onChange={e => setFormData(p => ({ ...p, priority: e.target.value as Priority }))}
                                 className="twg-form-select"
                             >
                                 {PRIORITY_OPTIONS.map(p => (
@@ -108,7 +108,7 @@ export const TaskNewForm: FC<Props> = ({projectId, onClose, onSuccess}) => {
                             <input
                                 type="datetime-local"
                                 value={formData.dueDate}
-                                onChange={e => setFormData(p => ({...p, dueDate: e.target.value}))}
+                                onChange={e => setFormData(p => ({ ...p, dueDate: e.target.value }))}
                                 className="twg-form-input"
                             />
                         </EditableField>
@@ -118,7 +118,7 @@ export const TaskNewForm: FC<Props> = ({projectId, onClose, onSuccess}) => {
                                 type="number"
                                 min={0}
                                 value={formData.estimatedTime}
-                                onChange={e => setFormData(p => ({...p, estimatedTime: e.target.value}))}
+                                onChange={e => setFormData(p => ({ ...p, estimatedTime: e.target.value }))}
                                 className="twg-form-input"
                                 placeholder="0"
                             />
@@ -129,7 +129,7 @@ export const TaskNewForm: FC<Props> = ({projectId, onClose, onSuccess}) => {
                         <EditableField label="Parent Task">
                             <select
                                 value={formData.parentTaskId}
-                                onChange={e => setFormData(p => ({...p, parentTaskId: e.target.value}))}
+                                onChange={e => setFormData(p => ({ ...p, parentTaskId: e.target.value }))}
                                 className="twg-form-select"
                             >
                                 <option value="">— No parent —</option>

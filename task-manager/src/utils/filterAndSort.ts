@@ -1,4 +1,5 @@
-import type {DocStatus, MeetingStatus, Priority, SortByEnum, Status} from "../types/enums.ts";
+import type { DocStatus, MeetingStatus, Priority, Status } from "@shared/types/enums.ts";
+import type { SortByEnum } from "../types/enums.ts";
 
 type FilterOptions = {
     searchQuery?: string;

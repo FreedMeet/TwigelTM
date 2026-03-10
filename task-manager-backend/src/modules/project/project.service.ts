@@ -1,23 +1,23 @@
-import {Prisma, PrismaClient} from "../../../generated/prisma/client";
-import {CreateProjectDto, UpdateProjectDto} from "./project.routes";
+import { Prisma, PrismaClient } from "@generated/prisma/client";
+import { CreateProjectDto, UpdateProjectDto } from "@shared/schemas/project.schemas";
 
 const projectInclude = {
     tags: {
-        include: {tag: true}
+        include: { tag: true }
     },
     tasks: true,
     members: {
-        include: {user: true},
-        where: {status: 'active'}
+        include: { user: true },
+        where: { status: 'active' }
     }
 } satisfies Prisma.ProjectInclude
 
 export function getProjects(prisma: PrismaClient, teamspaceId: number) {
 
     return prisma.project.findMany({
-        where: {teamspaceId},
+        where: { teamspaceId },
         include: projectInclude,
-        orderBy: {createdAt: 'desc'}
+        orderBy: { createdAt: 'desc' }
     })
 }
 
@@ -49,17 +49,17 @@ export async function createProject(prisma: PrismaClient, data: CreateProjectDto
 
 export async function updateProject(prisma: PrismaClient, id: number, data: UpdateProjectDto) {
     return prisma.project.update({
-        where: {id},
+        where: { id },
         data: {
-            ...(data.name !== undefined && {name: data.name}),
-            ...(data.description !== undefined && {description: data.description}),
-            ...(data.status !== undefined && {status: data.status}),
-            ...(data.priority !== undefined && {priority: data.priority}),
-            ...(data.budget !== undefined && {budget: data.budget}),
-            ...(data.progress !== undefined && {progress: data.progress}),
-            ...(data.category !== undefined && {category: data.category}),
-            ...(data.startDate !== undefined && {startDate: new Date(data.startDate)}),
-            ...(data.endDate !== undefined && {endDate: new Date(data.endDate)}),
+            ...(data.name !== undefined && { name: data.name }),
+            ...(data.description !== undefined && { description: data.description }),
+            ...(data.status !== undefined && { status: data.status }),
+            ...(data.priority !== undefined && { priority: data.priority }),
+            ...(data.budget !== undefined && { budget: data.budget }),
+            ...(data.progress !== undefined && { progress: data.progress }),
+            ...(data.category !== undefined && { category: data.category }),
+            ...(data.startDate !== undefined && { startDate: new Date(data.startDate) }),
+            ...(data.endDate !== undefined && { endDate: new Date(data.endDate) }),
         },
         include: projectInclude,
     })
@@ -67,6 +67,6 @@ export async function updateProject(prisma: PrismaClient, id: number, data: Upda
 
 export async function deleteProject(prisma: PrismaClient, id: number) {
     return prisma.project.delete({
-        where: {id},
+        where: { id },
     })
 }

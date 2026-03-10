@@ -1,17 +1,17 @@
-import type {Priority, UserRole} from "../types/enums";
-import type {FilterSortConfig} from "../utils/filterAndSort.ts";
-import type {TagOnEntity} from "../types/tag.ts";
-import type {Project} from "../types/project.ts";
-import type {Doc} from "../types/doc.ts";
-import type {Task} from "../types/task.ts";
-import type {Meeting} from "../types/meeting.ts";
-import type {TeamspaceUsersRole} from "../types/teamspace.ts";
+import type { Priority, UserRole } from "@shared/types/enums.ts";
+import type { FilterSortConfig } from "../utils/filterAndSort.ts";
+import type {
+    DocWithDetails as Doc,
+    MeetingWithParticipants as Meeting, MemberWithUser,
+    ProjectWithDetails as Project, TagOnEntityWithTag,
+    TaskWithDependencies as Task
+} from "@shared/types/models.ts";
 
 export const taskConfig: FilterSortConfig<Task> = {
     searchFields: (task) => [
         task.name,
         task.description || "",
-        ...(task.tags?.map((t: TagOnEntity) => t.tag.name) || []),
+        ...(task.tags?.map((t: TagOnEntityWithTag) => t.tag.name) || []),
     ],
 
     filter: (task, filters) => {
@@ -31,7 +31,7 @@ export const taskConfig: FilterSortConfig<Task> = {
 
             case "priority":
                 return (a, b) => {
-                    const order: Record<Priority | "none", number> = {urgent: 4, high: 3, medium: 2, low: 1, none: 0};
+                    const order: Record<Priority | "none", number> = { urgent: 4, high: 3, medium: 2, low: 1, none: 0 };
                     return order[b.priority ?? "none"] - order[a.priority ?? "none"];
                 };
 
@@ -54,7 +54,7 @@ export const projectConfig: FilterSortConfig<Project> = {
     searchFields: (project) => [
         project.name,
         project.description || "",
-        ...(project.tags?.map((t: TagOnEntity) => t.tag.name) || []),
+        ...(project.tags?.map((t: TagOnEntityWithTag) => t.tag.name) || []),
     ],
 
     filter: (project, filters) => {
@@ -75,7 +75,7 @@ export const projectConfig: FilterSortConfig<Project> = {
 
             case "priority":
                 return (a, b) => {
-                    const order: Record<Priority | "none", number> = {urgent: 4, high: 3, medium: 2, low: 1, none: 0};
+                    const order: Record<Priority | "none", number> = { urgent: 4, high: 3, medium: 2, low: 1, none: 0 };
                     return order[b.priority ?? "none"] - order[a.priority ?? "none"];
                 };
 
@@ -98,7 +98,7 @@ export const docConfig: FilterSortConfig<Doc> = {
     searchFields: (doc) => [
         doc.title,
         doc.content || "",
-        ...(doc.tags?.map((t) => t.tag.name) || []),
+        ...(doc.tags?.map((t: TagOnEntityWithTag) => t.tag.name) || []),
     ],
 
     filter: (doc, filters) => {
@@ -119,9 +119,6 @@ export const docConfig: FilterSortConfig<Doc> = {
             case "updatedAt":
                 return (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
 
-            case "views":
-                return (a, b) => b.views - a.views;
-
             case "wordCount":
                 return (a, b) => b.wordCount - a.wordCount;
 
@@ -135,7 +132,6 @@ export const meetingConfig: FilterSortConfig<Meeting> = {
     searchFields: (meeting) => [
         meeting.title,
         meeting.description || "",
-        ...(meeting.tags?.map((t) => t.tag.name) || []),
     ],
 
     filter: (meeting, filters) => {
@@ -167,9 +163,9 @@ const roleOrder: Record<UserRole, number> = {
     viewer: 2,
 };
 
-export const memberConfig: FilterSortConfig<TeamspaceUsersRole> = {
+export const memberConfig: FilterSortConfig<MemberWithUser> = {
     searchFields: (member) => [
-        member.user.username
+        member.role
     ],
 
     filter: (member, filters) => {

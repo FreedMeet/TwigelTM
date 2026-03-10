@@ -1,4 +1,4 @@
-import {FastifyReply, FastifyRequest} from "fastify";
+import { FastifyReply, FastifyRequest } from "fastify";
 import * as service from "./members.service";
 import { UserRole } from "../../../generated/prisma/enums";
 
@@ -10,11 +10,26 @@ export async function getMembers(
     const teamspaceId = parseInt(req.params.teamspaceId, 10)
 
     if (isNaN(teamspaceId)) {
-        return reply.status(400).send({error: 'Invalid teamspace ID'})
+        return reply.status(400).send({ error: 'Invalid teamspace ID' })
     }
 
     const members = await service.getMembers(prisma, teamspaceId)
     return reply.send(members)
+}
+
+export async function getMemberById(
+    req: FastifyRequest<{ Params: { teamspaceId: string }; Body: { userId: number } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+    const teamspaceId = parseInt(req.params.teamspaceId, 10)
+
+    if (isNaN(teamspaceId)) {
+        return reply.status(400).send({ error: 'Invalid teamspace ID' })
+    }
+
+    const member = await service.getMemberById(prisma, teamspaceId, req.body.userId)
+    return reply.send(member)
 }
 
 export async function addMember(
@@ -25,7 +40,7 @@ export async function addMember(
     const teamspaceId = parseInt(req.params.teamspaceId, 10)
 
     if (isNaN(teamspaceId)) {
-        return reply.status(400).send({error: 'Invalid teamspace ID'})
+        return reply.status(400).send({ error: 'Invalid teamspace ID' })
     }
 
     const member = await service.addMember(prisma, teamspaceId, req.body.userId, req.body.role)
@@ -41,7 +56,7 @@ export async function updateMemberRole(
     const userId = parseInt(req.params.userId, 10)
 
     if (isNaN(teamspaceId) || isNaN(userId)) {
-        return reply.status(400).send({error: 'Invalid ID'})
+        return reply.status(400).send({ error: 'Invalid ID' })
     }
 
     const updated = await service.updateMemberRole(prisma, teamspaceId, userId, req.body.role)
@@ -57,7 +72,7 @@ export async function removeMember(
     const userId = parseInt(req.params.userId, 10)
 
     if (isNaN(teamspaceId) || isNaN(userId)) {
-        return reply.status(400).send({error: 'Invalid ID'})
+        return reply.status(400).send({ error: 'Invalid ID' })
     }
 
     await service.removeMember(prisma, teamspaceId, userId)

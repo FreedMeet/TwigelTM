@@ -1,6 +1,6 @@
-import type {Priority, Status} from "./enums.ts";
-import type {UserProfile} from "./user.ts";
-import type {TagOnEntity} from "./tag.ts";
+import type { Priority, Status } from "./enums.ts";
+import type { UserProfile } from "./user.ts";
+import type { TagOnEntity } from "./tag.ts";
 
 export interface TaskDependency {
     id: number;
@@ -22,7 +22,7 @@ export interface Task {
     actualTime?: number;
     projectId: number;
 
-    author: UserProfile;
+    authorId: number;
     assignees: UserProfile[];
 
     parentTask?: Task;
