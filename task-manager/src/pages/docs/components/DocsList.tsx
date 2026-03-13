@@ -1,8 +1,9 @@
-import type { Doc } from "../../../types/doc";
 import { DocCard } from "./DocCard";
-import { FileText, Plus } from "lucide-react";
+import { FileText } from "lucide-react";
 import type { ViewModeEnum } from "../../../types/enums.ts";
 import type { FC } from "react";
+import type { DocWithDetails as Doc } from "@shared/types/models.ts";
+import { DocCardCompact } from "./DocCardCompact.tsx";
 
 interface Props {
     docs: Doc[];
@@ -18,10 +19,6 @@ export const DocsList: FC<Props> = ({ docs, viewMode, onViewDoc, onDeleteDoc }) 
                 <FileText size={48} className="twg-empty-icon" />
                 <h3 className="twg-empty-title">No documents</h3>
                 <p className="twg-empty-description">Create your first document to get started</p>
-                <button className="twg-btn twg-btn-primary">
-                    <Plus size={16} />
-                    Create a document
-                </button>
             </div>
         );
     }
@@ -29,7 +26,9 @@ export const DocsList: FC<Props> = ({ docs, viewMode, onViewDoc, onDeleteDoc }) 
     return (
         <div className={`twg-docs-list ${viewMode === "grid" ? "twg-docs-grid" : ""}`}>
             {docs.map((doc) => (
-                <DocCard key={doc.id} doc={doc} onView={() => onViewDoc(doc)} onDelete={() => onDeleteDoc(doc)} />
+                viewMode === "list"
+                    ? <DocCardCompact key={doc.id} doc={doc} onView={() => onViewDoc(doc)} onDelete={() => onDeleteDoc(doc)} />
+                    : <DocCard key={doc.id} doc={doc} onView={() => onViewDoc(doc)} onDelete={() => onDeleteDoc(doc)} />
             ))}
         </div>
     );

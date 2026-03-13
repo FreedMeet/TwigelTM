@@ -1,0 +1,47 @@
+/* ===== twg-STYLE DESIGN SYSTEM ===== */
+/* Main entry point — imports all partials in order */
+
+@import './01-variables.css';
+/* CSS Custom Properties, Dark Theme */
+@import './02-base-task-row.css';
+/* Base styles, Task Row (Notion style) */
+@import './03-project-card.css';
+/* Compact Project Card */
+@import './04-layout.css';
+/* Layout Components, Sidebar, Header */
+@import './05-cards.css';
+/* Card Components */
+@import './06-buttons.css';
+/* Button Components */
+@import './07-settings.css';
+/* Settings Components */
+@import './08-auth.css';
+/* Auth Form Components */
+@import './09-task-manager.css';
+/* Task Manager Components */
+@import './10-modals.css';
+/* Modal Components */
+@import './11-notifications.css';
+/* Notification System & Toasts */
+@import './12-slide-panel.css';
+/* Slide Panel Components */
+@import './13-task-detail.css';
+/* Task Detail Components */
+@import './14-subtasks.css';
+/* Sub-Task Components */
+@import './15-docs.css';
+/* Docs Manager & Doc Viewer */
+@import './16-meetings.css';
+/* Meetings Manager & Viewer */
+@import './17-task-form-comments.css';
+/* Task Form, Comments, Project Form */
+@import './18-image-upload.css';
+/* Image Upload & Preview Modal */
+@import './19-home-stats-activity.css';
+/* Company Home, Quick Actions, Stats, Activity, Progress */
+@import './20-typography-comments.css';
+/* Typography, Comments (extended), Compact Task Card */
+@import './21-utilities-responsive.css';
+/* Utilities, Responsive */
+@import './22-doc-compact.css';
+@import './23-meeting-compact.css';

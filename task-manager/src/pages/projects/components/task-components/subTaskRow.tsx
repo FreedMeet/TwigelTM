@@ -1,13 +1,13 @@
-import type {FC} from 'react';
-import type {Task} from "../../../../types/task";
-import {getStatusIcon, isOverdue} from "../../../../utils/utilities.tsx";
+import type { FC } from 'react';
+import type { TaskCompact as Task } from "@shared/types/models.ts";
+import { getStatusIcon, isOverdue } from "../../../../utils/utilities.tsx";
 
 interface Props {
     task: Task;
-    formatDate: (d: string) => string;
+    formatDate: (d: Date) => string;
 }
 
-export const SubtaskRow: FC<Props> = ({task, formatDate}) => {
+export const SubtaskRow: FC<Props> = ({ task, formatDate }) => {
     return (
         <div style={{
             display: 'flex',
@@ -33,7 +33,7 @@ export const SubtaskRow: FC<Props> = ({task, formatDate}) => {
                     fontSize: 'var(--twg-font-size-xs)',
                     color: isOverdue(task.dueDate) ? '#dc2626' : 'var(--twg-text-secondary)',
                 }}>
-                    {formatDate(task.dueDate.toString())}
+                    {formatDate(task.dueDate)}
                 </span>
             )}
         </div>

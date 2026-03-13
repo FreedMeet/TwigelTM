@@ -2,15 +2,16 @@ import { filterAndSortItems } from "../../utils/filterAndSort.ts";
 import { meetingConfig } from "../../lib/filtersConfigs.ts";
 import { useMeetingsStore } from "../../stores/meetingsStore.ts";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import type { MeetingStatus, SortByEnum } from "../../types/enums.ts";
+import type { SortByEnum } from "../../types/enums.ts";
+import type { MeetingStatus } from "@shared/types/enums.ts"
 import { Header } from "../../components/Header.tsx";
 import { Filters } from "../../components/Filters.tsx";
 import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
 import { MeetingCard } from "./components/MeetingCard.tsx";
+import { MeetingCardCompact } from "./components/MeetingCompactCard.tsx";
 import MeetingsEmptyState from "./components/MeetingsEmptyState.tsx";
-import type { Meeting } from "../../types/meeting.ts";
+import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import { MeetingEditForm } from "./components/MeetingEditForm.tsx";
 import { MeetingViewForm } from "./components/MeetingViewForm.tsx";
 import { MeetingNewForm } from "./components/MeetingNewForm.tsx";
 import { useUiStore } from "../../stores/uiStore.ts";
@@ -91,12 +92,19 @@ export const MeetingsPage = () => {
 
             <div className={`twg-meetings-${viewMode}`}>
                 {filteredMeetings.map(meeting => (
-                    <MeetingCard
-                        key={meeting.id}
-                        meeting={meeting}
-                        onView={() => viewMeetingEvent(meeting)}
-                        onDelete={() => { }}
-                    />
+                    viewMode === "list"
+                        ? <MeetingCardCompact
+                            key={meeting.id}
+                            meeting={meeting}
+                            onView={() => viewMeetingEvent(meeting)}
+                            onDelete={() => { }}
+                        />
+                        : <MeetingCard
+                            key={meeting.id}
+                            meeting={meeting}
+                            onView={() => viewMeetingEvent(meeting)}
+                            onDelete={() => { }}
+                        />
                 ))}
             </div>
 

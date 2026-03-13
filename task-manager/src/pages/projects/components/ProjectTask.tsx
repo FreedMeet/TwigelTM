@@ -5,14 +5,14 @@ import {
     GitBranch, Paperclip, MessageSquare, Clock,
 } from 'lucide-react';
 
-import type { Task } from "../../../types/task";
+import type { TaskWithDependencies as Task } from "@shared/types/models.ts";
 import { SubtaskRow } from "./task-components/subTaskRow.tsx";
 import { DependencyBadge } from "./task-components/dependencyBadge.tsx";
 import { formatMinutes, getPriorityConfig, getStatusIcon, isOverdue } from "../../../utils/utilities.tsx";
 
 interface Props {
     task: Task;
-    formatDate: (d: string) => string;
+    formatDate: (d: Date) => string;
     onViewTask: (task: Task) => void;
     onDeleteTask: (task: Task) => void;
     onStatusToggle?: (task: Task) => void;
@@ -111,7 +111,7 @@ export const ProjectTask: FC<Props> = ({
                         {task.dueDate && (
                             <div className={`twg-task-due-date ${isOverdue(task.dueDate) ? 'overdue' : ''}`}>
                                 <Calendar size={12} />
-                                <span>{formatDate(task.dueDate.toString())}</span>
+                                <span>{formatDate(task.dueDate)}</span>
                             </div>
                         )}
 

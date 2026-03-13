@@ -1,5 +1,17 @@
 import type { Prisma } from '../../task-manager-backend/generated/prisma/client'
 
+const taskInclude = {
+  assignees: { select: { id: true, username: true, avatar: true } },
+  tags: { include: { tag: true } },
+  dependencies: {
+    include: { to: { select: { id: true, name: true, status: true } } }
+  },
+  dependents: {
+    include: { from: { select: { id: true, name: true, status: true } } }
+  },
+  _count: { select: { comments: true, attachments: true } }
+} satisfies Prisma.TaskInclude
+
 // Basics Types
 export type User = Prisma.UserGetPayload<{}>
 export type Teamspace = Prisma.TeamspaceGetPayload<{}>
@@ -16,6 +28,8 @@ export type Meeting = Prisma.MeetingGetPayload<{}>
 export type Tag = Prisma.TagGetPayload<{}>
 export type TagOnEntity = Prisma.TagOnEntityGetPayload<{}>
 export type Favorite = Prisma.FavoriteGetPayload<{}>
+
+export type UserProfile = Pick<User, 'id' | 'email' | 'username' | 'avatar'>
 
 // With Relations 
 export type TagOnEntityWithTag = Prisma.TagOnEntityGetPayload<{
@@ -38,38 +52,35 @@ export type ProjectWithDetails = Prisma.ProjectGetPayload<{
     tags: {
       include: { tag: true }
     },
-    tasks: true,
     members: {
       include: { user: true },
       where: { status: 'active' }
     }
+    _count: { select: { comments: true, attachments: true, tasks: true } }
   }
 }>
 export type TaskWithDependencies = Prisma.TaskGetPayload<{
   include: {
     assignees: { select: { id: true, username: true, avatar: true } },
     tags: { include: { tag: true } },
-    parentTask: true,
+    parentTask: { include: typeof taskInclude },
     project: {
       select: {
         members: { select: { user: true } },
       }
     },
-    subtasks: true,
+    subtasks: { include: typeof taskInclude },
     dependencies: {
-      include: {
-        to: { select: { id: true, name: true, status: true } }
-      }
+      include: { to: { select: { id: true, name: true, status: true } } }
     },
     dependents: {
-      include: {
-        from: { select: { id: true, name: true, status: true } }
-      }
+      include: { from: { select: { id: true, name: true, status: true } } }
     },
-    _count: {
-      select: { comments: true, attachments: true }
-    }
+    _count: { select: { comments: true, attachments: true } }
   }
+}>
+export type TaskCompact = Prisma.TaskGetPayload<{
+  include: typeof taskInclude
 }>
 export type TeamspaceWithUsers = Prisma.TeamspaceGetPayload<{
   include: { users: true, userRoles: true }

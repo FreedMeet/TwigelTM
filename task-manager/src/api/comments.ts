@@ -1,20 +1,15 @@
-import type { Comment } from "../types/comment.ts";
+import type { CommentsWithAuthor as Comment } from "@shared/types/models.ts";
+import type { EntityType } from "@shared/types/enums.ts"
 import * as api from "../helpers/api.ts";
+import type { CreateCommentDto, UpdateCommentDto } from "@shared/schemas/comment.schemas.ts";
 
-export type EntityType = 'tasks' | 'projects' | 'docs' | 'meetings'
 export interface CommentMeta { projectId?: number }
 
-export interface CreateCommentDto {
-    text: string;
-}
-
-export type UpdateCommentDto = Partial<CreateCommentDto>
-
 function entityPath(teamspaceId: number, entity: EntityType, entityId: number, meta?: CommentMeta) {
-    if (entity === 'tasks' && meta?.projectId) {
+    if (entity === 'task' && meta?.projectId) {
         return `/teamspaces/${teamspaceId}/projects/${meta.projectId}/tasks/${entityId}/comments`
     }
-    return `/teamspaces/${teamspaceId}/${entity}/${entityId}/comments`
+    return `/teamspaces/${teamspaceId}/${entity}s/${entityId}/comments`
 }
 
 export const commentsApi = {

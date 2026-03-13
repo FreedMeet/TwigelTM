@@ -1,6 +1,7 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 import * as service from "./members.service";
-import { UserRole } from "../../../generated/prisma/enums";
+import { UserRole } from "@shared/types/enums"
+
 
 export async function getMembers(
     req: FastifyRequest<{ Params: { teamspaceId: string } }>,

@@ -1,12 +1,7 @@
-import type {Teamspace} from '../types/teamspace.ts'
+import type { TeamspaceWithUsers as Teamspace } from '@shared/types/models.ts'
 import * as api from '../helpers/api.ts'
+import type { CreateTeamspaceDto, UpdateTeamspaceDto } from '@shared/schemas/teamspace.schemas.ts'
 
-export interface CreateTeamspaceDto {
-    name: string
-    isPrivate?: boolean
-}
-
-export type UpdateTeamspaceDto = Partial<CreateTeamspaceDto>
 
 export const teamspacesApi = {
     getAll(): Promise<Teamspace[]> {

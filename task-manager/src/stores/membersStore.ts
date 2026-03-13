@@ -1,8 +1,9 @@
-import type { TeamspaceUsersRole } from "../types/teamspace.ts";
+import type { MemberWithUser as TeamspaceUsersRole } from "@shared/types/models.ts";
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import { type CreateMembersDto, membersApi, type UpdateMembersDto } from "../api/members.ts";
+import { membersApi } from "../api/members.ts";
 import { ApiException } from "../helpers/api.ts";
+import type { AddTeamspaceMemberDto, UpdateTeamspaceMemberRoleDto } from "@shared/schemas/member.schemas.ts";
 
 interface MembersState {
     members: TeamspaceUsersRole[]
@@ -15,8 +16,9 @@ interface MembersState {
 
     fetchMembers: (teamspaceId: number) => Promise<void>
     fetchMemberById: (teamspaceId: number, userId: number) => Promise<void>
-    addMember: (teamspaceId: number, dto: CreateMembersDto) => Promise<void>
-    updateMember: (teamspaceId: number, userId: number, dto: UpdateMembersDto) => Promise<TeamspaceUsersRole | null>
+    addMember: (teamspaceId: number, dto: AddTeamspaceMemberDto) => Promise<void>
+    updateMember: (teamspaceId: number, userId: number,
+        dto: UpdateTeamspaceMemberRoleDto) => Promise<TeamspaceUsersRole | null>
     removeMember: (teamspaceId: number, userId: number) => Promise<void>
 }
 
@@ -83,7 +85,7 @@ export const useMembersStore = create<MembersState>()(
             }
         },
 
-        addMember: async (teamspaceId: number, dto: CreateMembersDto) => {
+        addMember: async (teamspaceId: number, dto: AddTeamspaceMemberDto) => {
             set({ loading: true, error: null })
 
             try {
@@ -107,7 +109,8 @@ export const useMembersStore = create<MembersState>()(
             }
         },
 
-        updateMember: async (teamspaceId: number, userId: number, dto: UpdateMembersDto) => {
+        updateMember: async (teamspaceId: number, userId: number,
+            dto: UpdateTeamspaceMemberRoleDto) => {
             set({ loading: true, error: null })
 
             try {
@@ -138,7 +141,7 @@ export const useMembersStore = create<MembersState>()(
                 await membersApi.remove(teamspaceId, userId);
 
                 set(state => ({
-                    members: state.members.filter(m => m.user.id !== userId),
+                    members: state.members.filter(m => m.user !== null && m.user.id !== userId),
                     membersMap: Object.fromEntries(
                         Object.entries(state.membersMap).filter(([key]) => key !== String(userId))
                     ),

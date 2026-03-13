@@ -1,24 +1,28 @@
-import {Users, Lock, Globe, Edit} from 'lucide-react'
-import type {Teamspace, TeamspaceUsersRole} from "../../types/teamspace.ts";
-import {type FC, useMemo, useState} from "react";
-import {MemberRow} from "./TeamspaceMemberRow.tsx";
-import type {UpdateTeamspaceDto} from "../../api/teamspaces.ts";
-import type {UserProfile} from "../../types/user.ts";
-import {filterAndSortItems} from "../../utils/filterAndSort.ts";
-import {memberConfig} from "../../lib/filtersConfigs.ts";
-import type {UpdateMembersDto} from "../../api/members.ts";
-import type {UserRole} from "../../types/enums.ts";
+import { Users, Lock, Globe, Edit } from 'lucide-react'
+import { type FC, useMemo, useState } from "react";
+import { MemberRow } from "./TeamspaceMemberRow.tsx";
+import { filterAndSortItems } from "../../utils/filterAndSort.ts";
+import { memberConfig } from "../../lib/filtersConfigs.ts";
+import type {
+    UserProfile as User, TeamspaceWithUsers as Teamspace,
+    MemberWithUser
+} from "@shared/types/models.ts"
+import { UserRole } from "@shared/types/enums.ts"
+import type { UpdateTeamspaceDto } from '@shared/schemas/teamspace.schemas.ts';
+import type { UpdateTeamspaceMemberRoleDto } from '@shared/schemas/member.schemas.ts';
 
 type Props = {
     teamspace: Teamspace
     loading: boolean
-    currentUser: UserProfile
-    updateTeamspace: (teamspaceId: number, dto: UpdateTeamspaceDto) => Promise<Teamspace | null>
-    updateMember: (teamspaceId: number, userId: number, dto: UpdateMembersDto) => Promise<TeamspaceUsersRole | null>
-    members: TeamspaceUsersRole[]
+    currentUser: User
+    updateTeamspace: (teamspaceId: number,
+        dto: UpdateTeamspaceDto) => Promise<Teamspace | null>
+    updateMember: (teamspaceId: number, userId: number,
+        dto: UpdateTeamspaceMemberRoleDto) => Promise<MemberWithUser | null>
+    members: MemberWithUser[]
 }
 
-export const TeamspaceEditForm: FC<Props> = ({teamspace, currentUser, updateTeamspace, members, updateMember}) => {
+export const TeamspaceEditForm: FC<Props> = ({ teamspace, currentUser, updateTeamspace, members, updateMember }) => {
 
     const [teamspaceName, setTeamspaceName] = useState<string>(teamspace.name)
 
@@ -29,8 +33,7 @@ export const TeamspaceEditForm: FC<Props> = ({teamspace, currentUser, updateTeam
         };
 
         if (userId && role) {
-            const memberDto: UpdateMembersDto = {
-                userId,
+            const memberDto: UpdateTeamspaceMemberRoleDto = {
                 role
             }
 
@@ -39,8 +42,7 @@ export const TeamspaceEditForm: FC<Props> = ({teamspace, currentUser, updateTeam
 
         await updateTeamspace(teamspace.id, dto)
     };
-
-    const isCanEdit = members.filter(m => m.user.id === currentUser.id).some(m => m.role === 'admin')
+    const isCanEdit = members.filter(m => m.user !== null && m.user.id === currentUser.id).some(m => m.role === 'admin')
 
     const [isEditName, setIsEditName] = useState<boolean>(false)
 
@@ -83,15 +85,15 @@ export const TeamspaceEditForm: FC<Props> = ({teamspace, currentUser, updateTeam
                         ) : (
                             <>
                                 {teamspace.name}
-                                <Edit className="cursor-pointer" size={16} onClick={() => setIsEditName(true)}/>
+                                <Edit className="cursor-pointer" size={16} onClick={() => setIsEditName(true)} />
                             </>
                         )}
                     </h2>
                     {!isEditName && (
                         <div className="twg-teamspace-info-badge">
                             {teamspace.isPrivate
-                                ? <><Lock size={11}/> Private</>
-                                : <><Globe size={11}/> Public</>
+                                ? <><Lock size={11} /> Private</>
+                                : <><Globe size={11} /> Public</>
                             }
                         </div>
                     )}
@@ -100,7 +102,7 @@ export const TeamspaceEditForm: FC<Props> = ({teamspace, currentUser, updateTeam
 
             <div className="twg-teamspace-info-section">
                 <div className="twg-teamspace-info-section-title">
-                    <Users size={13}/>
+                    <Users size={13} />
                     Members
                     <span className="twg-teamspace-info-count">{members.length}</span>
                 </div>

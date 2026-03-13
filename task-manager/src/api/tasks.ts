@@ -1,28 +1,12 @@
+import type { CreateTaskDto, UpdateTaskDto } from '@shared/schemas/task.schemas'
 import * as api from '../helpers/api'
-import type {Task} from '../types/task'
-import type {Priority, Status} from '../types/enums'
+import type { TaskWithDependencies as Task } from '@shared/types/models.ts'
 
-export interface CreateTaskDto {
-    name: string
-    description?: string
-    status: Status
-    priority: Priority
-    summary?: string
-    dueDate?: string
-    estimatedTime?: number
-    actualTime?: number
-    completedAt?: string
-    parentTaskId?: number
-    assigneeIds?: number[]
-}
-
-export type UpdateTaskDto = Partial<CreateTaskDto>
 
 const base = (teamspaceId: number, projectId: number) =>
     `/teamspaces/${teamspaceId}/projects/${projectId}/tasks`
 
 export const tasksApi = {
-
     getAll(teamspaceId: number, projectId: number): Promise<Task[]> {
         return api.apiGet<Task[]>(base(teamspaceId, projectId), true)
     },
@@ -42,5 +26,4 @@ export const tasksApi = {
     delete(teamspaceId: number, projectId: number, taskId: number): Promise<void> {
         return api.apiDelete(`${base(teamspaceId, projectId)}/${taskId}`, true)
     },
-
 }

@@ -1,7 +1,6 @@
 import { PrismaClient } from '../../../generated/prisma/client'
 import { UploadedFile } from '../upload/upload.service'
-
-type EntityType = 'project' | 'task' | 'doc' | 'meeting'
+import { EntityType } from "@shared/types/enums"
 
 interface EntityForeignKey {
     projectId?: number

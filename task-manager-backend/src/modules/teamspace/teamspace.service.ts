@@ -1,5 +1,5 @@
-import {Prisma, PrismaClient} from "../../../generated/prisma/client";
-import {CreateTeamspaceDto, UpdateTeamspaceDto} from "./teamspace.routes";
+import { CreateTeamspaceDto, UpdateTeamspaceDto } from "@shared/schemas/teamspace.schemas";
+import { Prisma, PrismaClient } from "../../../generated/prisma/client";
 
 const teamspaceInclude = {
     users: true,
@@ -7,7 +7,7 @@ const teamspaceInclude = {
 } satisfies Prisma.TeamspaceInclude
 
 export async function getTeamspaces(prisma: PrismaClient, userId?: number) {
-    const where = userId ? {users: {some: {id: userId}}} : {};
+    const where = userId ? { users: { some: { id: userId } } } : {};
 
     return prisma.teamspace.findMany({
         where,
@@ -17,7 +17,7 @@ export async function getTeamspaces(prisma: PrismaClient, userId?: number) {
 
 export async function getTeamspaceById(prisma: PrismaClient, teamspaceId: number) {
     return prisma.teamspace.findFirst({
-        where: {id: teamspaceId},
+        where: { id: teamspaceId },
         include: teamspaceInclude,
     });
 }
@@ -40,10 +40,10 @@ export async function createTeamspace(prisma: PrismaClient, data: CreateTeamspac
 
 export async function updateTeamspace(prisma: PrismaClient, id: number, data: UpdateTeamspaceDto) {
     return prisma.teamspace.update({
-        where: {id},
+        where: { id },
         data: {
-            ...(data.name !== undefined && {name: data.name}),
-            ...(data.isPrivate !== undefined && {isPrivate: data.isPrivate}),
+            ...(data.name !== undefined && { name: data.name }),
+            ...(data.isPrivate !== undefined && { isPrivate: data.isPrivate }),
         },
         include: teamspaceInclude,
     })
@@ -51,6 +51,6 @@ export async function updateTeamspace(prisma: PrismaClient, id: number, data: Up
 
 export async function deleteTeamspace(prisma: PrismaClient, id: number) {
     return prisma.teamspace.delete({
-        where: {id},
+        where: { id },
     })
 }

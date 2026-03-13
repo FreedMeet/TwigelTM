@@ -1,20 +1,7 @@
-import type {Doc} from "../types/doc.ts";
-import type {DocStatus, DocType} from "../types/enums.ts";
+import type { DocWithDetails as Doc } from "@shared/types/models.ts";
 import * as api from "../helpers/api.ts";
+import type { CreateDocDto, UpdateDocDto } from "@shared/schemas/doc.schemas.ts";
 
-export interface CreateDocDto {
-    title: string;
-    content: string;
-    type: DocType
-    status: DocStatus;
-    category?: string;
-    wordCount?: number;
-    readTime?: number;
-
-    updatedAt?: string;
-}
-
-export type UpdateDocDto = Partial<Omit<CreateDocDto, 'teamspaceId'>>
 
 export const docsApi = {
 

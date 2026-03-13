@@ -1,4 +1,5 @@
-import { PrismaClient, UserRole } from "../../../generated/prisma/client";
+import { PrismaClient } from "../../../generated/prisma/client";
+import { UserRole } from "@shared/types/enums";
 
 export async function getMembers(prisma: PrismaClient, teamspaceId: number) {
     return prisma.teamspaceUsersRole.findMany({

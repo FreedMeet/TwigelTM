@@ -1,4 +1,4 @@
-import type { Meeting } from "../../../types/meeting.ts";
+import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
 import {
     formatDate,
     formatTime,
@@ -7,7 +7,7 @@ import {
     isToday,
     isTomorrow
 } from "../../../utils/utilities.tsx";
-import { Clock, Eye, MapPin, Star, Trash2, Users, Video } from "lucide-react";
+import { Clock, Eye, MapPin, Trash2, Users, Video } from "lucide-react";
 
 type Props = {
     key: number;
@@ -25,12 +25,6 @@ export const MeetingCard = ({ key, meeting, onView, onDelete }: Props) => {
                 </div>
 
                 <div className="twg-meeting-card-actions">
-                    <button
-                        className="twg-btn twg-btn-ghost twg-btn-sm"
-                    >
-                        <Star size={14}
-                            className={meeting.isFavorite ? 'text-yellow-500 fill-current' : ''} />
-                    </button>
                     <button
                         className="twg-btn twg-btn-ghost twg-btn-sm"
                         onClick={onView}

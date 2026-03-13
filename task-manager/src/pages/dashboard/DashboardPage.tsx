@@ -2,21 +2,21 @@ import {
     Activity, Calendar, CheckCircle, FileText,
     Folder, MessageCircle, Plus
 } from "lucide-react";
-import {useEffect, useMemo, useState} from "react";
-import {useProjectsStore} from "../../stores/projectsStore.ts";
-import {useDocsStore} from "../../stores/docsStore.ts";
-import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
-import {DashboardHeader} from "./components/DashboardHeader.tsx";
-import {DashboardActions} from "./components/DashboardActions.tsx";
-import {DashboardStatistics} from "./components/DashboardStatistics.tsx";
-import {DashboardLastActivity} from "./components/DashboardLastActivity.tsx";
-import {DashboardProgress} from "./components/DashboardProgress.tsx";
-import type {ActivityType, DashboardStats, QuickAction} from "../../types/dashboard.ts";
+import { useEffect, useMemo, useState } from "react";
+import { useProjectsStore } from "../../stores/projectsStore.ts";
+import { useDocsStore } from "../../stores/docsStore.ts";
+import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
+import { DashboardHeader } from "./components/DashboardHeader.tsx";
+import { DashboardActions } from "./components/DashboardActions.tsx";
+import { DashboardStatistics } from "./components/DashboardStatistics.tsx";
+import { DashboardLastActivity } from "./components/DashboardLastActivity.tsx";
+import { DashboardProgress } from "./components/DashboardProgress.tsx";
+import type { ActivityType, DashboardStats, QuickAction } from "../../types/dashboard.ts";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import {ProjectNewForm} from "../projects/components/ProjectNewForm.tsx";
-import {DocNewForm} from "../docs/components/DocNewForm.tsx";
-import {MeetingNewForm} from "../meetings/components/MeetingNewForm.tsx";
-import {useTheme} from "../../contexts/Theme/ThemeContext.tsx";
+import { ProjectNewForm } from "../projects/components/ProjectNewForm.tsx";
+import { DocNewForm } from "../docs/components/DocNewForm.tsx";
+import { MeetingNewForm } from "../meetings/components/MeetingNewForm.tsx";
+import { useTheme } from "../../contexts/Theme/ThemeContext.tsx";
 
 export const DashboardPage = () => {
 
@@ -25,9 +25,9 @@ export const DashboardPage = () => {
     const fetchProjects = useProjectsStore(state => state.fetchProjects);
     const fetchDocs = useDocsStore(state => state.fetchDocs);
 
-    const {currentTeamspaceId} = useTeamspacesStore()
+    const { currentTeamspaceId } = useTeamspacesStore()
 
-    const {theme} = useTheme();
+    const { theme } = useTheme();
 
     useEffect(() => {
         if (currentTeamspaceId) {
@@ -42,20 +42,9 @@ export const DashboardPage = () => {
             activeProjects: projects.filter(p => p.status === 'in_progress').length,
             completedProjects: projects.filter(p => p.status === 'done').length,
 
-            totalTasks: projects.reduce(
-                (acc, project) => acc + project.tasks.length,
-                0
-            ),
-            completedTasks: projects.reduce(
-                (acc, p) =>
-                    acc + p.tasks.filter(t => t.status === 'done').length,
-                0
-            ),
-            pendingTasks: projects.reduce(
-                (acc, p) =>
-                    acc + p.tasks.filter(t => t.status === 'on_hold').length,
-                0
-            ),
+            // Убираем расчет по задачам, чтобы не лезть в p.tasks
+            completedTasks: 0,
+            pendingTasks: 0,
 
             teamMembers: 0,
             upcomingMeetings: 0,
@@ -71,7 +60,7 @@ export const DashboardPage = () => {
             id: '1',
             title: 'Create Project',
             description: 'New project',
-            icon: <Plus size={20}/>,
+            icon: <Plus size={20} />,
             color: '#3B82F6',
             action: () => setShowCreateProject(true)
         },
@@ -79,7 +68,7 @@ export const DashboardPage = () => {
             id: '2',
             title: 'Schedule Meeting',
             description: 'New meeting',
-            icon: <Calendar size={20}/>,
+            icon: <Calendar size={20} />,
             color: '#F59E0B',
             action: () => setShowCreateMeeting(true)
         },
@@ -87,7 +76,7 @@ export const DashboardPage = () => {
             id: '3',
             title: 'Create Document',
             description: 'New document',
-            icon: <FileText size={20}/>,
+            icon: <FileText size={20} />,
             color: '#8B5CF6',
             action: () => setShowCreateDoc(true)
         }
@@ -108,17 +97,17 @@ export const DashboardPage = () => {
     const getActivityIcon = (type: ActivityType) => {
         switch (type) {
             case 'project_created':
-                return <Folder size={16} className="text-blue-500"/>;
+                return <Folder size={16} className="text-blue-500" />;
             case 'task_completed':
-                return <CheckCircle size={16} className="text-green-500"/>;
+                return <CheckCircle size={16} className="text-green-500" />;
             case 'meeting_scheduled':
-                return <Calendar size={16} className="text-orange-500"/>;
+                return <Calendar size={16} className="text-orange-500" />;
             case 'document_updated':
-                return <FileText size={16} className="text-purple-500"/>;
+                return <FileText size={16} className="text-purple-500" />;
             case 'comment_added':
-                return <MessageCircle size={16} className="text-gray-500"/>;
+                return <MessageCircle size={16} className="text-gray-500" />;
             default:
-                return <Activity size={16} className="text-gray-500"/>;
+                return <Activity size={16} className="text-gray-500" />;
         }
     };
 
@@ -137,15 +126,15 @@ export const DashboardPage = () => {
 
     return (
         <div className="twg-company-home">
-            <DashboardHeader/>
+            <DashboardHeader />
 
-            <DashboardActions quickActions={quickActions}/>
+            <DashboardActions quickActions={quickActions} />
 
-            <DashboardStatistics stats={stats}/>
+            <DashboardStatistics stats={stats} />
 
-            <DashboardLastActivity stats={stats} getActivityIcon={getActivityIcon} formatTimeAgo={formatTimeAgo}/>
+            <DashboardLastActivity stats={stats} getActivityIcon={getActivityIcon} formatTimeAgo={formatTimeAgo} />
 
-            <DashboardProgress projects={projects}/>
+            <DashboardProgress projects={projects} />
 
 
             <SlidePanel

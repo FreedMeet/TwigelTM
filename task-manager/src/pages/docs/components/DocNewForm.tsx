@@ -1,22 +1,16 @@
 import React, { type FC, useState } from "react";
-
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useDocsStore } from "../../../stores/docsStore.ts";
-
 import { EditableField } from "../../../components/FieldWrapper.tsx";
 import MDEditor from "@uiw/react-md-editor";
-
 import {
-    calcReadingTime,
-    countWords,
     getDocStatusConfig,
     getDocTypeConfig
 } from "../../../utils/utilities.tsx";
-
-import type { DocStatus, DocType } from "../../../types/enums.ts";
-import type { CreateDocDto } from "../../../api/docs.ts";
-import type { Doc } from "../../../types/doc";
 import type { Theme } from "../../../contexts/Theme/theme.utils.ts";
+import type { DocWithDetails as Doc } from "@shared/types/models.ts";
+import type { DocStatus, DocType } from "@shared/types/enums.ts";
+import type { CreateDocDto } from "@shared/schemas/doc.schemas.ts";
 
 interface DocNewFormProps {
     onClose?: () => void;
@@ -44,24 +38,20 @@ export const DocNewForm: FC<DocNewFormProps> = ({ onClose, onSuccess, theme }) =
 
         if (!currentTeamspaceId) return;
 
-        const wordCount = countWords(formData.content);
-        const readTime = Math.max(1, Math.ceil(calcReadingTime(wordCount)));
-
         const dto: CreateDocDto = {
+            teamspaceId: currentTeamspaceId,
             title: formData.title,
             content: formData.content,
             type: formData.type,
             status: formData.status,
             category: formData.category || undefined,
-            wordCount,
-            readTime
         };
 
         const created = await createDoc(currentTeamspaceId, dto);
 
         if (created) {
             onSuccess?.(created);
-            onClose();
+            onClose?.();
         }
     };
 

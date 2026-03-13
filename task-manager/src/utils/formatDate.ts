@@ -1,4 +1,4 @@
-export const formatDate = (isoString?: string | Date | number) =>
+export const formatDate = (isoString?: Date | null) =>
     isoString
         ? new Date(isoString).toLocaleDateString('uk-UA', {
             day: '2-digit',

@@ -1,12 +1,9 @@
-import {create} from 'zustand';
-import {devtools} from 'zustand/middleware';
-import type {Attachment} from "../types/attachment.ts";
-import {ApiException} from "../helpers/api.ts";
-import {
-    attachmentsApi,
-    type EntityType,
-    type AttachmentMeta,
-} from "../api/attachments.ts";
+import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
+import type { Attachment } from "@shared/types/models.ts";
+import type { EntityType } from "@shared/types/enums.ts"
+import { ApiException } from "../helpers/api.ts";
+import { attachmentsApi, type AttachmentMeta } from "../api/attachments.ts";
 
 interface AttachmentsState {
     attachments: Attachment[];
@@ -30,7 +27,7 @@ export const useAttachmentsStore = create<AttachmentsState>()(
         error: null,
 
         fetchAttachments: async (teamspaceId, entity, entityId, meta) => {
-            set({loading: true, error: null});
+            set({ loading: true, error: null });
 
             try {
                 const data = await attachmentsApi.getAll(teamspaceId, entity, entityId, meta);
@@ -40,24 +37,24 @@ export const useAttachmentsStore = create<AttachmentsState>()(
                     return acc;
                 }, {});
 
-                set({attachments: data, attachmentsMap: map, loading: false});
+                set({ attachments: data, attachmentsMap: map, loading: false });
             } catch (err) {
                 const errorMessage = err instanceof ApiException
                     ? err.message
                     : 'Failed to load attachments';
-                set({error: errorMessage, loading: false});
+                set({ error: errorMessage, loading: false });
             }
         },
 
         uploadAttachment: async (teamspaceId, entity, entityId, file, meta) => {
-            set({loading: true, error: null});
+            set({ loading: true, error: null });
 
             try {
                 const attachment = await attachmentsApi.upload(teamspaceId, entity, entityId, file, meta);
 
                 set(state => ({
                     attachments: [...state.attachments, attachment],
-                    attachmentsMap: {...state.attachmentsMap, [attachment.id]: attachment},
+                    attachmentsMap: { ...state.attachmentsMap, [attachment.id]: attachment },
                     loading: false,
                 }));
 
@@ -66,13 +63,13 @@ export const useAttachmentsStore = create<AttachmentsState>()(
                 const errorMessage = err instanceof ApiException
                     ? err.message
                     : 'Failed to upload attachment';
-                set({error: errorMessage, loading: false});
+                set({ error: errorMessage, loading: false });
                 return null;
             }
         },
 
         deleteAttachment: async (teamspaceId, entity, entityId, attachmentId, meta) => {
-            set({loading: true, error: null});
+            set({ loading: true, error: null });
 
             try {
                 await attachmentsApi.delete(teamspaceId, entity, entityId, attachmentId, meta);
@@ -90,13 +87,13 @@ export const useAttachmentsStore = create<AttachmentsState>()(
                 const errorMessage = err instanceof ApiException
                     ? err.message
                     : 'Failed to delete attachment';
-                set({error: errorMessage, loading: false});
+                set({ error: errorMessage, loading: false });
                 return false;
             }
         },
 
         clearAttachments: () => {
-            set({attachments: [], attachmentsMap: {}});
+            set({ attachments: [], attachmentsMap: {} });
         },
     }))
 );

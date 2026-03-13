@@ -1,13 +1,13 @@
 import type {
     DocStatus,
     DocType,
-    MeetingPattern,
+    RecurringPattern,
     MeetingStatus,
     MeetingType,
     Priority,
     Status,
     UserRole
-} from "../types/enums.ts";
+} from "@shared/types/enums.ts";
 import {
     Archive, Calendar, CheckCircle, Circle, Code2, FileSpreadsheet,
     FileText, MapPin, Music, Phone, Users, Video, Image, File, Crown, Edit2, Eye
@@ -87,7 +87,7 @@ export const getMeetingTypeConfig = (status: MeetingType) => {
     }
 };
 
-export const getMeetingPatternConfig = (status: MeetingPattern) => {
+export const getMeetingPatternConfig = (status: RecurringPattern) => {
     switch (status) {
         case 'weekly':
             return { color: 'bg-blue-100 text-blue-700', label: 'Weekly' };
@@ -144,7 +144,7 @@ export const getMeetingTypeIcon = (type: MeetingType) => {
     }
 };
 
-export const isOverdue = (dueDate?: Date): boolean => {
+export const isOverdue = (dueDate?: Date | null): boolean => {
     if (!dueDate) return false;
     const due = new Date(dueDate);
     const now = new Date();
@@ -287,7 +287,7 @@ export function getAvatarColor(username: string) {
 }
 
 
-export const toDatetimeLocal = (date: string | Date | undefined) =>
+export const toDatetimeLocal = (date: Date | null) =>
     date ? new Date(date).toISOString().slice(0, 16) : '';
 
 export const fromDatetimeLocal = (value: string | number): string | undefined => {

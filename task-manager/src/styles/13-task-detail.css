@@ -1,0 +1,165 @@
+/* ===== SUB-TASK COMPONENTS ===== */
+
+.twg-subtask-manager {
+    width: 100%;
+}
+
+.twg-subtask-list {
+    margin-bottom: var(--twg-space-4);
+}
+
+.twg-subtask-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--twg-space-3);
+    padding: var(--twg-space-3);
+    border: 1px solid var(--twg-border);
+    border-radius: var(--twg-radius-md);
+    margin-bottom: var(--twg-space-2);
+    background-color: var(--twg-bg);
+    transition: all var(--twg-transition-fast);
+}
+
+.twg-subtask-item:hover {
+    border-color: var(--twg-border-hover);
+    box-shadow: var(--twg-shadow-sm);
+}
+
+.twg-subtask-content {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--twg-space-3);
+    flex: 1;
+}
+
+.twg-subtask-status-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--twg-space-1);
+    border-radius: var(--twg-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--twg-transition-fast);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.twg-subtask-status-toggle:hover {
+    background-color: var(--twg-bg-hover);
+}
+
+.twg-subtask-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.twg-subtask-title {
+    font-size: var(--twg-font-size-sm);
+    font-weight: var(--twg-font-weight-medium);
+    color: var(--twg-text);
+    margin: 0 0 var(--twg-space-1) 0;
+    line-height: 1.4;
+}
+
+.twg-subtask-title.completed {
+    text-decoration: line-through;
+    color: var(--twg-text-tertiary);
+}
+
+.twg-subtask-description {
+    font-size: var(--twg-font-size-xs);
+    color: var(--twg-text-secondary);
+    margin: 0 0 var(--twg-space-2) 0;
+    line-height: 1.4;
+}
+
+.twg-subtask-meta {
+    display: flex;
+    gap: var(--twg-space-2);
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.twg-subtask-due-date {
+    font-size: var(--twg-font-size-xs);
+    color: var(--twg-text-secondary);
+}
+
+.twg-subtask-priority {
+    font-size: var(--twg-font-size-xs);
+    padding: var(--twg-space-1) var(--twg-space-2);
+    border-radius: var(--twg-radius-sm);
+    font-weight: var(--twg-font-weight-medium);
+}
+
+.twg-subtask-time {
+    font-size: var(--twg-font-size-xs);
+    color: var(--twg-text-tertiary);
+    background-color: var(--twg-bg-tertiary);
+    padding: var(--twg-space-1) var(--twg-space-2);
+    border-radius: var(--twg-radius-sm);
+}
+
+.twg-subtask-actions {
+    display: flex;
+    gap: var(--twg-space-1);
+    opacity: 0;
+    transition: opacity var(--twg-transition-fast);
+    flex-shrink: 0;
+}
+
+.twg-subtask-item:hover .twg-subtask-actions {
+    opacity: 1;
+}
+
+.twg-subtask-add-button {
+    background: none;
+    border: 1px dashed var(--twg-border);
+    color: var(--twg-text-secondary);
+    font-size: var(--twg-font-size-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-2);
+    padding: var(--twg-space-3);
+    border-radius: var(--twg-radius-md);
+    width: 100%;
+    transition: all var(--twg-transition-fast);
+}
+
+.twg-subtask-add-button:hover {
+    border-color: var(--twg-blue);
+    color: var(--twg-blue);
+    background-color: var(--twg-blue-bg);
+}
+
+.twg-subtask-form {
+    background-color: var(--twg-bg-secondary);
+    border: 1px solid var(--twg-border);
+    border-radius: var(--twg-radius-lg);
+    padding: var(--twg-space-4);
+    margin-top: var(--twg-space-3);
+}
+
+.twg-subtask-form .twg-form-field {
+    margin-bottom: var(--twg-space-3);
+}
+
+.twg-subtask-form .twg-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--twg-space-3);
+    margin-bottom: var(--twg-space-3);
+}
+
+.twg-subtask-form-actions {
+    display: flex;
+    gap: var(--twg-space-2);
+    justify-content: flex-end;
+    margin-top: var(--twg-space-4);
+    padding-top: var(--twg-space-3);
+    border-top: 1px solid var(--twg-border);
+}
+

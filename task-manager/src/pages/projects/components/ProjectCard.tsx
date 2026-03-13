@@ -1,9 +1,11 @@
 import { Calendar, Eye, Trash2, Users } from "lucide-react";
 import type { ProjectWithDetails as Project } from "@shared/types/models";
-import { getPriorityConfig, getProjectProgress, getStatusConfig, isOverdue } from "../../../utils/utilities.tsx";
-import { useMemo } from "react";
+import { formatDate, getPriorityConfig, getProjectProgress, getStatusConfig, isOverdue } from "../../../utils/utilities.tsx";
+import { useEffect, useMemo } from "react";
 import { filterAndSortItems } from "../../../utils/filterAndSort.ts";
 import { taskConfig } from "../../../lib/filtersConfigs.ts";
+import { useTeamspacesStore } from "src/stores/teamspacesStore.ts";
+import { useTasksStore } from "src/stores/tasksStore.ts";
 
 type Props = {
     project: Project;
@@ -12,16 +14,20 @@ type Props = {
 };
 
 export default function ProjectCard({ project, onView, onDelete }: Props) {
-    const formatDate = (date?: Date | string) => {
-        if (!date) return null;
-        return new Date(date).toLocaleDateString();
-    };
+
+    const { currentTeamspaceId } = useTeamspacesStore()
+    const { fetchTasks, tasks } = useTasksStore()
+
+    useEffect(() => {
+        if (!currentTeamspaceId) return
+        void fetchTasks(currentTeamspaceId, project.id)
+    }, [fetchTasks, currentTeamspaceId])
 
     const doneTasks = useMemo(() => {
-        return filterAndSortItems(project.tasks, taskConfig, {
+        return filterAndSortItems(tasks, taskConfig, {
             status: "done"
         })
-    }, [project.tasks])
+    }, [tasks])
 
     return (
         <div className="twg-project-card">
@@ -46,11 +52,11 @@ export default function ProjectCard({ project, onView, onDelete }: Props) {
                         <div className="twg-progress-bar">
                             <div
                                 className="twg-progress-fill"
-                                style={{ width: `${getProjectProgress(project.tasks.length, doneTasks.length)}%` }}
+                                style={{ width: `${getProjectProgress(project._count.tasks, doneTasks.length)}%` }}
                             />
                         </div>
                         <span className="twg-progress-text">
-                            {getProjectProgress(project.tasks.length, doneTasks.length)}%
+                            {getProjectProgress(project._count.tasks, doneTasks.length)}%
                         </span>
                     </div>
 
@@ -61,7 +67,7 @@ export default function ProjectCard({ project, onView, onDelete }: Props) {
                         </div>
 
                         <div className="twg-project-tasks">
-                            <span>{project.tasks.length} tasks</span>
+                            <span>{project._count.tasks} tasks</span>
                         </div>
 
                         {project.endDate && (

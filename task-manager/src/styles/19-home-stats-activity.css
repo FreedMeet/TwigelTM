@@ -1,0 +1,111 @@
+/* ===== RESPONSIVE DESIGN ===== */
+
+@media (max-width: 768px) {
+    .twg-company-home {
+        padding: var(--twg-space-4);
+    }
+
+    .twg-company-header {
+        flex-direction: column;
+        gap: var(--twg-space-4);
+    }
+
+    .twg-quick-actions-grid,
+    .twg-stats-grid,
+    .twg-progress-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .twg-activity-header {
+        flex-direction: column;
+        gap: var(--twg-space-2);
+        align-items: flex-start;
+    }
+}
+
+/* ===== TYPOGRAPHY ===== */
+
+.twg-text-xs {
+    font-size: var(--twg-font-size-xs);
+}
+
+.twg-text-sm {
+    font-size: var(--twg-font-size-sm);
+}
+
+.twg-text-base {
+    font-size: var(--twg-font-size-base);
+}
+
+.twg-text-lg {
+    font-size: var(--twg-font-size-lg);
+}
+
+.twg-text-xl {
+    font-size: var(--twg-font-size-xl);
+}
+
+.twg-text-2xl {
+    font-size: var(--twg-font-size-2xl);
+}
+
+.twg-text-3xl {
+    font-size: var(--twg-font-size-3xl);
+}
+
+.twg-text-secondary {
+    color: var(--twg-text-secondary);
+}
+
+.twg-text-tertiary {
+    color: var(--twg-text-tertiary);
+}
+
+.twg-comments-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--twg-space-4);
+}
+
+.twg-comments-header {
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-2);
+    padding-bottom: var(--twg-space-3);
+    border-bottom: 1px solid var(--twg-border-subtle);
+}
+
+.twg-comments-title {
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-2);
+    font-size: var(--twg-font-size-sm);
+    font-weight: var(--twg-font-weight-semibold);
+    color: var(--twg-text);
+}
+
+.twg-comments-count {
+    font-size: var(--twg-font-size-xs);
+    font-weight: var(--twg-font-weight-medium);
+    color: var(--twg-text-tertiary);
+    background: var(--twg-bg-tertiary);
+    padding: 1px 7px;
+    border-radius: 10px;
+}
+
+.twg-comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--twg-space-1);
+}
+
+.twg-comments-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--twg-space-2);
+    padding: var(--twg-space-8) 0;
+    color: var(--twg-text-tertiary);
+    font-size: var(--twg-font-size-sm);
+}
+

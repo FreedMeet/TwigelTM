@@ -1,4 +1,4 @@
-import type {ReactNode} from "react";
+import type { ReactNode } from "react";
 
 export type ActivityType = 'project_created' | 'task_completed' | 'meeting_scheduled' | 'document_updated' | 'comment_added';
 
@@ -6,7 +6,6 @@ export interface DashboardStats {
     totalProjects: number;
     activeProjects: number;
     completedProjects: number;
-    totalTasks: number;
     completedTasks: number;
     pendingTasks: number;
     teamMembers: number;

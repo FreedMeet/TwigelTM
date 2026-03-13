@@ -1,10 +1,7 @@
+import type { CreateInvitationDto } from '@shared/schemas/invitation.schemas.ts';
 import * as api from '../helpers/api.ts'
-import type {UserRole} from "../types/enums.ts";
-import type {Invitation} from "../types/invitation.ts";
+import type { Invitation } from "@shared/types/models.ts";
 
-export type CreateInvitationDto =
-    | { userId: number; role: UserRole }
-    | { email: string; role: UserRole }
 
 export const invitationApi = {
     getAll(teamspaceId: number): Promise<Invitation[]> {

@@ -1,14 +1,14 @@
-import type { Attachment } from "../types/attachment.ts";
+import type { Attachment } from "@shared/types/models.ts";
+import type { EntityType } from "@shared/types/enums.ts"
 import * as api from "../helpers/api.ts";
 
-export type EntityType = 'tasks' | 'projects' | 'docs' | 'meetings'
 export interface AttachmentMeta { projectId?: number }
 
 function entityPath(teamspaceId: number, entity: EntityType, entityId: number, meta?: AttachmentMeta) {
-    if (entity === 'tasks' && meta?.projectId) {
+    if (entity === 'task' && meta?.projectId) {
         return `/teamspaces/${teamspaceId}/projects/${meta.projectId}/tasks/${entityId}/attachments`
     }
-    return `/teamspaces/${teamspaceId}/${entity}/${entityId}/attachments`
+    return `/teamspaces/${teamspaceId}/${entity}s/${entityId}/attachments`
 }
 
 export const attachmentsApi = {

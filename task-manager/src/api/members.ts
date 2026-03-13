@@ -1,13 +1,7 @@
-import type { TeamspaceUsersRole } from '../types/teamspace.ts'
+import type { MemberWithUser as TeamspaceUsersRole } from '@shared/types/models.ts'
 import * as api from '../helpers/api.ts'
-import type { UserRole } from "../types/enums.ts";
+import type { AddTeamspaceMemberDto, UpdateTeamspaceMemberRoleDto } from '@shared/schemas/member.schemas.ts'
 
-export interface CreateMembersDto {
-    userId: number
-    role: UserRole
-}
-
-export type UpdateMembersDto = Partial<CreateMembersDto>
 
 export const membersApi = {
     getAll(teamspaceId: number): Promise<TeamspaceUsersRole[]> {
@@ -18,11 +12,11 @@ export const membersApi = {
         return api.apiGet<TeamspaceUsersRole>(`/teamspaces/${teamspaceId}/members/${userId}`, true)
     },
 
-    add(teamspaceId: number, dto: CreateMembersDto): Promise<TeamspaceUsersRole> {
+    add(teamspaceId: number, dto: AddTeamspaceMemberDto): Promise<TeamspaceUsersRole> {
         return api.apiPost<TeamspaceUsersRole>(`/teamspaces/${teamspaceId}/members`, dto, true)
     },
 
-    update(teamspaceId: number, userId: number, dto: UpdateMembersDto): Promise<TeamspaceUsersRole> {
+    update(teamspaceId: number, userId: number, dto: UpdateTeamspaceMemberRoleDto): Promise<TeamspaceUsersRole> {
         return api.apiPatch<TeamspaceUsersRole>(`/teamspaces/${teamspaceId}/members/${userId}`, dto, true)
     },
 

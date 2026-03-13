@@ -1,4 +1,4 @@
-import type { Meeting } from "../../../types/meeting.ts";
+import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
 import { type FC } from "react";
 import { EditableField } from "../../../components/FieldWrapper.tsx";
 import {
@@ -12,10 +12,10 @@ import { formatDate } from "../../../utils/formatDate.ts";
 import { CommentsSection } from "../../../components/CommentSection.tsx";
 import { Attachments } from "../../../components/Attachments/Attachments.tsx";
 import { InlineEditField } from "../../../components/FieldWrapper.tsx";
-import type { UpdateMeetingDto } from "../../../api/meetings.ts";
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useMeetingsStore } from "../../../stores/meetingsStore.ts";
-import type { MeetingPattern, MeetingStatus, MeetingType } from "../../../types/enums.ts";
+import type { RecurringPattern, MeetingStatus, MeetingType } from "@shared/types/enums.ts";
+import type { UpdateMeetingDto } from "@shared/schemas/meeting.schemas.ts";
 
 type Props = {
     meeting: Meeting
@@ -24,7 +24,7 @@ type Props = {
 
 const STATUS_OPTIONS: MeetingStatus[] = ['scheduled', 'in_progress', 'completed', 'cancelled'];
 const TYPE_OPTIONS: MeetingType[] = ['video', 'audio', 'in_person', 'hybrid']
-const PATTERN_OPTIONS: MeetingPattern[] = ['daily', 'weekly', 'monthly'];
+const PATTERN_OPTIONS: RecurringPattern[] = ['daily', 'weekly', 'monthly'];
 
 export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
 
@@ -169,7 +169,6 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                             checked={meeting.isRecurring}
                             onChange={(e) => {
                                 const checked = e.target.checked
-                                console.log(meeting.recurringPattern)
                                 handleSave({
                                     isRecurring: checked,
                                     recurringPattern: checked && meeting.recurringPattern ? meeting.recurringPattern : undefined
@@ -196,7 +195,7 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                                 handleSave({
                                     isRecurring: true,
                                     recurringPattern: pattern
-                                        ? (pattern as MeetingPattern)
+                                        ? (pattern as RecurringPattern)
                                         : undefined
                                 })
                             }}
@@ -216,9 +215,9 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                     />
                 </div>
 
-                <Attachments entity="meetings" entityId={meeting.id} />
+                <Attachments entity="meeting" entityId={meeting.id} />
 
-                <CommentsSection entity="meetings" entityId={meeting.id} />
+                <CommentsSection entity="meeting" entityId={meeting.id} />
             </div>
         </div>
     )

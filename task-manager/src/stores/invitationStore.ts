@@ -1,8 +1,9 @@
-import type {Invitation} from "../types/invitation.ts";
-import {create} from "zustand";
-import {devtools} from "zustand/middleware";
-import {type CreateInvitationDto, invitationApi} from "../api/invitation.ts";
-import {ApiException} from "../helpers/api.ts";
+import type { Invitation } from "@shared/types/models.ts";
+import { create } from "zustand";
+import { devtools } from "zustand/middleware";
+import { invitationApi } from "../api/invitation.ts";
+import { ApiException } from "../helpers/api.ts";
+import type { CreateInvitationDto } from "@shared/schemas/invitation.schemas.ts";
 
 interface InvitationState {
     invitations: Invitation[]
@@ -30,7 +31,7 @@ export const useInvitationStore = create<InvitationState>()(
         error: null,
 
         fetchInvitations: async (teamspaceId: number) => {
-            set({loading: true, error: null})
+            set({ loading: true, error: null })
 
             try {
                 const data = await invitationApi.getAll(teamspaceId)
@@ -50,20 +51,20 @@ export const useInvitationStore = create<InvitationState>()(
                     ? err.message
                     : 'Failed to load invitations';
 
-                set({error: errorMessage, loading: false});
+                set({ error: errorMessage, loading: false });
             }
         },
 
 
         createInvitation: async (teamspaceId: number, dto: CreateInvitationDto) => {
-            set({loading: true, error: null})
+            set({ loading: true, error: null })
 
             try {
                 const invitation = await invitationApi.create(teamspaceId, dto)
 
                 set(state => ({
                     invitations: [...state.invitations, invitation],
-                    invitationMap: {...state.invitationMap, [invitation.id]: invitation},
+                    invitationMap: { ...state.invitationMap, [invitation.id]: invitation },
                     loading: false,
                 }))
 
@@ -73,12 +74,12 @@ export const useInvitationStore = create<InvitationState>()(
                     ? err.message
                     : 'Failed to create invitation';
 
-                set({error: errorMessage, loading: false})
+                set({ error: errorMessage, loading: false })
             }
         },
 
         revokeInvitation: async (teamspaceId: number, invitationId: number) => {
-            set({loading: true, error: null})
+            set({ loading: true, error: null })
 
             try {
                 await invitationApi.revoke(teamspaceId, invitationId);
@@ -97,7 +98,7 @@ export const useInvitationStore = create<InvitationState>()(
                     ? err.message
                     : 'Failed to revoke invitation';
 
-                set({error: errorMessage, loading: false});
+                set({ error: errorMessage, loading: false });
                 return false;
             }
         },
@@ -106,18 +107,18 @@ export const useInvitationStore = create<InvitationState>()(
             const cached = get().invitations.find(i => i.token === token)
 
             if (cached) {
-                set({currentInvitation: cached})
+                set({ currentInvitation: cached })
                 return
             }
 
-            set({loading: true, error: null})
+            set({ loading: true, error: null })
 
             try {
                 const invitation = await invitationApi.getByToken(token);
 
                 set(state => ({
                     currentInvitation: invitation,
-                    invitationMap: {...state.invitationMap, [invitation.id]: invitation},
+                    invitationMap: { ...state.invitationMap, [invitation.id]: invitation },
                     loading: false,
                 }))
             } catch (err) {
@@ -125,19 +126,19 @@ export const useInvitationStore = create<InvitationState>()(
                     ? err.message
                     : 'Failed to load invitation';
 
-                set({error: errorMessage, loading: false})
+                set({ error: errorMessage, loading: false })
             }
         },
 
         acceptInvitation: async (token: string) => {
-            set({loading: true, error: null})
+            set({ loading: true, error: null })
 
             try {
                 await invitationApi.accept(token)
 
                 set(state => ({
                     currentInvitation: state.currentInvitation
-                        ? {...state.currentInvitation, status: 'accepted'}
+                        ? { ...state.currentInvitation, status: 'accepted' }
                         : null,
                     loading: false,
                 }))
@@ -148,20 +149,20 @@ export const useInvitationStore = create<InvitationState>()(
                     ? err.message
                     : 'Failed to accept invitation';
 
-                set({error: errorMessage, loading: false})
+                set({ error: errorMessage, loading: false })
                 return false
             }
         },
 
         declineInvitation: async (token: string) => {
-            set({loading: true, error: null})
+            set({ loading: true, error: null })
 
             try {
                 await invitationApi.decline(token)
 
                 set(state => ({
                     currentInvitation: state.currentInvitation
-                        ? {...state.currentInvitation, status: 'declined'}
+                        ? { ...state.currentInvitation, status: 'declined' }
                         : null,
                     loading: false,
                 }))
@@ -172,7 +173,7 @@ export const useInvitationStore = create<InvitationState>()(
                     ? err.message
                     : 'Failed to decline invitation';
 
-                set({error: errorMessage, loading: false})
+                set({ error: errorMessage, loading: false })
                 return false
             }
         },

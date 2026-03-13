@@ -1,10 +1,8 @@
 import { type FC } from "react";
 
 import { formatDate } from "../../../utils/formatDate";
-import type { Project } from "../../../types/project";
-import {getProjectProgress, getStatusConfig} from "../../../utils/utilities";
-import { filterAndSortItems } from "../../../utils/filterAndSort";
-import { taskConfig } from "../../../lib/filtersConfigs";
+import { getProjectProgress, getStatusConfig } from "../../../utils/utilities";
+import type { ProjectWithDetails as Project } from "@shared/types/models";
 
 interface DashboardProgressProps {
     projects: Project[];
@@ -17,16 +15,7 @@ export const DashboardProgress: FC<DashboardProgressProps> = ({ projects }) => {
 
             <div className="twg-progress-grid">
                 {projects.map(project => {
-                    const doneTasks = filterAndSortItems(
-                        project.tasks,
-                        taskConfig,
-                        { status: "done" }
-                    );
-
-                    const progress = getProjectProgress(
-                        project.tasks.length,
-                        doneTasks.length
-                    );
+                    const progress = getProjectProgress(100, 100);
 
                     return (
                         <div key={project.id} className="twg-progress-card">
@@ -36,33 +25,31 @@ export const DashboardProgress: FC<DashboardProgressProps> = ({ projects }) => {
                                 </h3>
 
                                 <span className="twg-progress-percentage">
-                  {progress}%
-                </span>
+                                    {progress}%
+                                </span>
                             </div>
 
                             <div className="twg-progress-bar">
                                 <div
-                                    className={`twg-progress-fill ${
-                                        progress === 100
-                                            ? "twg-progress-fill-completed"
-                                            : ""
-                                    }`}
+                                    className={`twg-progress-fill ${progress === 100
+                                        ? "twg-progress-fill-completed"
+                                        : ""
+                                        }`}
                                     style={{ width: `${progress}%` }}
                                 />
                             </div>
 
                             <div className="twg-progress-meta">
-                <span
-                    className={`twg-progress-status ${
-                        getStatusConfig(project.status).color
-                    }`}
-                >
-                  {getStatusConfig(project.status).label}
-                </span>
+                                <span
+                                    className={`twg-progress-status ${getStatusConfig(project.status).color
+                                        }`}
+                                >
+                                    {getStatusConfig(project.status).label}
+                                </span>
 
                                 <span className="twg-progress-deadline">
-                  {formatDate(project.endDate)}
-                </span>
+                                    {formatDate(project.endDate)}
+                                </span>
                             </div>
                         </div>
                     );

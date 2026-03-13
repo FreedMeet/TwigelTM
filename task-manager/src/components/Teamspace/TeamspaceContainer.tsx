@@ -1,10 +1,10 @@
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import {TeamspaceEditForm} from "./TeamspaceEditForm.tsx";
-import {Loader2, Settings} from "lucide-react";
-import {useEffect, useState} from "react";
-import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
-import {useAuthStore} from "../../stores/authStore.ts";
-import {useMembersStore} from "../../stores/membersStore.ts";
+import { TeamspaceEditForm } from "./TeamspaceEditForm.tsx";
+import { Loader2, Settings } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
+import { useAuthStore } from "../../stores/authStore.ts";
+import { useMembersStore } from "../../stores/membersStore.ts";
 
 export const TeamspaceContainer = () => {
 
@@ -15,10 +15,8 @@ export const TeamspaceContainer = () => {
         setCurrentTeamspaceId, getCurrentTeamspace, fetchTeamspaces,
         updateTeamspace
     } = useTeamspacesStore();
-
-    const {user} = useAuthStore()
-
-    const {members, fetchMembers, updateMember} = useMembersStore()
+    const { user } = useAuthStore()
+    const { members, fetchMembers, updateMember } = useMembersStore()
 
     useEffect(() => {
         void fetchTeamspaces();
@@ -44,7 +42,7 @@ export const TeamspaceContainer = () => {
             <div className="twg-flex twg-items-center twg-gap-2 twg-w-full">
                 {loading ? (
                     <div className="twg-teamspace-select twg-flex twg-items-center twg-gap-2 twg-opacity-70">
-                        <Loader2 size={16} className="twg-animate-spin"/>
+                        <Loader2 size={16} className="twg-animate-spin" />
                         <span>Loading...</span>
                     </div>
                 ) : error ? (
@@ -78,13 +76,13 @@ export const TeamspaceContainer = () => {
                 onClick={() => setShowTeamspaceSettings(true)}
                 title="Collapse sidebar"
             >
-                <Settings size={16}/>
+                <Settings size={16} />
             </button>
 
 
             {currentTeamspace && user && (
                 <SlidePanel isOpen={showTeamspaceSettings} title={"Teamspace Settings"}
-                            onClose={() => setShowTeamspaceSettings(false)} width="xl">
+                    onClose={() => setShowTeamspaceSettings(false)} width="xl">
                     <TeamspaceEditForm
                         teamspace={currentTeamspace} updateTeamspace={updateTeamspace}
                         members={members} updateMember={updateMember}

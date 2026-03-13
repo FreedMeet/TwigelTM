@@ -1,6 +1,6 @@
-import {FastifyRequest, FastifyReply} from 'fastify'
+import { FastifyRequest, FastifyReply } from 'fastify'
 import * as service from './task.service'
-import {createTaskSchema, updateTaskSchema} from "./task.routes";
+import { createTaskSchema, updateTaskSchema } from "@shared/schemas/task.schemas"
 
 
 export async function getTasksOfProject(
@@ -58,7 +58,7 @@ export async function createTask(
     const projectId = parseInt(req.params.projectId, 10)
 
     if (isNaN(projectId)) {
-        return reply.status(400).send({error: 'Invalid project ID'})
+        return reply.status(400).send({ error: 'Invalid project ID' })
     }
 
     const body = createTaskSchema.parse(req.body)
@@ -76,7 +76,7 @@ export async function updateTask(
     const id = parseInt(req.params.taskId, 10)
 
     if (isNaN(id)) {
-        return reply.status(400).send({error: 'Invalid task ID'})
+        return reply.status(400).send({ error: 'Invalid task ID' })
     }
 
     const body = updateTaskSchema.parse(req.body)
@@ -93,7 +93,7 @@ export async function deleteTask(
     const id = parseInt(req.params.taskId, 10)
 
     if (isNaN(id)) {
-        return reply.status(400).send({error: 'Invalid task ID'})
+        return reply.status(400).send({ error: 'Invalid task ID' })
     }
 
     await service.deleteTask(prisma, id)

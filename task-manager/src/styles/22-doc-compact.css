@@ -1,0 +1,90 @@
+/* ===== DOC ROW (Notion style) ===== */
+
+.twg-doc-row {
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: var(--twg-radius-lg);
+  cursor: pointer;
+  transition: background var(--twg-transition-fast);
+  background: transparent;
+  overflow: hidden;
+}
+
+.twg-doc-row:hover {
+  background: var(--twg-bg-hover);
+}
+
+.twg-doc-row:focus-visible {
+  outline: 2px solid var(--twg-blue);
+  outline-offset: 1px;
+}
+
+.twg-doc-row-icon {
+  flex-shrink: 0;
+  color: var(--twg-text-tertiary);
+  margin-right: 8px;
+}
+
+.twg-doc-row-title {
+  font-size: var(--twg-font-size-sm);
+  font-weight: var(--twg-font-weight-medium);
+  color: var(--twg-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  margin-right: 16px;
+}
+
+.twg-doc-row-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: var(--twg-radius-sm);
+  font-weight: var(--twg-font-weight-medium);
+  text-transform: capitalize;
+  flex-shrink: 0;
+  line-height: 1.5;
+  white-space: nowrap;
+  margin-right: 16px;
+}
+
+.twg-doc-row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--twg-font-size-xs);
+  color: var(--twg-text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-right: 16px;
+}
+
+.twg-doc-row-meta svg {
+  opacity: 0.6;
+}
+
+.twg-doc-row-tags {
+  display: flex;
+  align-items: center;
+  gap: var(--twg-space-1);
+  flex-shrink: 0;
+  margin-right: 16px;
+}
+
+.twg-doc-row-spacer {
+  flex: 1;
+}
+
+.twg-doc-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--twg-transition-fast);
+  flex-shrink: 0;
+}
+
+.twg-doc-row:hover .twg-doc-row-actions {
+  opacity: 1;
+}

@@ -5,10 +5,12 @@ const projectInclude = {
     tags: {
         include: { tag: true }
     },
-    tasks: true,
     members: {
         include: { user: true },
         where: { status: 'active' }
+    },
+    _count: {
+        select: { comments: true, attachments: true, tasks: true }
     }
 } satisfies Prisma.ProjectInclude
 
@@ -17,7 +19,6 @@ export function getProjects(prisma: PrismaClient, teamspaceId: number) {
     return prisma.project.findMany({
         where: { teamspaceId },
         include: projectInclude,
-        orderBy: { createdAt: 'desc' }
     })
 }
 

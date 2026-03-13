@@ -1,6 +1,6 @@
-import {FastifyRequest, FastifyReply} from "fastify";
+import { FastifyRequest, FastifyReply } from "fastify";
 import * as service from "./teamspace.service";
-import {createTeamspaceSchema, updateTeamspaceSchema} from "./teamspace.routes";
+import { createTeamspaceSchema, updateTeamspaceSchema } from "@shared/schemas/teamspace.schemas"
 
 export async function getTeamspaces(
     req: FastifyRequest,
@@ -10,7 +10,7 @@ export async function getTeamspaces(
     const userId = req.user!.userId
 
     if (userId && isNaN(userId)) {
-        return reply.status(400).send({error: "Invalid user ID"});
+        return reply.status(400).send({ error: "Invalid user ID" });
     }
 
     const teamspaces = await service.getTeamspaces(prisma, userId);
@@ -26,13 +26,13 @@ export async function getTeamspaceById(
     const teamspaceId = parseInt(req.params.teamspaceId, 10);
 
     if (isNaN(teamspaceId)) {
-        return reply.status(400).send({error: "Invalid teamspace ID"});
+        return reply.status(400).send({ error: "Invalid teamspace ID" });
     }
 
     const teamspace = await service.getTeamspaceById(prisma, teamspaceId);
 
     if (!teamspace) {
-        return reply.status(404).send({error: "Teamspace not found"});
+        return reply.status(404).send({ error: "Teamspace not found" });
     }
 
     reply.send(teamspace);

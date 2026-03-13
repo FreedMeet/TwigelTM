@@ -2,17 +2,18 @@ import {
     Briefcase, Home, Calendar, FileText, Search,
     Eye, Globe, Plus, CheckSquare
 } from "lucide-react";
-import {Link, useLocation, useNavigate} from "react-router-dom";
-import {type FC} from "react";
-import {useAuthStore} from "../stores/authStore.ts";
-import {TeamspaceContainer} from "./Teamspace/TeamspaceContainer.tsx";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { type FC } from "react";
+import { useAuthStore } from "../stores/authStore.ts";
+import { TeamspaceContainer } from "./Teamspace/TeamspaceContainer.tsx";
+import { FetchButtons } from "./fetchButtons.tsx";
 
 interface SidebarProps {
     collapsed?: boolean;
     onToggleCollapse?: () => void;
 }
 
-const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
+const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
     const location = useLocation();
     const pathname = location.pathname;
 
@@ -36,23 +37,23 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
     };
 
     const sections = [
-        {to: "", name: "Home", icon: Home},
-        {to: "projects", name: "Projects", icon: Briefcase},
-        {to: "tasks", name: "Tasks", icon: CheckSquare},
-        {to: "meetings", name: "Meetings", icon: Calendar},
-        {to: "docs", name: "Docs", icon: FileText},
+        { to: "", name: "Home", icon: Home },
+        { to: "projects", name: "Projects", icon: Briefcase },
+        { to: "tasks", name: "Tasks", icon: CheckSquare },
+        { to: "meetings", name: "Meetings", icon: Calendar },
+        { to: "docs", name: "Docs", icon: FileText },
     ];
 
     const tools = [
-        {id: "search", name: "Search", icon: Search},
-        {id: "view", name: "View", icon: Eye},
-        {id: "language", name: "Language", icon: Globe},
+        { id: "search", name: "Search", icon: Search },
+        { id: "view", name: "View", icon: Eye },
+        { id: "language", name: "Language", icon: Globe },
     ];
 
     return (
         <div className={`twg-sidebar ${collapsed ? "collapsed" : ""}`}>
 
-            <TeamspaceContainer/>
+            <TeamspaceContainer />
 
             <div className="twg-sidebar-content">
                 <div className="twg-sidebar-section">
@@ -65,7 +66,7 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
                                 to={`/${section.to}`}
                             >
                                 <div className="twg-sidebar-item-icon">
-                                    <Icon size={16}/>
+                                    <Icon size={16} />
                                 </div>
                                 <div className="twg-sidebar-item-text">{section.name}</div>
                             </Link>
@@ -84,7 +85,7 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
                                 onClick={() => console.log(`Open ${tool.name}`)}
                             >
                                 <div className="twg-sidebar-item-icon">
-                                    <Icon size={16}/>
+                                    <Icon size={16} />
                                 </div>
                                 <div className="twg-sidebar-item-text">{tool.name}</div>
                             </div>
@@ -94,7 +95,7 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
 
                 <div className="twg-sidebar-section">
                     <button className="twg-btn twg-btn-primary twg-btn-sm twg-w-full">
-                        <Plus size={16}/>
+                        <Plus size={16} />
                         {!collapsed && <span>New Page</span>}
                     </button>
                 </div>
@@ -105,7 +106,7 @@ const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
                     </button>
                 </div>
 
-
+                <FetchButtons />
             </div>
         </div>
     );

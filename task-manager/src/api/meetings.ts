@@ -1,25 +1,7 @@
+import type { CreateMeetingDto, UpdateMeetingDto } from "@shared/schemas/meeting.schemas.ts";
 import * as api from "../helpers/api.ts";
-import type { Meeting } from "../types/meeting.ts";
-import type { MeetingPattern, MeetingStatus, MeetingType } from "../types/enums.ts";
+import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
 
-export interface CreateMeetingDto {
-    title: string;
-    description?: string;
-    startTime: string;
-    type: MeetingType;
-    status: MeetingStatus;
-    location?: string;
-    meetingUrl?: string;
-    agenda: string[];
-    notes?: string;
-    isRecurring: boolean;
-    recurringPattern?: MeetingPattern;
-    reminderMinutes: number;
-    category?: string;
-    participantsIds: number[];
-}
-
-export type UpdateMeetingDto = Partial<Omit<CreateMeetingDto, 'teamspaceId'>>
 
 export const meetingsApi = {
 

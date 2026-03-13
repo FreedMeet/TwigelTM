@@ -1,0 +1,218 @@
+/* ===== BASE STYLES ===== */
+
+.w-md-editor {
+    --md-editor-background-color: var(--twg-bg) !important;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--twg-font-family);
+    font-size: var(--twg-font-size-base);
+    line-height: var(--twg-line-height-normal);
+    color: var(--twg-text);
+    background-color: var(--twg-bg);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== TASK ROW (Notion style) ===== */
+
+.twg-task-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 5px 10px;
+    border-radius: var(--twg-radius-lg);
+    cursor: pointer;
+    transition: background var(--twg-transition-fast);
+    background: transparent;
+    overflow: hidden;
+}
+
+.twg-task-row:hover {
+    background: var(--twg-bg-hover);
+}
+
+.twg-task-row:focus-visible {
+    outline: 2px solid var(--twg-blue);
+    outline-offset: 1px;
+}
+
+/* Статус */
+.twg-task-row-status {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: 8px;
+}
+
+/* Название */
+.twg-task-row-name {
+    font-size: var(--twg-font-size-sm);
+    font-weight: var(--twg-font-weight-medium);
+    color: var(--twg-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.twg-task-row-name.completed {
+    text-decoration: line-through;
+    color: var(--twg-text-tertiary);
+}
+
+.twg-task-row-parent {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--twg-text-tertiary);
+    flex-shrink: 0;
+}
+
+/* Бейдж приоритета */
+.twg-task-row-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: var(--twg-radius-sm);
+    font-weight: var(--twg-font-weight-medium);
+    text-transform: capitalize;
+    flex-shrink: 0;
+    line-height: 1.5;
+    white-space: nowrap;
+    margin-right: 16px;
+}
+
+/* Мета-поля */
+.twg-task-row-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--twg-font-size-xs);
+    color: var(--twg-text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-right: 16px;
+}
+
+.twg-task-row-meta svg {
+    opacity: 0.6;
+    flex-shrink: 0;
+}
+
+.twg-task-row-meta.overdue {
+    color: #dc2626;
+}
+
+.twg-task-row-meta.overdue svg {
+    opacity: 0.8;
+}
+
+/* Expand-кнопка (подзадачи / зависимости) */
+.twg-task-row-expand {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    border-radius: var(--twg-radius-sm);
+    transition: background var(--twg-transition-fast);
+}
+
+.twg-task-row-expand:hover {
+    background: var(--twg-bg-selected);
+}
+
+/* Мини-прогресс подзадач */
+.twg-task-row-subtask-bar {
+    width: 36px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--twg-border);
+    overflow: hidden;
+    margin-left: 2px;
+}
+
+.twg-task-row-subtask-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width var(--twg-transition-normal);
+}
+
+/* Теги */
+.twg-task-row-tags {
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-1);
+    flex-shrink: 0;
+    margin-right: 16px;
+}
+
+/* Spacer */
+.twg-task-row-spacer {
+    flex: 1;
+}
+
+/* Кнопки — скрыты, появляются при hover */
+.twg-task-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity var(--twg-transition-fast);
+    flex-shrink: 0;
+}
+
+.twg-task-row:hover .twg-task-row-actions {
+    opacity: 1;
+}
+
+/* Раскрытые подзадачи */
+.twg-task-row-subtasks {
+    margin-left: 26px;
+    border-left: 2px solid var(--twg-border);
+    padding-left: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-bottom: 2px;
+}
+
+/* Раскрытые зависимости */
+.twg-task-row-deps {
+    margin-left: 26px;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.twg-task-row-deps-group {
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-2);
+    flex-wrap: wrap;
+}
+
+.twg-task-row-deps-label {
+    font-size: var(--twg-font-size-xs);
+    color: var(--twg-text-tertiary);
+    flex-shrink: 0;
+}
+

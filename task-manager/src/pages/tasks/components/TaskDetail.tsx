@@ -1,17 +1,16 @@
 import { useEffect, type FC } from "react"
-import type { Task } from "../../../types/task.ts"
+import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
 import { ReadOnlyField, InlineEditField } from "../../../components/FieldWrapper.tsx"
 import { fromDatetimeLocal, getPriorityConfig, getStatusConfig, isOverdue, toDatetimeLocal } from "../../../utils/utilities.tsx"
 import { formatDate } from "../../../utils/formatDate.ts";
 import { CommentsSection } from "../../../components/CommentSection.tsx";
 import { Attachments } from "../../../components/Attachments/Attachments.tsx";
 import { CompactTaskCard } from "../../../components/CompactTaskCard.tsx";
-import type { Priority, Status } from "../../../types/enums.ts"
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts"
-import type { UpdateTaskDto } from "../../../api/tasks.ts"
 import { useTasksStore } from "../../../stores/tasksStore.ts"
 import { useProjectsStore } from "../../../stores/projectsStore.ts";
-import { useMembersStore } from "../../../stores/membersStore.ts";
+import type { Priority, Status } from "@shared/types/enums.ts";
+import type { UpdateTaskDto } from "@shared/schemas/task.schemas.ts";
 
 
 type Props = {
@@ -25,7 +24,6 @@ const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
 
     const { currentTeamspaceId } = useTeamspacesStore()
-    const { currentMember, fetchMemberById } = useMembersStore()
     const { fetchProjectById, fetchProjects, currentProject } = useProjectsStore()
     const { updateTask } = useTasksStore()
 
@@ -51,10 +49,6 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
         void fetchProjects(currentTeamspaceId)
 
     }, [fetchProjectById, fetchProjects])
-
-    useEffect(() => {
-        console.log(task.author?.id, task.authorId)
-    }, [task])
 
     return (
         <div className="twg-project-form">
@@ -125,7 +119,7 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                 <div className="twg-form-row twg-gap-4">
                     <ReadOnlyField label="Project" value={currentProject?.name || '—'} icon="folder-kanban" />
 
-                    <ReadOnlyField label="Author" value={task.author?.username || '—'} icon="user-pen" />
+                    <ReadOnlyField label="Author" value={task.authorId || '—'} icon="user-pen" />
                 </div>
 
 
@@ -182,10 +176,10 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                     />
                 )}
 
-                <Attachments entity="tasks" entityId={task.id} meta={{ projectId: task.projectId }} />
+                <Attachments entity="task" entityId={task.id} meta={{ projectId: task.projectId }} />
 
                 <CommentsSection
-                    entity="tasks"
+                    entity="task"
                     entityId={task.id}
                     meta={{ projectId: task.projectId }}
                 />

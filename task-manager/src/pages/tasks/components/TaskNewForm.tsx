@@ -3,15 +3,16 @@ import type { FC } from "react"
 import { EditableField } from "../../../components/FieldWrapper.tsx"
 import { useTasksStore } from "../../../stores/tasksStore.ts"
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts"
-import type { CreateTaskDto } from "../../../api/tasks.ts"
-import type { Task } from "../../../types/task.ts"
-import type { Priority, Status } from "../../../types/enums.ts"
+import { useProjectsStore } from "../../../stores/projectsStore.ts"
+import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
+import type { Priority, Status } from "@shared/types/enums.ts"
+import type { CreateTaskDto } from "@shared/schemas/task.schemas.ts"
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 
 type Props = {
-    projectId?: string
+    projectId?: number
     onClose?: () => void
     onSuccess?: (task: Task) => void
 }
@@ -19,6 +20,9 @@ type Props = {
 export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
     const { createTask, loading, tasks } = useTasksStore()
     const { currentTeamspaceId } = useTeamspacesStore()
+    const { projects } = useProjectsStore()
+
+    const [selectedProjectId, setSelectedProjectId] = useState<number | ''>(projectId ?? '')
 
     const [formData, setFormData] = useState({
         name: '',
@@ -30,11 +34,14 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
         parentTaskId: '',
     })
 
+    const resolvedProjectId = projectId ?? (selectedProjectId !== '' ? selectedProjectId : null)
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!currentTeamspaceId) return
+        if (!currentTeamspaceId || !resolvedProjectId) return
 
         const dto: CreateTaskDto = {
+            projectId: resolvedProjectId,
             name: formData.name,
             description: formData.description || undefined,
             status: formData.status,
@@ -44,10 +51,10 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
             parentTaskId: formData.parentTaskId ? Number(formData.parentTaskId) : undefined,
         }
 
-        const created = await createTask(currentTeamspaceId, Number(projectId), dto)
+        const created = await createTask(currentTeamspaceId, resolvedProjectId, dto)
         if (created) {
             onSuccess?.(created)
-            onClose()
+            onClose?.()
         }
     }
 
@@ -57,6 +64,22 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                 <div className="twg-form-section">
 
                     <h3 className="twg-form-section-title">New Task</h3>
+
+                    {!projectId && (
+                        <EditableField label="Project *">
+                            <select
+                                value={selectedProjectId}
+                                onChange={e => setSelectedProjectId(Number(e.target.value))}
+                                className="twg-form-select"
+                                required
+                            >
+                                <option value="">— Select project —</option>
+                                {projects.map(p => (
+                                    <option key={p.id} value={p.id}>{p.name}</option>
+                                ))}
+                            </select>
+                        </EditableField>
+                    )}
 
                     <EditableField label="Name *">
                         <input
@@ -147,7 +170,7 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                 <div className="twg-modal-actions">
                     <button
                         type="button"
-                        className="twg-btn twg-btn-primary"
+                        className="twg-btn twg-btn-secondary"
                         onClick={onClose}
                     >
                         Cancel
@@ -157,7 +180,7 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                         type="submit"
                         form="create-task-form"
                         className="twg-btn twg-btn-primary"
-                        disabled={loading || !formData.name.trim()}
+                        disabled={loading || !formData.name.trim() || !resolvedProjectId}
                     >
                         {loading ? 'Creating…' : 'Create Task'}
                     </button>

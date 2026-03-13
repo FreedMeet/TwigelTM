@@ -1,5 +1,5 @@
 import { PrismaClient } from "../../../generated/prisma/client";
-import { CreateMeetingDto, UpdateMeetingDto } from "./meetings.routes";
+import { CreateMeetingDto, UpdateMeetingDto } from "@shared/schemas/meeting.schemas";
 
 export function getMeetings(prisma: PrismaClient, teamspaceId: number) {
     return prisma.meeting.findMany({
@@ -36,7 +36,7 @@ export async function createMeeting(prisma: PrismaClient, data: CreateMeetingDto
             participants: {
                 connect: [
                     { id: organizerId },
-                    ...data.participantsIds.map(id => ({ id }))
+                    ...(data.participantIds?.map((id: number) => ({ id })) ?? [])
                 ]
             }
         },
@@ -64,8 +64,8 @@ export async function updateMeeting(prisma: PrismaClient, id: number, data: Upda
             ...(data.recurringPattern !== undefined && { recurringPattern: data.recurringPattern }),
             ...(data.reminderMinutes !== undefined && { reminderMinutes: data.reminderMinutes }),
             ...(data.category !== undefined && { category: data.category }),
-            ...(data.participantsIds?.length && {
-                participants: { set: data.participantsIds.map(id => ({ id })) }
+            ...(data.participantIds?.length && {
+                participants: { set: data.participantIds.map(id => ({ id })) }
             }),
         },
         include: {

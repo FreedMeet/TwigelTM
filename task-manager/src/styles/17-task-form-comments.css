@@ -1,0 +1,244 @@
+/* ===== PROJECT FORM COMPONENTS ===== */
+
+.twg-project-form {
+    height: 100%;
+    overflow-y: auto;
+}
+
+/* ===== IMAGE UPLOAD COMPONENTS ===== */
+
+.twg-image-upload {
+    width: 100%;
+}
+
+.twg-upload-zone {
+    border: 2px dashed var(--twg-border);
+    border-radius: var(--twg-radius-lg);
+    padding: var(--twg-space-8);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--twg-transition-fast);
+    background-color: var(--twg-bg-tertiary);
+    position: relative;
+}
+
+.twg-upload-zone:hover {
+    border-color: var(--twg-blue);
+    background-color: var(--twg-blue-bg);
+}
+
+.twg-upload-zone-dragover {
+    border-color: var(--twg-blue);
+    background-color: var(--twg-blue-bg);
+    transform: scale(1.02);
+}
+
+.twg-upload-input {
+    display: none;
+}
+
+.twg-upload-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--twg-space-2);
+}
+
+.twg-upload-icon {
+    color: var(--twg-text-secondary);
+    margin-bottom: var(--twg-space-2);
+}
+
+.twg-upload-text {
+    font-size: var(--twg-font-size-lg);
+    font-weight: var(--twg-font-weight-medium);
+    color: var(--twg-text);
+    margin: 0;
+}
+
+.twg-upload-hint {
+    font-size: var(--twg-font-size-sm);
+    color: var(--twg-text-secondary);
+    margin: 0;
+}
+
+.twg-upload-loading {
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-2);
+    margin-top: var(--twg-space-2);
+}
+
+.twg-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--twg-border);
+    border-top: 2px solid var(--twg-blue);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.twg-attachments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--twg-space-3);
+    margin-top: var(--twg-space-4);
+}
+
+.twg-attachment-card {
+    border: 1px solid var(--twg-border);
+    border-radius: var(--twg-radius-md);
+    overflow: hidden;
+    transition: all var(--twg-transition-fast);
+}
+
+.twg-attachment-card:hover {
+    border-color: var(--twg-border-hover);
+    box-shadow: var(--twg-shadow-sm);
+}
+
+.twg-attachment-image {
+    position: relative;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+}
+
+.twg-attachment-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+    transition: transform var(--twg-transition-fast);
+}
+
+.twg-attachment-image:hover img {
+    transform: scale(1.05);
+}
+
+.twg-attachment-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--twg-space-2);
+    opacity: 0;
+    transition: opacity var(--twg-transition-fast);
+}
+
+.twg-attachment-image:hover .twg-attachment-overlay {
+    opacity: 1;
+}
+
+.twg-attachment-overlay .twg-btn {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: var(--twg-text);
+    border: none;
+}
+
+.twg-attachment-overlay .twg-btn:hover {
+    background-color: white;
+}
+
+.twg-attachment-file {
+    padding: var(--twg-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-2);
+}
+
+.twg-attachment-file .twg-attachment-icon {
+    flex-shrink: 0;
+}
+
+.twg-attachment-file .twg-attachment-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.twg-attachment-file .twg-attachment-name {
+    font-size: var(--twg-font-size-sm);
+    font-weight: var(--twg-font-weight-medium);
+    color: var(--twg-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+.twg-attachment-file .twg-attachment-size {
+    font-size: var(--twg-font-size-xs);
+    color: var(--twg-text-secondary);
+    display: block;
+    margin-top: var(--twg-space-1);
+}
+
+/* ===== IMAGE PREVIEW MODAL ===== */
+
+.twg-image-preview-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: var(--twg-space-4);
+}
+
+.twg-image-preview-content {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    background-color: var(--twg-bg);
+    border-radius: var(--twg-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--twg-shadow-xl);
+}
+
+.twg-image-preview-close {
+    position: absolute;
+    top: var(--twg-space-2);
+    right: var(--twg-space-2);
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--twg-transition-fast);
+    z-index: 1;
+}
+
+.twg-image-preview-close:hover {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.twg-image-preview-content img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+

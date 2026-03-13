@@ -1,6 +1,8 @@
-import {Search} from "lucide-react";
-import type {Priority, SortByEnum, Status, DocStatus, MeetingStatus} from "../types/enums.ts";
-import type {FC} from "react";
+import { Search } from "lucide-react";
+import type { SortByEnum } from "../types/enums.ts";
+import type { DocStatus, MeetingStatus, Status, Priority } from "@shared/types/enums.ts"
+import type { FC } from "react";
+
 
 type FiltersProps = {
     searchQuery: string;
@@ -23,24 +25,24 @@ type FiltersProps = {
 }
 
 export const Filters: FC<FiltersProps> = ({
-                                              searchQuery,
-                                              setSearchQuery,
-                                              statusFilter,
-                                              setStatusFilter,
-                                              docStatusFilter,
-                                              setDocStatusFilter,
-                                              meetingsFilter,
-                                              setMeetingsFilter,
-                                              priorityFilter,
-                                              setPriorityFilter,
-                                              sortBy,
-                                              setSortBy
-                                          }) => {
+    searchQuery,
+    setSearchQuery,
+    statusFilter,
+    setStatusFilter,
+    docStatusFilter,
+    setDocStatusFilter,
+    meetingsFilter,
+    setMeetingsFilter,
+    priorityFilter,
+    setPriorityFilter,
+    sortBy,
+    setSortBy
+}) => {
 
     return (
         <div className="twg-project-filters">
             <div className="twg-search-wrapper">
-                <Search size={16} className="twg-search-icon"/>
+                <Search size={16} className="twg-search-icon" />
                 <input
                     type="text"
                     placeholder="Search tasks..."

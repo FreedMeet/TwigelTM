@@ -13,9 +13,11 @@ import SlidePanel from "../../layouts/SlidePanel.tsx"
 import { filterAndSortItems } from "../../utils/filterAndSort.ts"
 import { taskConfig } from "../../lib/filtersConfigs.ts"
 import { formatDate } from "../../utils/formatDate.ts"
-import type { Task } from "../../types/task.ts"
-import type { Priority, SortByEnum, Status } from "../../types/enums.ts"
+import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
+import type { SortByEnum } from "../../types/enums.ts"
+import type { Priority, Status } from "@shared/types/enums.ts"
 import { useUiStore } from "../../stores/uiStore.ts";
+import { ProjectTaskCompact } from "./components/TaskCompactCard.tsx"
 
 export const TasksPage = () => {
     const { projectId } = useParams<{ projectId: string }>()
@@ -67,7 +69,7 @@ export const TasksPage = () => {
 
     useEffect(() => {
         if (showCreateModal) {
-            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} projectId={projectId} />);
+            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} projectId={Number(projectId)} />);
             return;
         }
         if (!asideTask) return;
@@ -116,13 +118,21 @@ export const TasksPage = () => {
             {!loading && !error && (
                 <div className={`twg-task-${viewMode}`}>
                     {filteredTasks.map(task => (
-                        <ProjectTask
-                            key={task.id}
-                            task={task}
-                            formatDate={formatDate}
-                            onViewTask={() => viewTaskEvent(task)}
-                            onDeleteTask={onDeleteTask}
-                        />
+                        viewMode === "list"
+                            ? <ProjectTaskCompact
+                                key={task.id}
+                                task={task}
+                                formatDate={formatDate}
+                                onViewTask={() => viewTaskEvent(task)}
+                                onDeleteTask={onDeleteTask}
+                            />
+                            : <ProjectTask
+                                key={task.id}
+                                task={task}
+                                formatDate={formatDate}
+                                onViewTask={() => viewTaskEvent(task)}
+                                onDeleteTask={onDeleteTask}
+                            />
                     ))}
                 </div>
             )}
@@ -136,7 +146,7 @@ export const TasksPage = () => {
                 >
                     {showCreateModal && projectId && (
                         <TaskNewForm
-                            projectId={projectId}
+                            projectId={Number(projectId)}
                             onSuccess={closePanel}
                             onClose={closePanel}
                         />
@@ -145,7 +155,6 @@ export const TasksPage = () => {
                     {viewingTask && projectId && (
                         <TaskDetail
                             task={viewingTask}
-                            projectName={currentProject?.name}
                         />
                     )}
 

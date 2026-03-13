@@ -1,13 +1,14 @@
-import {Search} from "lucide-react";
+import { Search } from "lucide-react";
 import DocsViewToggle from "./DocsViewToggle";
-import type {typeFilterEnum, SortByEnum, ViewModeEnum, DocStatus} from "../../../types/enums";
+import type { SortByEnum, ViewModeEnum } from "../../../types/enums";
+import type { DocStatus, DocType } from "@shared/types/enums";
 
 
 interface Props {
     searchQuery: string;
     onSearchChange: (v: string) => void;
-    typeFilter: typeFilterEnum;
-    onTypeChange: (v: typeFilterEnum) => void;
+    typeFilter: DocType;
+    onTypeChange: (v: DocType) => void;
     statusFilter: DocStatus;
     onStatusChange: (v: DocStatus) => void;
     categoryFilter: string;
@@ -20,24 +21,24 @@ interface Props {
 }
 
 export default function DocsFilters({
-                                        searchQuery,
-                                        onSearchChange,
-                                        typeFilter,
-                                        onTypeChange,
-                                        statusFilter,
-                                        onStatusChange,
-                                        categoryFilter,
-                                        onCategoryChange,
-                                        categories,
-                                        sortBy,
-                                        onSortChange,
-                                        viewMode,
-                                        onViewModeChange,
-                                    }: Props) {
+    searchQuery,
+    onSearchChange,
+    typeFilter,
+    onTypeChange,
+    statusFilter,
+    onStatusChange,
+    categoryFilter,
+    onCategoryChange,
+    categories,
+    sortBy,
+    onSortChange,
+    viewMode,
+    onViewModeChange,
+}: Props) {
     return (
         <div className="twg-docs-filters">
             <div className="twg-search-wrapper">
-                <Search size={16} className="twg-search-icon"/>
+                <Search size={16} className="twg-search-icon" />
                 <input
                     type="text"
                     placeholder="Search for documents..."
@@ -50,7 +51,7 @@ export default function DocsFilters({
             <div className="twg-filter-group">
                 <select
                     value={typeFilter}
-                    onChange={(e) => onTypeChange(e.target.value as typeFilterEnum)}
+                    onChange={(e) => onTypeChange(e.target.value as DocType)}
                     className="twg-filter-select"
                 >
                     <option value="all">all</option>
@@ -95,7 +96,7 @@ export default function DocsFilters({
                 </select>
             </div>
 
-            <DocsViewToggle viewMode={viewMode} onChange={onViewModeChange}/>
+            <DocsViewToggle viewMode={viewMode} onChange={onViewModeChange} />
         </div>
     );
 }

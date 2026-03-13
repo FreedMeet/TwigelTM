@@ -1,0 +1,102 @@
+/* ===== COMPACT PROJECT CARD (Notion row style) ===== */
+
+.twg-project-card-compact {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: var(--twg-radius-lg);
+    cursor: pointer;
+    transition: background var(--twg-transition-fast);
+    border: none;
+    background: transparent;
+    gap: 0;
+}
+
+.twg-project-card-compact:hover {
+    background: var(--twg-bg-hover);
+}
+
+.twg-project-card-compact:focus-visible {
+    outline: 2px solid var(--twg-blue);
+    outline-offset: 1px;
+}
+
+/* Name column — fixed width */
+.twg-project-card-compact-name {
+    font-size: var(--twg-font-size-sm);
+    font-weight: var(--twg-font-weight-semibold);
+    color: var(--twg-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+    margin-right: 16px;
+}
+
+/* Badges */
+.twg-project-card-compact-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: var(--twg-radius-sm);
+    font-weight: var(--twg-font-weight-medium);
+    text-transform: capitalize;
+    flex-shrink: 0;
+    line-height: 1.5;
+    white-space: nowrap;
+    margin-right: 20px;
+}
+
+/* Meta items (tasks, members, date) */
+.twg-project-card-compact-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--twg-font-size-xs);
+    color: var(--twg-text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-right: 20px;
+}
+
+.twg-project-card-compact-meta-item svg {
+    opacity: 0.6;
+    flex-shrink: 0;
+}
+
+.twg-project-card-compact-meta-item.overdue {
+    color: #dc2626;
+}
+
+.twg-project-card-compact-meta-item.overdue svg {
+    opacity: 0.8;
+}
+
+/* Tags */
+.twg-project-card-compact-tags {
+    display: flex;
+    align-items: center;
+    gap: var(--twg-space-1);
+    flex-shrink: 0;
+    margin-right: 20px;
+}
+
+/* Spacer */
+.twg-project-card-compact-spacer {
+    flex: 1;
+}
+
+/* Actions — hidden, show on row hover */
+.twg-project-card-compact-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity var(--twg-transition-fast);
+    flex-shrink: 0;
+}
+
+.twg-project-card-compact:hover .twg-project-card-compact-actions {
+    opacity: 1;
+}
+

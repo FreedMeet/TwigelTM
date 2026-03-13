@@ -1,31 +1,30 @@
-import {useEffect, useMemo, useState} from "react"
-import {useTasksStore} from "../../stores/tasksStore.ts"
-import {useProjectsStore} from "../../stores/projectsStore.ts"
-import {useTeamspacesStore} from "../../stores/teamspacesStore.ts"
-import {ProjectTask} from "../projects/components/ProjectTask.tsx"
-import {TasksEmptyState} from "./components/TasksEmptyState.tsx"
-import {TaskDetail} from "./components/TaskDetail.tsx"
-import {TaskEditForm} from "./components/TaskEditForm.tsx"
-import {Filters} from "../../components/Filters.tsx"
-import {Header} from "../../components/Header.tsx"
+import { useEffect, useMemo, useState, useCallback } from "react"
+import { useTasksStore } from "../../stores/tasksStore.ts"
+import { useProjectsStore } from "../../stores/projectsStore.ts"
+import { useTeamspacesStore } from "../../stores/teamspacesStore.ts"
+import { ProjectTask } from "../projects/components/ProjectTask.tsx"
+import { TasksEmptyState } from "./components/TasksEmptyState.tsx"
+import { TaskDetail } from "./components/TaskDetail.tsx"
+import { TaskNewForm } from "./components/TaskNewForm.tsx"
+import { Filters } from "../../components/Filters.tsx"
+import { Header } from "../../components/Header.tsx"
 import SlidePanel from "../../layouts/SlidePanel.tsx"
-import {filterAndSortItems} from "../../utils/filterAndSort.ts"
-import {taskConfig} from "../../lib/filtersConfigs.ts"
-import {formatDate} from "../../utils/formatDate.ts"
-import type {Task} from "../../types/task.ts"
-import type {Project} from "../../types/project.ts"
-import type {Priority, SortByEnum, Status} from "../../types/enums.ts"
-import {useCommentsStore} from "../../stores/commentsStore.ts";
-import {useUiStore} from "../../stores/uiStore.ts";
+import { filterAndSortItems } from "../../utils/filterAndSort.ts"
+import { taskConfig } from "../../lib/filtersConfigs.ts"
+import { formatDate } from "../../utils/formatDate.ts"
+import type { TaskWithDependencies as Task, ProjectWithDetails as Project } from "@shared/types/models.ts"
+import type { SortByEnum } from "../../types/enums.ts"
+import type { Priority, Status } from "@shared/types/enums.ts"
+import { useUiStore } from "../../stores/uiStore.ts"
+import { ProjectTaskCompact } from "./components/TaskCompactCard.tsx"
 
 export const AllTasksPage = () => {
-    const {fetchProjects} = useProjectsStore()
-    const {currentTeamspaceId} = useTeamspacesStore()
+    const { fetchProjects } = useProjectsStore()
+    const { currentTeamspaceId } = useTeamspacesStore()
+    const { viewMode, setViewMode, openAside } = useUiStore()
 
-    const {viewMode, setViewMode} = useUiStore();
-
-    const [viewingTask, setViewingTask] = useState<Task | null>(null)
-    const [editingTask, setEditingTask] = useState<Task | null>(null)
+    const [viewingTaskId, setViewingTaskId] = useState<number | null>(null)
+    const [showCreateModal, setShowCreateModal] = useState(false)
 
     const [searchQuery, setSearchQuery] = useState("")
     const [statusFilter, setStatusFilter] = useState<Status | "all">("all")
@@ -35,7 +34,6 @@ export const AllTasksPage = () => {
     const [groupedTasks, setGroupedTasks] = useState<{ project: Project; tasks: Task[] }[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const {comments} = useCommentsStore()
 
     useEffect(() => {
         if (!currentTeamspaceId) return
@@ -45,7 +43,6 @@ export const AllTasksPage = () => {
             setError(null)
             try {
                 await fetchProjects(currentTeamspaceId)
-
                 const result: { project: Project; tasks: Task[] }[] = []
                 const projects = useProjectsStore.getState().projects
 
@@ -88,6 +85,30 @@ export const AllTasksPage = () => {
             .filter(group => group.tasks.length > 0)
     }, [groupedTasks, allFilteredTasks])
 
+    const viewingTask = useMemo(
+        () => allTasks.find(t => t.id === viewingTaskId) ?? null,
+        [allTasks, viewingTaskId]
+    )
+
+    const asideTask = useMemo(
+        () => viewingTask ?? allFilteredTasks[0] ?? null,
+        [viewingTask, allFilteredTasks]
+    )
+
+    const viewTaskEvent = useCallback((task: Task) => {
+        if (showCreateModal) setShowCreateModal(false)
+        setViewingTaskId(task.id)
+    }, [showCreateModal])
+
+    useEffect(() => {
+        if (showCreateModal) {
+            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} />)
+            return
+        }
+        if (!asideTask) return
+        openAside(asideTask.name, <TaskDetail task={asideTask} />)
+    }, [asideTask, openAside, showCreateModal, viewTaskEvent])
+
     const onDeleteTask = (task: Task) => {
         if (currentTeamspaceId) {
             void useTasksStore.getState().deleteTask(currentTeamspaceId, task.projectId, task.id)
@@ -101,11 +122,9 @@ export const AllTasksPage = () => {
     }
 
     const closePanel = () => {
-        setViewingTask(null)
-        setEditingTask(null)
+        setViewingTaskId(null)
+        setShowCreateModal(false)
     }
-
-    const panelTitle = editingTask ? editingTask.name : "Task Details"
 
     return (
         <div className="twg-task-manager">
@@ -114,9 +133,9 @@ export const AllTasksPage = () => {
                 filteredCount={allFilteredTasks.length}
                 totalCount={allTasks.length}
                 viewMode={viewMode}
-                onViewModeChange={setViewMode} onCreateClick={function (): void {
-                throw new Error("Function not implemented.")
-            }}/>
+                onViewModeChange={setViewMode}
+                onCreateClick={() => setShowCreateModal(true)}
+            />
 
             <Filters
                 searchQuery={searchQuery}
@@ -129,10 +148,10 @@ export const AllTasksPage = () => {
                 setSortBy={setSortBy}
             />
 
-            {loading && <TasksEmptyState type="loading"/>}
-            {error && <TasksEmptyState type="error" message={error}/>}
+            {loading && <TasksEmptyState type="loading" />}
+            {error && <TasksEmptyState type="error" message={error} />}
             {!loading && !error && allFilteredTasks.length === 0 && (
-                <TasksEmptyState type="empty"/>
+                <TasksEmptyState type="empty" />
             )}
 
             {!loading && !error && groupedFilteredTasks.map(group => (
@@ -142,39 +161,44 @@ export const AllTasksPage = () => {
                     </h3>
                     <div className={`twg-task-${viewMode}`}>
                         {group.tasks.map(task => (
-                            <ProjectTask
-                                key={task.id}
-                                task={task}
-                                formatDate={formatDate}
-                                onViewTask={setViewingTask}
-                                onEditTask={setEditingTask}
-                                onDeleteTask={onDeleteTask}
-                            />
+                            viewMode === "list"
+                                ? <ProjectTaskCompact
+                                    key={task.id}
+                                    task={task}
+                                    formatDate={formatDate}
+                                    onViewTask={() => viewTaskEvent(task)}
+                                    onDeleteTask={onDeleteTask}
+                                />
+                                : <ProjectTask
+                                    key={task.id}
+                                    task={task}
+                                    formatDate={formatDate}
+                                    onViewTask={() => viewTaskEvent(task)}
+                                    onDeleteTask={onDeleteTask}
+                                />
                         ))}
                     </div>
                 </div>
             ))}
 
-            <SlidePanel
-                isOpen={!!viewingTask || !!editingTask}
-                onClose={closePanel}
-                title={panelTitle}
-                width="xl"
-            >
-                {editingTask ? (
-                    <TaskEditForm
-                        task={editingTask}
-                        projectId={editingTask.projectId}
-                        onSuccess={closePanel}
-                        onCancel={closePanel}
-                    />
-                ) : viewingTask && (
-                    <TaskDetail
-                        task={viewingTask}
-                        comments={comments}
-                    />
-                )}
-            </SlidePanel>
+            {viewMode === 'grid' && (
+                <SlidePanel
+                    isOpen={!!viewingTask || showCreateModal}
+                    onClose={closePanel}
+                    title={showCreateModal ? "New Task" : "Task Details"}
+                    width="xl"
+                >
+                    {showCreateModal && (
+                        <TaskNewForm
+                            onSuccess={closePanel}
+                            onClose={closePanel}
+                        />
+                    )}
+                    {viewingTask && (
+                        <TaskDetail task={viewingTask} />
+                    )}
+                </SlidePanel>
+            )}
         </div>
     )
 }

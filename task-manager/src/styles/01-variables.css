@@ -1,0 +1,132 @@
+/* ===== twg-STYLE DESIGN SYSTEM ===== */
+
+/* CSS Custom Properties for Light ThemeUtils */
+:root {
+    /* Colors - Light ThemeUtils */
+    --twg-bg: #ffffff;
+    --twg-bg-secondary: #f7f6f3;
+    --twg-bg-tertiary: #f1f1ef;
+    --twg-bg-hover: #f7f6f3;
+    --twg-bg-selected: #e9e9e7;
+
+    --twg-text: #37352f;
+    --twg-text-secondary: #787774;
+    --twg-text-tertiary: #9b9a97;
+    --twg-text-disabled: #c1c1c0;
+
+    --twg-border: #e3e2e0;
+    --twg-border-hover: #d3d2d0;
+    --twg-border-selected: #c1c1c0;
+    --twg-border-subtle: #f1f1ef;
+
+    --twg-blue: #2eaadc;
+    --twg-blue-hover: #1ea7d1;
+    --twg-blue-bg: #e8f4fd;
+    --twg-blue-bg-hover: #d4edfb;
+    --twg-green: #10B981;
+    --twg-green-bg: rgba(16, 185, 129, 0.1);
+    --twg-orange: #F59E0B;
+    --twg-orange-bg: rgba(245, 158, 11, 0.1);
+    --twg-purple: #8B5CF6;
+    --twg-purple-bg: rgba(139, 92, 246, 0.1);
+
+    --twg-gray: #9b9a97;
+    --twg-gray-hover: #787774;
+    --twg-gray-bg: #f1f1ef;
+    --twg-gray-bg-hover: #e9e9e7;
+
+    /* Shadows */
+    --twg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --twg-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --twg-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+    --twg-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.16);
+
+    /* Spacing */
+    --twg-space-1: 4px;
+    --twg-space-2: 8px;
+    --twg-space-3: 12px;
+    --twg-space-4: 16px;
+    --twg-space-5: 20px;
+    --twg-space-6: 24px;
+    --twg-space-8: 32px;
+    --twg-space-10: 40px;
+    --twg-space-12: 48px;
+    --twg-space-16: 64px;
+
+    /* Border Radius */
+    --twg-radius-sm: 3px;
+    --twg-radius-md: 4px;
+    --twg-radius-lg: 6px;
+    --twg-radius-xl: 8px;
+
+    /* Typography */
+    --twg-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+    --twg-font-size-xs: 12px;
+    --twg-font-size-sm: 14px;
+    --twg-font-size-base: 16px;
+    --twg-font-size-lg: 18px;
+    --twg-font-size-xl: 20px;
+    --twg-font-size-2xl: 24px;
+    --twg-font-size-3xl: 30px;
+
+    --twg-font-weight-normal: 400;
+    --twg-font-weight-medium: 500;
+    --twg-font-weight-semibold: 600;
+    --twg-font-weight-bold: 700;
+
+    --twg-line-height-tight: 1.2;
+    --twg-line-height-normal: 1.4;
+    --twg-line-height-relaxed: 1.6;
+
+    /* Transitions */
+    --twg-transition-fast: 0.1s ease;
+    --twg-transition-normal: 0.2s ease;
+    --twg-transition-slow: 0.3s ease;
+
+    /* Layout */
+    --twg-sidebar-width: 240px;
+    --twg-sidebar-collapsed-width: 60px;
+    --twg-header-height: 60px;
+    --twg-content-max-width: 900px;
+}
+
+/* Dark ThemeUtils */
+[data-theme="dark"] {
+    --twg-bg: #191919;
+    --twg-bg-secondary: #2f3437;
+    --twg-bg-tertiary: #373737;
+    --twg-bg-hover: #2f3437;
+    --twg-bg-selected: #373737;
+
+    --twg-text: #e9e9e7;
+    --twg-text-secondary: #c1c1c0;
+    --twg-text-tertiary: #9b9a97;
+    --twg-text-disabled: #787774;
+
+    --twg-border: #373737;
+    --twg-border-hover: #4a4a4a;
+    --twg-border-selected: #5a5a5a;
+    --twg-border-subtle: #2f3437;
+
+    --twg-blue: #4a9eff;
+    --twg-blue-hover: #5aa9ff;
+    --twg-blue-bg: #1a1a2e;
+    --twg-blue-bg-hover: #2a2a3e;
+    --twg-green: #10B981;
+    --twg-green-bg: rgba(16, 185, 129, 0.1);
+    --twg-orange: #F59E0B;
+    --twg-orange-bg: rgba(245, 158, 11, 0.1);
+    --twg-purple: #8B5CF6;
+    --twg-purple-bg: rgba(139, 92, 246, 0.1);
+
+    --twg-gray: #9b9a97;
+    --twg-gray-hover: #c1c1c0;
+    --twg-gray-bg: #2f3437;
+    --twg-gray-bg-hover: #373737;
+
+    --twg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --twg-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --twg-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --twg-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+

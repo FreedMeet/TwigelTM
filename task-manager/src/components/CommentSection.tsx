@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import type { Comment } from "../types/comment.ts";
-import type { CommentMeta, EntityType } from "../api/comments.ts";
+import type { CommentsWithAuthor as Comment } from "@shared/types/models.ts";
+import type { CommentMeta } from "../api/comments.ts";
+import type { EntityType } from "@shared/types/enums.ts"
 import { useCommentsStore } from "../stores/commentsStore.ts";
 import { useTeamspacesStore } from "../stores/teamspacesStore.ts";
 import { useAuthStore } from "../stores/authStore.ts";
@@ -21,7 +22,6 @@ function timeAgo(date: Date | string): string {
     const days = Math.floor(hours / 24);
     return `${days}d ago`;
 }
-
 
 function CommentItem({
     comment,

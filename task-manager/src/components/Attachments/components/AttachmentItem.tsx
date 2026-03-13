@@ -1,6 +1,6 @@
-import type {Attachment} from "../../../types/attachment.ts";
-import {formatDate, getFileColor, getFileIcon} from "../../../utils/utilities.tsx";
-import {Download, Loader2, Trash2} from "lucide-react";
+import type { Attachment } from "@shared/types/models.ts";
+import { formatDate, getFileColor, getFileIcon } from "../../../utils/utilities.tsx";
+import { Download, Loader2, Trash2 } from "lucide-react";
 
 interface AttachmentItemProps {
     attachment: Attachment
@@ -8,7 +8,7 @@ interface AttachmentItemProps {
     deleting: boolean
 }
 
-export const AttachmentItem = ({attachment, onDelete, deleting}: AttachmentItemProps) => {
+export const AttachmentItem = ({ attachment, onDelete, deleting }: AttachmentItemProps) => {
     const color = getFileColor(attachment.type)
     const isImage = attachment.type.startsWith('image/')
     const fileUrl = attachment.url
@@ -33,7 +33,7 @@ export const AttachmentItem = ({attachment, onDelete, deleting}: AttachmentItemP
                         }}
                     />
                 ) : (
-                    <span className="twg-attachment-icon" style={{color}}>
+                    <span className="twg-attachment-icon" style={{ color }}>
                         {getFileIcon(attachment.type)}
                     </span>
                 )}
@@ -50,7 +50,7 @@ export const AttachmentItem = ({attachment, onDelete, deleting}: AttachmentItemP
                     {attachment.name}
                 </a>
                 <div className="twg-attachment-meta">
-                    <span className="twg-attachment-ext" style={{color}}>{ext}</span>
+                    <span className="twg-attachment-ext" style={{ color }}>{ext}</span>
                     <span className="twg-attachment-dot">·</span>
                     <span>{formatDate(attachment.createdAt)}</span>
                 </div>
@@ -63,7 +63,7 @@ export const AttachmentItem = ({attachment, onDelete, deleting}: AttachmentItemP
                     className="twg-comment-action-btn"
                     title="Download"
                 >
-                    <Download size={14}/>
+                    <Download size={14} />
                 </a>
                 <button
                     className="twg-comment-action-btn twg-comment-action-delete"
@@ -71,8 +71,8 @@ export const AttachmentItem = ({attachment, onDelete, deleting}: AttachmentItemP
                     disabled={deleting}
                     title="Delete"
                 >
-                    {deleting ? <Loader2 size={14} style={{animation: 'twg-spin 0.8s linear infinite'}}/> :
-                        <Trash2 size={14}/>}
+                    {deleting ? <Loader2 size={14} style={{ animation: 'twg-spin 0.8s linear infinite' }} /> :
+                        <Trash2 size={14} />}
                 </button>
             </div>
         </div>

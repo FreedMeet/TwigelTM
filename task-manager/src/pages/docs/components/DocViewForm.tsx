@@ -1,4 +1,3 @@
-import type { Doc } from "../../../types/doc"
 import { type FC } from "react";
 import MDEditor from '@uiw/react-md-editor';
 import { MDEditorField } from "../../../components/CustomMDEditor.tsx";
@@ -9,8 +8,9 @@ import { Attachments } from "../../../components/Attachments/Attachments.tsx";
 import type { Theme } from "../../../contexts/Theme/theme.utils.ts";
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useDocsStore } from "../../../stores/docsStore.ts";
-import type { UpdateDocDto } from "../../../api/docs.ts";
-import type { DocStatus, DocType } from "../../../types/enums.ts";
+import type { DocWithDetails as Doc } from "@shared/types/models.ts";
+import type { DocStatus, DocType } from "@shared/types/enums.ts";
+import type { UpdateDocDto } from "@shared/schemas/doc.schemas.ts";
 
 interface DocViewerProps {
     doc: Doc;
@@ -97,9 +97,9 @@ export const DocViewForm: FC<DocViewerProps> = ({ doc, theme, onSuccess }) => {
                 />
             </div>
 
-            <Attachments entity="docs" entityId={doc.id} />
+            <Attachments entity="doc" entityId={doc.id} />
 
-            <CommentsSection entity="docs" entityId={doc.id} />
+            <CommentsSection entity="doc" entityId={doc.id} />
 
             <MDEditorField
                 label="Content"

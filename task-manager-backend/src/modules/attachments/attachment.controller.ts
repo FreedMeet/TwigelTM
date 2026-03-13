@@ -1,7 +1,7 @@
-import {FastifyRequest, FastifyReply} from 'fastify'
+import { FastifyRequest, FastifyReply } from 'fastify'
 import * as service from './attachment.service'
-import {saveFileToDisk, deleteFileFromDisk} from '../upload/upload.service'
-import {EntityType} from './attachment.routes'
+import { saveFileToDisk, deleteFileFromDisk } from '../upload/upload.service'
+import { EntityType } from '@shared/types/enums'
 
 function getEntityId(req: FastifyRequest): number {
     const paramName = req.routeOptions.config.paramName
@@ -18,7 +18,7 @@ export async function getAttachments(
     const entity = req.routeOptions.config.entity as EntityType
     const entityId = getEntityId(req)
 
-    if (isNaN(entityId)) return reply.status(400).send({error: 'Invalid ID'})
+    if (isNaN(entityId)) return reply.status(400).send({ error: 'Invalid ID' })
 
     const attachments = await service.getAttachments(prisma, entity, entityId)
     return reply.send(attachments)
@@ -32,10 +32,10 @@ export async function uploadAttachment(
     const entity = req.routeOptions.config.entity as EntityType
     const entityId = getEntityId(req)
 
-    if (isNaN(entityId)) return reply.status(400).send({error: 'Invalid ID'})
+    if (isNaN(entityId)) return reply.status(400).send({ error: 'Invalid ID' })
 
     const file = await req.file()
-    if (!file) return reply.status(400).send({error: 'No file provided'})
+    if (!file) return reply.status(400).send({ error: 'No file provided' })
 
     const uploaded = await saveFileToDisk(file)
     const attachment = await service.createAttachment(prisma, entity, entityId, uploaded)
@@ -50,10 +50,10 @@ export async function deleteAttachment(
     const prisma = req.server.prisma
     const attachmentId = parseInt(req.params.attachmentId, 10)
 
-    if (isNaN(attachmentId)) return reply.status(400).send({error: 'Invalid attachment ID'})
+    if (isNaN(attachmentId)) return reply.status(400).send({ error: 'Invalid attachment ID' })
 
     const existing = await service.getAttachmentById(prisma, attachmentId)
-    if (!existing) return reply.status(404).send({error: 'Attachment not found'})
+    if (!existing) return reply.status(404).send({ error: 'Attachment not found' })
 
     await deleteFileFromDisk(existing.url)
     await service.deleteAttachment(prisma, attachmentId)

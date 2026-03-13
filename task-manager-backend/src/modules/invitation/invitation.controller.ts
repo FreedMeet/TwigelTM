@@ -1,6 +1,6 @@
-import {FastifyReply, FastifyRequest} from "fastify";
+import { FastifyReply, FastifyRequest } from "fastify";
 import * as service from "./invitation.service";
-import {createInvitationSchema} from "./invitation.routes";
+import { createInvitationSchema } from "@shared/schemas/invitation.schemas";
 
 export async function createInvitation(
     req: FastifyRequest<{ Params: { teamspaceId: string } }>,
@@ -46,18 +46,18 @@ export async function acceptInvitation(
     req: FastifyRequest<{ Params: { token: string } }>,
     reply: FastifyReply
 ) {
-    if (!req.user) return reply.status(401).send({error: 'You must be logged in to accept an invitation'})
+    if (!req.user) return reply.status(401).send({ error: 'You must be logged in to accept an invitation' })
 
     await service.acceptInvitation(req.server.prisma, req.params.token, req.user.userId)
-    return reply.send({success: true})
+    return reply.send({ success: true })
 }
 
 export async function declineInvitation(
     req: FastifyRequest<{ Params: { token: string } }>,
     reply: FastifyReply
 ) {
-    if (!req.user) return reply.status(401).send({error: 'You must be logged in to decline an invitation'})
+    if (!req.user) return reply.status(401).send({ error: 'You must be logged in to decline an invitation' })
 
     await service.declineInvitation(req.server.prisma, req.params.token, req.user.userId)
-    return reply.send({success: true})
+    return reply.send({ success: true })
 }

@@ -1,6 +1,7 @@
-import { Star, Eye, Edit, Trash2, User, Calendar, Tag, FileText, BookOpen } from "lucide-react";
-import type { Doc } from "../../../types/doc";
+import type { DocWithDetails as Doc } from "@shared/types/models";
+import { Eye, Trash2, User, Calendar, Tag } from "lucide-react";
 import type { FC } from "react";
+import { getDocStatusConfig, getDocTypeConfig } from "src/utils/utilities";
 
 interface Props {
     doc: Doc;
@@ -8,53 +9,12 @@ interface Props {
     onDelete: () => void;
 }
 
-const getTypeIcon = (type: Doc["type"]) => {
-    switch (type) {
-        case "page":
-        case "note":
-            return <FileText size={16} />;
-        case "document":
-            return <BookOpen size={16} />;
-        default:
-            return <FileText size={16} />;
-    }
-};
-
-const getStatusColor = (status: Doc["status"]) => {
-    switch (status) {
-        case "published":
-            return "bg-green-100 text-green-700";
-        case "draft":
-            return "bg-yellow-100 text-yellow-700";
-        case "archived":
-            return "bg-gray-100 text-gray-700";
-        default:
-            return "bg-gray-100 text-gray-700";
-    }
-};
-
 const formatDate = (date: Date) => new Date(date).toLocaleDateString();
 
 export const DocCard: FC<Props> = ({ doc, onView, onDelete }) => {
     return (
         <div className="twg-doc-card">
             <div className="twg-doc-card-header">
-                <div className="twg-doc-type-icon">{getTypeIcon(doc.type)}</div>
-
-                <div className="twg-doc-card-actions">
-                    <button className="twg-btn twg-btn-ghost twg-btn-sm">
-                        <Star
-                            size={14}
-                            className={doc.isFavorite ? "text-yellow-500 fill-current" : ""}
-                        />
-                    </button>
-                    <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onView}>
-                        <Eye size={14} />
-                    </button>
-                    <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onDelete}>
-                        <Trash2 size={14} />
-                    </button>
-                </div>
             </div>
 
             <div className="twg-doc-card-content">
@@ -88,15 +48,24 @@ export const DocCard: FC<Props> = ({ doc, onView, onDelete }) => {
                 </div>
 
                 <div className="twg-doc-status">
-                    <span className={`twg-doc-status-badge ${getStatusColor(doc.status)}`}>
-                        {doc.status === "published"
-                            ? "Published"
-                            : doc.status === "draft"
-                                ? "Draft"
-                                : "Archived"}
+                    <span className={`twg-doc-status-badge ${getDocStatusConfig(doc.status).color}`}>
+                        {getDocStatusConfig(doc.status).label}
                     </span>
-                    {doc.isPublic && <span className="twg-doc-public-badge">Public</span>}
+                    <span className={`twg-doc-status-badge ${getDocTypeConfig(doc.type).color}`}>
+                        {getDocTypeConfig(doc.type).label}
+                    </span>
+
                 </div>
+
+                <div className="twg-doc-card-actions">
+                    <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onView}>
+                        <Eye size={14} />
+                    </button>
+                    <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onDelete}>
+                        <Trash2 size={14} />
+                    </button>
+                </div>
+
             </div>
         </div>
     );

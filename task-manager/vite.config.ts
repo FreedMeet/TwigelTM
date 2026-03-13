@@ -5,9 +5,19 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  optimizeDeps: {
+    exclude: ['@prisma/client']
+  },
   resolve: {
     alias: {
       '@shared': path.resolve(__dirname, '../shared'),
+      'src': path.resolve(__dirname, './src'),
+      '../../task-manager-backend/generated/prisma/client': path.resolve(__dirname, './src/prisma-shim.ts')
+    }
+  },
+  build: {
+    rollupOptions: {
+      external: (id) => id.includes('generated/prisma')
     }
   }
 })

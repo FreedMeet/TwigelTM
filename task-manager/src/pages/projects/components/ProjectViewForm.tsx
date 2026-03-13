@@ -1,7 +1,7 @@
-import type { Project } from "../../../types/project.ts";
+import type { ProjectWithDetails as Project } from "@shared/types/models.ts";
 import { InlineEditField, ReadOnlyField } from "../../../components/FieldWrapper.tsx";
 import { formatDate } from "../../../utils/formatDate.ts";
-import { getPriorityConfig, getStatusConfig, isOverdue } from "../../../utils/utilities.tsx";
+import { fromDatetimeLocal, getPriorityConfig, getStatusConfig, isOverdue, toDatetimeLocal } from "../../../utils/utilities.tsx";
 import { CommentsSection } from "../../../components/CommentSection.tsx";
 import { Attachments } from "../../../components/Attachments/Attachments.tsx";
 import { ListTodo } from "lucide-react";
@@ -13,8 +13,8 @@ import { taskConfig } from "../../../lib/filtersConfigs.ts";
 import { useTasksStore } from "../../../stores/tasksStore.ts";
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useProjectsStore } from "../../../stores/projectsStore.ts";
-import type { UpdateProjectDto } from "../../../api/projects.ts";
-import type { Priority, Status } from "../../../types/enums.ts";
+import type { Priority, Status } from "@shared/types/enums.ts";
+import type { UpdateProjectDto } from "@shared/schemas/project.schemas.ts";
 
 interface ProjectViewProps {
     project: Project;
@@ -47,17 +47,6 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
         if (!currentTeamspaceId) return;
         const updated = await updateProject(currentTeamspaceId, project.id, patch);
         if (updated) onSuccess?.(updated);
-    };
-
-    const toDatetimeLocal = (date: string | Date | undefined) =>
-        date ? new Date(date).toISOString().slice(0, 16) : '';
-
-    const fromDatetimeLocal = (value: string | number): string | undefined => {
-        if (!value) return undefined;
-        const str = String(value);
-        if (str.length === 10) return `${str}T00:00:00.000Z`;
-        if (str.length === 16) return `${str}:00.000Z`;
-        return undefined;
     };
 
     const statusOptions = STATUS_OPTIONS.map((s) => ({
@@ -192,9 +181,9 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
                 </div>
             )}
 
-            <Attachments entity="projects" entityId={project.id} />
+            <Attachments entity="project" entityId={project.id} />
 
-            <CommentsSection entity="projects" entityId={project.id} />
+            <CommentsSection entity="project" entityId={project.id} />
         </div>
     );
 };

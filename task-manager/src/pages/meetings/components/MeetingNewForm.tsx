@@ -5,19 +5,13 @@ import {
     getMeetingTypeConfig
 } from "../../../utils/utilities.tsx";
 
-import type {
-    MeetingPattern,
-    MeetingStatus,
-    MeetingType
-} from "../../../types/enums.ts";
-
 import React, { type FC, useState } from "react";
 
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useMeetingsStore } from "../../../stores/meetingsStore.ts";
-
-import type { Meeting } from "../../../types/meeting.ts";
-import type { CreateMeetingDto } from "../../../api/meetings.ts";
+import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
+import type { MeetingStatus, MeetingType, RecurringPattern } from "@shared/types/enums.ts";
+import type { CreateMeetingDto } from "@shared/schemas/meeting.schemas.ts";
 
 
 type Props = {
@@ -42,7 +36,7 @@ export const MeetingNewForm: FC<Props> = ({ onClose, onSuccess }) => {
         "hybrid"
     ];
 
-    const PATTERN_OPTIONS: MeetingPattern[] = [
+    const PATTERN_OPTIONS: RecurringPattern[] = [
         "daily",
         "weekly",
         "monthly"
@@ -70,7 +64,7 @@ export const MeetingNewForm: FC<Props> = ({ onClose, onSuccess }) => {
         notes: "",
 
         isRecurring: false,
-        recurringPattern: undefined as MeetingPattern | undefined,
+        recurringPattern: undefined as RecurringPattern | undefined,
 
         reminderMinutes: 0,
         category: "",
@@ -89,35 +83,26 @@ export const MeetingNewForm: FC<Props> = ({ onClose, onSuccess }) => {
 
 
         const dto: CreateMeetingDto = {
+            teamspaceId: currentTeamspaceId,
             title: formData.title,
-
             description: formData.description || undefined,
-
             startTime: `${formData.startTime}:00.000Z`,
-
             type: formData.type,
             status: formData.status,
-
             location: formData.location || undefined,
             meetingUrl: formData.meetingUrl || undefined,
-
             agenda: formData.agenda
                 ? formData.agenda.split("\n")
                 : [],
-
             notes: formData.notes || undefined,
-
             isRecurring: formData.isRecurring,
-
             recurringPattern: formData.isRecurring
                 ? formData.recurringPattern
                 : undefined,
 
             reminderMinutes: formData.reminderMinutes,
-
             category: formData.category || undefined,
-
-            participantsIds: formData.participantsIds,
+            participantIds: formData.participantsIds,
         };
 
 
@@ -344,7 +329,7 @@ export const MeetingNewForm: FC<Props> = ({ onClose, onSuccess }) => {
                                         setFormData(p => ({
                                             ...p,
                                             recurringPattern:
-                                                e.target.value as MeetingPattern
+                                                e.target.value as RecurringPattern
                                         }))
                                     }
                                 >

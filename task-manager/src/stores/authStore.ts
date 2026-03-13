@@ -1,21 +1,21 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import type {
-    UserProfile,
-    RegisterRequest,
-    RegisterResponse,
-    LoginRequest,
-    LoginResponse,
-    RefreshTokenResponse,
-    ApiError
-} from "../types/user";
-import {useTeamspacesStore} from "./teamspacesStore.ts";
+    RegisterDto as RegisterRequest,
+    LoginDto as LoginRequest,
+    RegisterResponseDto as RegisterResponse,
+    LoginResponseDto as LoginResponse,
+    RefreshResponseDto as RefreshTokenResponse,
+} from "@shared/schemas/user.schemas.ts"
+import type { ApiError } from "../types/user";
+import { useTeamspacesStore } from "./teamspacesStore.ts";
+import type { UserProfile as User } from '@shared/types/models.ts';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 const STORAGE_KEY = 'auth-storage';
 
 interface AuthState {
-    user: UserProfile | null;
+    user: User | null;
     accessToken: string | null;
     refreshToken: string | null;
 

@@ -1,9 +1,8 @@
 import { useDocsStore } from "../../stores/docsStore.ts";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { DocsList } from "./components/DocsList.tsx";
-import type { DocStatus, SortByEnum } from "../../types/enums.ts";
+import type { SortByEnum } from "../../types/enums.ts";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import type { Doc } from "../../types/doc.ts";
 import { filterAndSortItems } from "../../utils/filterAndSort.ts";
 import { docConfig } from "../../lib/filtersConfigs.ts";
 import { Filters } from "../../components/Filters.tsx";
@@ -13,6 +12,8 @@ import { DocViewForm } from "./components/DocViewForm.tsx";
 import { DocNewForm } from "./components/DocNewForm.tsx";
 import { useTheme } from "../../contexts/Theme/ThemeContext.tsx";
 import { useUiStore } from "../../stores/uiStore.ts";
+import type { DocStatus } from "@shared/types/enums.ts";
+import type { DocWithDetails as Doc } from "@shared/types/models.ts";
 
 
 export const DocsPage = () => {
