@@ -1,10 +1,19 @@
-import React, {useState} from 'react';
-import {User, Lock, Eye, EyeOff, Mail} from 'lucide-react';
-import {useAuthStore} from '../../stores/authStore';
-import {useNavigate} from 'react-router-dom';
+import React, { useState } from 'react';
+import { User, Lock, Eye, EyeOff, Mail } from 'lucide-react';
+import { useAuthStore } from '../../stores/authStore';
+import { useNavigate } from 'react-router-dom';
+import { useSearchParams } from "react-router-dom"
+import { useInvitationStore } from 'src/stores/invitationStore';
+
 
 export const LoginPage: React.FC = () => {
-    const [isLogin, setIsLogin] = useState(true);
+    const [searchParams] = useSearchParams()
+    const redirectTo = searchParams.get('redirect') || '/'
+    const inviteToken = searchParams.get('token')
+    const prefillEmail = searchParams.get('email') || ''
+    const forceRegister = searchParams.get('register') === 'true'
+
+    const [isLogin, setIsLogin] = useState(!forceRegister);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [localError, setLocalError] = useState<string | null>(null);
@@ -16,18 +25,20 @@ export const LoginPage: React.FC = () => {
         error: authError,
     } = useAuthStore();
 
+    const { acceptInvitation } = useInvitationStore()
+
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
-        email: '',
+        email: prefillEmail,
         password: '',
         username: '',
         confirmPassword: ''
     });
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const {name, value} = e.target;
-        setFormData(prev => ({...prev, [name]: value}));
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
         setLocalError(null);
     };
 
@@ -41,7 +52,12 @@ export const LoginPage: React.FC = () => {
                     email: formData.email,
                     password: formData.password,
                 });
-                navigate('/');
+
+                if (inviteToken) {
+                    await acceptInvitation(inviteToken)
+                }
+
+                navigate(redirectTo);
             } catch (err: unknown) {
                 const message = err instanceof Error ? err.message : '';
                 setLocalError(`Login failed. Please check your credentials. ${message}`);
@@ -58,14 +74,18 @@ export const LoginPage: React.FC = () => {
                     username: formData.username,
                     password: formData.password,
                 });
-                navigate('/');
+
+                if (inviteToken) {
+                    await acceptInvitation(inviteToken)
+                }
+
+                navigate(redirectTo);
             } catch (err) {
                 const message = err instanceof Error ? err.message : '';
                 setLocalError(`Registration failed. Please try again. ${message}`);
             }
         }
     };
-
     return (
         <div className="twg-auth">
             <div className="twg-auth-container">
@@ -86,7 +106,7 @@ export const LoginPage: React.FC = () => {
                     {!isLogin && (
                         <div className="twg-auth-field">
                             <div className="twg-auth-input-wrapper">
-                                <User size={16} className="twg-auth-input-icon"/>
+                                <User size={16} className="twg-auth-input-icon" />
                                 <input
                                     type="text"
                                     name="username"
@@ -102,7 +122,7 @@ export const LoginPage: React.FC = () => {
 
                     <div className="twg-auth-field">
                         <div className="twg-auth-input-wrapper">
-                            <Mail size={16} className="twg-auth-input-icon"/>
+                            <Mail size={16} className="twg-auth-input-icon" />
                             <input
                                 type="email"
                                 name="email"
@@ -117,7 +137,7 @@ export const LoginPage: React.FC = () => {
 
                     <div className="twg-auth-field">
                         <div className="twg-auth-input-wrapper">
-                            <Lock size={16} className="twg-auth-input-icon"/>
+                            <Lock size={16} className="twg-auth-input-icon" />
                             <input
                                 type={showPassword ? 'text' : 'password'}
                                 name="password"
@@ -132,7 +152,7 @@ export const LoginPage: React.FC = () => {
                                 onClick={() => setShowPassword(!showPassword)}
                                 className="twg-input-button"
                             >
-                                {showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}
+                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                             </button>
                         </div>
                     </div>
@@ -140,7 +160,7 @@ export const LoginPage: React.FC = () => {
                     {!isLogin && (
                         <div className="twg-auth-field">
                             <div className="twg-auth-input-wrapper">
-                                <Lock size={16} className="twg-auth-input-icon"/>
+                                <Lock size={16} className="twg-auth-input-icon" />
                                 <input
                                     type={showConfirmPassword ? 'text' : 'password'}
                                     name="confirmPassword"
@@ -155,7 +175,7 @@ export const LoginPage: React.FC = () => {
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                     className="twg-input-button"
                                 >
-                                    {showConfirmPassword ? <EyeOff size={16}/> : <Eye size={16}/>}
+                                    {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                 </button>
                             </div>
                         </div>

@@ -8,6 +8,7 @@ import type { CreateTaskDto, UpdateTaskDto } from '@shared/schemas/task.schemas'
 interface TasksState {
     tasks: Task[]
     tasksMap: Record<number, Task>
+    tasksByProject: Record<number, Task[]>
     currentTask: Task | null
 
     loading: boolean
@@ -28,6 +29,7 @@ interface TasksState {
 export const useTasksStore = create<TasksState>()(
     devtools((set, get) => ({
         tasks: [],
+        tasksByProject: {},
         tasksMap: {},
         currentTask: null,
 
@@ -45,7 +47,12 @@ export const useTasksStore = create<TasksState>()(
                     return acc
                 }, {})
 
-                set({ tasks: data, tasksMap: map, loading: false })
+                set(state => ({
+                    tasksByProject: { ...state.tasksByProject, [projectId]: data },
+                    tasks: data,
+                    tasksMap: { ...state.tasksMap, ...map },
+                    loading: false
+                }))
             } catch (err) {
                 const errorMessage = err instanceof ApiException
                     ? err.message
@@ -90,6 +97,10 @@ export const useTasksStore = create<TasksState>()(
 
                 set(state => ({
                     tasks: [...state.tasks, task],
+                    tasksByProject: {
+                        ...state.tasksByProject,
+                        [projectId]: [...(state.tasksByProject[projectId] ?? []), task],
+                    },
                     tasksMap: { ...state.tasksMap, [task.id]: task },
                     loading: false,
                 }))
@@ -113,6 +124,11 @@ export const useTasksStore = create<TasksState>()(
 
                 set(state => ({
                     tasks: state.tasks.map(t => t.id === taskId ? task : t),
+                    tasksByProject: {
+                        ...state.tasksByProject,
+                        [projectId]: (state.tasksByProject[projectId] ?? [])
+                            .map(t => t.id === taskId ? task : t),
+                    },
                     tasksMap: { ...state.tasksMap, [task.id]: task },
                     currentTask: state.currentTask?.id === taskId ? task : state.currentTask,
                     loading: false,
@@ -137,6 +153,11 @@ export const useTasksStore = create<TasksState>()(
 
                 set(state => ({
                     tasks: state.tasks.filter(t => t.id !== taskId),
+                    tasksByProject: {
+                        ...state.tasksByProject,
+                        [projectId]: (state.tasksByProject[projectId] ?? [])
+                            .filter(t => t.id !== taskId),
+                    },
                     tasksMap: Object.fromEntries(
                         Object.entries(state.tasksMap).filter(([key]) => key !== String(taskId))
                     ),
@@ -155,7 +176,12 @@ export const useTasksStore = create<TasksState>()(
             }
         },
 
-        clearTasks: () => set({ tasks: [], tasksMap: {}, currentTask: null }),
+        clearTasks: () => set({
+            tasks: [],
+            tasksByProject: {},
+            tasksMap: {},
+            currentTask: null
+        }),
         clearCurrentTask: () => set({ currentTask: null }),
     }))
 )

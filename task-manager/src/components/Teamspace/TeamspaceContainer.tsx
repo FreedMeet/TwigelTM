@@ -1,6 +1,7 @@
 import SlidePanel from "../../layouts/SlidePanel.tsx";
 import { TeamspaceEditForm } from "./TeamspaceEditForm.tsx";
-import { Loader2, Settings } from "lucide-react";
+import { TeamspaceCreateForm } from "./TeamspaceCreateForm.tsx";
+import { Loader2, Settings, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
 import { useAuthStore } from "../../stores/authStore.ts";
@@ -9,11 +10,12 @@ import { useMembersStore } from "../../stores/membersStore.ts";
 export const TeamspaceContainer = () => {
 
     const [showTeamspaceSettings, setShowTeamspaceSettings] = useState<boolean>(false)
+    const [showCreateForm, setShowCreateForm] = useState(false)
 
     const {
         teamspaces, currentTeamspaceId, loading, error,
         setCurrentTeamspaceId, getCurrentTeamspace, fetchTeamspaces,
-        updateTeamspace
+        updateTeamspace, createTeamspace
     } = useTeamspacesStore();
     const { user } = useAuthStore()
     const { members, fetchMembers, updateMember } = useMembersStore()
@@ -78,7 +80,13 @@ export const TeamspaceContainer = () => {
             >
                 <Settings size={16} />
             </button>
-
+            <button
+                className="twg-btn twg-btn-ghost twg-btn-sm"
+                onClick={() => setShowCreateForm(true)}
+                title="Create teamspace"
+            >
+                <Plus size={16} />
+            </button>
 
             {currentTeamspace && user && (
                 <SlidePanel isOpen={showTeamspaceSettings} title={"Teamspace Settings"}
@@ -90,6 +98,14 @@ export const TeamspaceContainer = () => {
                     />
                 </SlidePanel>
             )}
+
+            <SlidePanel isOpen={showCreateForm} title="New Teamspace"
+                onClose={() => setShowCreateForm(false)} width="xl">
+                <TeamspaceCreateForm
+                    createTeamspace={createTeamspace}
+                    onSuccess={() => setShowCreateForm(false)}
+                />
+            </SlidePanel>
         </div>
 
     )

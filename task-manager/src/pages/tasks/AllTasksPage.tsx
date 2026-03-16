@@ -12,16 +12,17 @@ import SlidePanel from "../../layouts/SlidePanel.tsx"
 import { filterAndSortItems } from "../../utils/filterAndSort.ts"
 import { taskConfig } from "../../lib/filtersConfigs.ts"
 import { formatDate } from "../../utils/formatDate.ts"
-import type { TaskWithDependencies as Task, ProjectWithDetails as Project } from "@shared/types/models.ts"
+import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
 import type { SortByEnum } from "../../types/enums.ts"
 import type { Priority, Status } from "@shared/types/enums.ts"
 import { useUiStore } from "../../stores/uiStore.ts"
 import { ProjectTaskCompact } from "./components/TaskCompactCard.tsx"
 
 export const AllTasksPage = () => {
-    const { fetchProjects } = useProjectsStore()
+    const { fetchProjects, projects } = useProjectsStore()
     const { currentTeamspaceId } = useTeamspacesStore()
     const { viewMode, setViewMode, openAside } = useUiStore()
+    const { fetchTasks, tasksByProject, deleteTask } = useTasksStore()
 
     const [viewingTaskId, setViewingTaskId] = useState<number | null>(null)
     const [showCreateModal, setShowCreateModal] = useState(false)
@@ -31,39 +32,37 @@ export const AllTasksPage = () => {
     const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all")
     const [sortBy, setSortBy] = useState<SortByEnum>("priority")
 
-    const [groupedTasks, setGroupedTasks] = useState<{ project: Project; tasks: Task[] }[]>([])
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState<string | null>(null)
+    const [pageLoading, setPageLoading] = useState(false)
+    const [pageError, setPageError] = useState<string | null>(null)
 
     useEffect(() => {
         if (!currentTeamspaceId) return
 
-        const loadAll = async () => {
-            setLoading(true)
-            setError(null)
+        const load = async () => {
+            setPageLoading(true)
+            setPageError(null)
             try {
                 await fetchProjects(currentTeamspaceId)
-                const result: { project: Project; tasks: Task[] }[] = []
                 const projects = useProjectsStore.getState().projects
-
-                for (const project of projects) {
-                    await useTasksStore.getState().fetchTasks(currentTeamspaceId, project.id)
-                    result.push({
-                        project,
-                        tasks: useTasksStore.getState().tasks,
-                    })
-                }
-
-                setGroupedTasks(result)
+                await Promise.all(
+                    projects.map(p => fetchTasks(currentTeamspaceId, p.id))
+                )
             } catch (e) {
-                setError(e instanceof Error ? e.message : "Ошибка загрузки")
+                setPageError(e instanceof Error ? e.message : "Ошибка загрузки")
             } finally {
-                setLoading(false)
+                setPageLoading(false)
             }
         }
 
-        void loadAll()
-    }, [currentTeamspaceId, fetchProjects])
+        void load()
+    }, [currentTeamspaceId, fetchProjects, fetchTasks])
+
+    const groupedTasks = useMemo(() =>
+        projects.map(project => ({
+            project,
+            tasks: tasksByProject[project.id] ?? [],
+        }))
+        , [projects, tasksByProject])
 
     const allTasks = useMemo(() => groupedTasks.flatMap(g => g.tasks), [groupedTasks])
 
@@ -109,17 +108,11 @@ export const AllTasksPage = () => {
         openAside(asideTask.name, <TaskDetail task={asideTask} />)
     }, [asideTask, openAside, showCreateModal, viewTaskEvent])
 
-    const onDeleteTask = (task: Task) => {
-        if (currentTeamspaceId) {
-            void useTasksStore.getState().deleteTask(currentTeamspaceId, task.projectId, task.id)
-            setGroupedTasks(prev =>
-                prev.map(g => ({
-                    ...g,
-                    tasks: g.tasks.filter(t => t.id !== task.id),
-                }))
-            )
-        }
-    }
+    const onDeleteTask = useCallback((task: Task) => {
+        if (!currentTeamspaceId) return
+        void deleteTask(currentTeamspaceId, task.projectId, task.id)
+        // Ручное обновление не нужно — tasksByProject в сторе реактивный
+    }, [currentTeamspaceId, deleteTask])
 
     const closePanel = () => {
         setViewingTaskId(null)
@@ -148,13 +141,13 @@ export const AllTasksPage = () => {
                 setSortBy={setSortBy}
             />
 
-            {loading && <TasksEmptyState type="loading" />}
-            {error && <TasksEmptyState type="error" message={error} />}
-            {!loading && !error && allFilteredTasks.length === 0 && (
+            {pageLoading && <TasksEmptyState type="loading" />}
+            {pageError && <TasksEmptyState type="error" message={pageError} />}
+            {!pageLoading && !pageError && allFilteredTasks.length === 0 && (
                 <TasksEmptyState type="empty" />
             )}
 
-            {!loading && !error && groupedFilteredTasks.map(group => (
+            {!pageLoading && !pageError && groupedFilteredTasks.map(group => (
                 <div key={group.project.id}>
                     <h3 className="twg-project-title twg-mb-4 twg-mt-4">
                         {group.project.name}

@@ -1,10 +1,9 @@
 import { Calendar, CheckSquare, Eye, Trash2, Users } from "lucide-react";
 import type { ProjectWithDetails as Project } from "@shared/types/models";
-import { formatDate, getPriorityConfig, getProjectProgress, getStatusConfig, isOverdue } from "../../../utils/utilities.tsx";
-import { useEffect, useMemo } from "react";
+import { formatDate, getPriorityConfig, getStatusConfig, isOverdue } from "../../../utils/utilities.tsx";
+import { useMemo } from "react";
 import { filterAndSortItems } from "../../../utils/filterAndSort.ts";
 import { taskConfig } from "../../../lib/filtersConfigs.ts";
-import { useTeamspacesStore } from "src/stores/teamspacesStore.ts";
 import { useTasksStore } from "src/stores/tasksStore.ts";
 
 type Props = {
@@ -14,21 +13,18 @@ type Props = {
 };
 
 export default function ProjectCardCompact({ project, onView, onDelete }: Props) {
-  const { currentTeamspaceId } = useTeamspacesStore()
-  const { fetchTasks, tasks } = useTasksStore()
 
-  useEffect(() => {
-    if (!currentTeamspaceId) return
-    void fetchTasks(currentTeamspaceId, project.id)
-  }, [fetchTasks, currentTeamspaceId])
+  const { tasksByProject } = useTasksStore()
 
   const doneTasks = useMemo(() => {
-    return filterAndSortItems(tasks, taskConfig, { status: "done" })
-  }, [tasks])
+    const projectTasks = tasksByProject[project.id] ?? []
+    return filterAndSortItems(projectTasks, taskConfig, {
+      status: "done"
+    })
+  }, [tasksByProject])
 
   const statusCfg = getStatusConfig(project.status)
   const priorityCfg = getPriorityConfig(project.priority)
-  const progress = getProjectProgress(project._count.tasks, doneTasks.length)
 
   return (
     <div className="twg-project-card-compact" onClick={onView} role="button" tabIndex={0}>

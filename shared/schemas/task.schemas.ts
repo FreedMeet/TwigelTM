@@ -15,7 +15,10 @@ export const createTaskSchema = z.object({
   assigneeIds: z.array(z.number().int()).optional(),
 })
 
-export const updateTaskSchema = createTaskSchema.partial().omit({ projectId: true })
+export const updateTaskSchema = createTaskSchema.partial().omit({ projectId: true }).extend({
+  status: z.enum(Status).optional(),
+  priority: z.enum(Priority).optional(),
+})
 
 export type CreateTaskDto = z.infer<typeof createTaskSchema>
 export type UpdateTaskDto = z.infer<typeof updateTaskSchema>

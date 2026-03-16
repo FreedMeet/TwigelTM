@@ -3,7 +3,6 @@ import { useProjectsStore } from "../../stores/projectsStore";
 import ProjectsEmptyState from "./components/ProjectsEmptyState";
 import ProjectsView from "./components/ProjectsView";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import { useTasksStore } from "../../stores/tasksStore.ts";
 import { Filters } from "../../components/Filters.tsx";
 import { filterAndSortItems } from "../../utils/filterAndSort.ts";
 import { projectConfig } from "../../lib/filtersConfigs.ts";
@@ -15,12 +14,12 @@ import { useUiStore } from "../../stores/uiStore.ts";
 import type { Priority, Status } from "@shared/types/enums.ts";
 import type { ProjectWithDetails as Project } from "@shared/types/models.ts";
 import type { SortByEnum } from "src/types/enums.ts";
+import { useTasksStore } from "src/stores/tasksStore.ts";
 
 export const ProjectsPage = () => {
 
     const { projects, loading, error, fetchProjects, deleteProject } = useProjectsStore();
-    const { clearTasks } = useTasksStore();
-
+    const { fetchTasks } = useTasksStore()
     const { currentTeamspaceId } = useTeamspacesStore();
     const { viewMode, setViewMode, openAside } = useUiStore();
 
@@ -77,13 +76,16 @@ export const ProjectsPage = () => {
     const handleCloseModal = () => {
         setShowCreateModal(false);
         setViewingProjectId(null);
-        clearTasks();
     }
 
     useEffect(() => {
-        if (currentTeamspaceId)
-            void fetchProjects(currentTeamspaceId);
-    }, [currentTeamspaceId, fetchProjects]);
+        if (!currentTeamspaceId || filteredProjects.length === 0) return
+        void fetchProjects(currentTeamspaceId);
+
+        filteredProjects.forEach(project => {
+            void fetchTasks(currentTeamspaceId, project.id)
+        })
+    }, [currentTeamspaceId, fetchProjects, filteredProjects.length]);
 
     return (
         <div className="twg-project-manager">
