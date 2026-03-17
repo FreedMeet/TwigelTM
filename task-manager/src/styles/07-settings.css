@@ -1,5 +1,21 @@
 /* ===== AUTH FORM COMPONENTS ===== */
 
+.twg-member-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    border: none;
+    background: transparent;
+    color: var(--twg-text-tertiary);
+    cursor: pointer;
+}
+
+.twg-member-delete-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
 .twg-auth {
     min-height: 100vh;
     background-color: var(--twg-bg);

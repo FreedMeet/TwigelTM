@@ -27,6 +27,7 @@ interface AuthState {
     logout: () => Promise<void>;
     refreshAccessToken: () => Promise<boolean>;
     clearError: () => void;
+    clearUser: () => void;
 }
 
 async function selectDefaultTeamspace() {
@@ -212,6 +213,10 @@ export const useAuthStore = create<AuthState>()(
                 clearError: () => {
                     set({ error: null });
                 },
+
+                clearUser: () => {
+                    set({ user: null, accessToken: null, refreshToken: null });
+                }
             }),
             {
                 name: STORAGE_KEY,

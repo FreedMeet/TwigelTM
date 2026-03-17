@@ -19,7 +19,7 @@ interface MembersState {
     addMember: (teamspaceId: number, dto: AddTeamspaceMemberDto) => Promise<void>
     updateMember: (teamspaceId: number, userId: number,
         dto: UpdateTeamspaceMemberRoleDto) => Promise<TeamspaceUsersRole | null>
-    removeMember: (teamspaceId: number, userId: number) => Promise<void>
+    deleteMember: (teamspaceId: number, userId: number) => Promise<void>
 }
 
 export const useMembersStore = create<MembersState>()(

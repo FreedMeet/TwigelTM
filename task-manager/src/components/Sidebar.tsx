@@ -6,7 +6,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { type FC } from "react";
 import { useAuthStore } from "../stores/authStore.ts";
 import { TeamspaceContainer } from "./Teamspace/TeamspaceContainer.tsx";
-import { FetchButtons } from "./fetchButtons.tsx";
 
 interface SidebarProps {
     collapsed?: boolean;
@@ -106,7 +105,7 @@ const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
                     </button>
                 </div>
 
-                <FetchButtons />
+                {/*<FetchButtons />*/}
             </div>
         </div>
     );

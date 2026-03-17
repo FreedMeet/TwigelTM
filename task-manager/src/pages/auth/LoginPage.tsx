@@ -1,33 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Lock, Eye, EyeOff, Mail } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
-import { useNavigate } from 'react-router-dom';
-import { useSearchParams } from "react-router-dom"
-import { useInvitationStore } from 'src/stores/invitationStore';
-
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const LoginPage: React.FC = () => {
-    const [searchParams] = useSearchParams()
-    const redirectTo = searchParams.get('redirect') || '/'
-    const inviteToken = searchParams.get('token')
-    const prefillEmail = searchParams.get('email') || ''
-    const forceRegister = searchParams.get('register') === 'true'
+    const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
+
+    // Параметры из URL
+    const redirectTo = searchParams.get('redirect') || '/';
+    const prefillEmail = searchParams.get('email') || '';
+    const forceRegister = searchParams.get('register') === 'true';
 
     const [isLogin, setIsLogin] = useState(!forceRegister);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [localError, setLocalError] = useState<string | null>(null);
 
-    const {
-        register,
-        login,
-        loading: isLoading,
-        error: authError,
-    } = useAuthStore();
-
-    const { acceptInvitation } = useInvitationStore()
-
-    const navigate = useNavigate();
+    const { register, login, loading: isLoading, error: authError } = useAuthStore();
 
     const [formData, setFormData] = useState({
         email: prefillEmail,
@@ -35,6 +25,13 @@ export const LoginPage: React.FC = () => {
         username: '',
         confirmPassword: ''
     });
+
+    // Если email пришел в URL позже (например, после загрузки стора), обновляем форму
+    useEffect(() => {
+        if (prefillEmail) {
+            setFormData(prev => ({ ...prev, email: prefillEmail }));
+        }
+    }, [prefillEmail]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -46,46 +43,27 @@ export const LoginPage: React.FC = () => {
         e.preventDefault();
         setLocalError(null);
 
-        if (isLogin) {
-            try {
-                await login({
-                    email: formData.email,
-                    password: formData.password,
-                });
-
-                if (inviteToken) {
-                    await acceptInvitation(inviteToken)
+        try {
+            if (isLogin) {
+                await login({ email: formData.email, password: formData.password });
+            } else {
+                if (formData.password !== formData.confirmPassword) {
+                    setLocalError('Passwords do not match');
+                    return;
                 }
-
-                navigate(redirectTo);
-            } catch (err: unknown) {
-                const message = err instanceof Error ? err.message : '';
-                setLocalError(`Login failed. Please check your credentials. ${message}`);
-            }
-        } else {
-            if (formData.password !== formData.confirmPassword) {
-                setLocalError('Passwords do not match');
-                return;
-            }
-
-            try {
                 await register({
                     email: formData.email,
                     username: formData.username,
                     password: formData.password,
                 });
-
-                if (inviteToken) {
-                    await acceptInvitation(inviteToken)
-                }
-
-                navigate(redirectTo);
-            } catch (err) {
-                const message = err instanceof Error ? err.message : '';
-                setLocalError(`Registration failed. Please try again. ${message}`);
             }
+            // После успеха просто идем назад на страницу инвайта (или куда просили)
+            navigate(redirectTo);
+        } catch (err: any) {
+            setLocalError(err.message || 'Authentication failed');
         }
     };
+
     return (
         <div className="twg-auth">
             <div className="twg-auth-container">
@@ -112,7 +90,7 @@ export const LoginPage: React.FC = () => {
                                     name="username"
                                     value={formData.username}
                                     onChange={handleInputChange}
-                                    placeholder="Enter your username"
+                                    placeholder="Username"
                                     className="twg-auth-input"
                                     required={!isLogin}
                                 />
@@ -128,7 +106,7 @@ export const LoginPage: React.FC = () => {
                                 name="email"
                                 value={formData.email}
                                 onChange={handleInputChange}
-                                placeholder="Enter your email"
+                                placeholder="Email"
                                 className="twg-auth-input"
                                 required
                             />
@@ -143,15 +121,11 @@ export const LoginPage: React.FC = () => {
                                 name="password"
                                 value={formData.password}
                                 onChange={handleInputChange}
-                                placeholder="Enter your password"
+                                placeholder="Password"
                                 className="twg-auth-input"
                                 required
                             />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="twg-input-button"
-                            >
+                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="twg-input-button">
                                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                             </button>
                         </div>
@@ -166,38 +140,26 @@ export const LoginPage: React.FC = () => {
                                     name="confirmPassword"
                                     value={formData.confirmPassword}
                                     onChange={handleInputChange}
-                                    placeholder="Confirm your password"
+                                    placeholder="Confirm Password"
                                     className="twg-auth-input"
                                     required={!isLogin}
                                 />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                    className="twg-input-button"
-                                >
+                                <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="twg-input-button">
                                     {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                 </button>
                             </div>
                         </div>
                     )}
 
-                    <button
-                        type="submit"
-                        className="twg-btn twg-btn-primary twg-btn-lg twg-w-full"
-                        disabled={isLoading}
-                    >
-                        {isLoading ? 'Loading...' : (isLogin ? 'Sign In' : 'Create Account')}
+                    <button type="submit" className="twg-btn twg-btn-primary twg-btn-lg twg-w-full" disabled={isLoading}>
+                        {isLoading ? 'Processing...' : (isLogin ? 'Sign In' : 'Create Account')}
                     </button>
                 </form>
 
                 <div className="twg-auth-footer">
                     <p className="twg-auth-switch">
                         {isLogin ? "Don't have an account? " : "Already have an account? "}
-                        <button
-                            type="button"
-                            className="twg-auth-switch-link"
-                            onClick={() => setIsLogin(!isLogin)}
-                        >
+                        <button type="button" className="twg-auth-switch-link" onClick={() => setIsLogin(!isLogin)}>
                             {isLogin ? 'Sign up' : 'Sign in'}
                         </button>
                     </p>

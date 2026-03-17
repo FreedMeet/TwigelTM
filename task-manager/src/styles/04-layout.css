@@ -4,6 +4,8 @@
     position: relative;
     margin-left: auto;
     flex-shrink: 0;
+    display: flex;
+    gap: 10px;
 }
 
 .twg-teamspace-info-role.twg-role-clickable {

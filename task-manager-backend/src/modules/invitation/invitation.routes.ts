@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import * as controller from './invitation.controller'
+import {authenticate} from "../../middleware/auth.middleware";
 
 
 export async function invitationPrivateRoutes(app: FastifyInstance) {
@@ -10,6 +11,11 @@ export async function invitationPrivateRoutes(app: FastifyInstance) {
 
 export async function invitationRoutes(app: FastifyInstance) {
     app.get('/:token', controller.getInvitationByToken)
-    app.post('/:token/accept', controller.acceptInvitation)
-    app.post('/:token/decline', controller.declineInvitation)
+
+    app.register(async (protectedRoutes) => {
+        protectedRoutes.addHook('preHandler', authenticate)
+
+        protectedRoutes.post('/:token/accept', controller.acceptInvitation)
+        protectedRoutes.post('/:token/decline', controller.declineInvitation)
+    })
 }

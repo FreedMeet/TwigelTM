@@ -17,20 +17,23 @@ export async function registerUser(
             id: result.user.id,
             email: result.user.email,
             username: result.user.username,
+            avatar: result.user.avatar,
             accessToken: result.tokens.accessToken,
             refreshToken: result.tokens.refreshToken,
         });
     } catch (err: any) {
-        if (err.message?.includes('Unique constraint')) {
-            if (err.meta?.target?.includes('email')) {
-                return reply.code(409).send({ message: 'This email address is already registered.' });
+        if (err.code === 'P2002') {
+            const target = err.meta?.target as string[] | undefined
+            if (target?.includes('email')) {
+                return reply.code(409).send({ message: 'This email address is already registered.' })
             }
-            if (err.meta?.target?.includes('username')) {
-                return reply.code(409).send({ message: 'This username is already taken.' });
+            if (target?.includes('username')) {
+                return reply.code(409).send({ message: 'This username is already taken.' })
             }
         }
 
-        reply.code(500).send({ message: 'Server error during registration' });
+        req.log.error(err)
+        reply.code(500).send({ message: 'Server error during registration' })
     }
 }
 

@@ -7,7 +7,7 @@ const teamspaceInclude = {
 } satisfies Prisma.TeamspaceInclude
 
 export async function getTeamspaces(prisma: PrismaClient, userId?: number) {
-    const where = userId ? { users: { some: { id: userId } } } : {};
+    const where = userId ? { userRoles: { some: { userId } } } : {};
 
     return prisma.teamspace.findMany({
         where,

@@ -12,10 +12,8 @@ export function buildApp() {
     app.setValidatorCompiler(validatorCompiler)
     app.setSerializerCompiler(serializerCompiler)
 
-    // Register CORS first, before anything else
     app.register(cors, {
         origin: (origin, cb) => {
-            // Allow all origins in development
             cb(null, true);
         },
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],

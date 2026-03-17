@@ -10,6 +10,7 @@ import type { UpdateTeamspaceMemberRoleDto } from '@shared/schemas/member.schema
 import type { CreateInvitationDto } from '@shared/schemas/invitation.schemas.ts'
 import { useInvitationStore } from '../../stores/invitationStore.ts'
 import { formatDate } from '../../utils/formatDate.ts'
+import {useMembersStore} from "../../stores/membersStore.ts";
 
 type Props = {
     teamspace: Teamspace
@@ -27,6 +28,7 @@ export const TeamspaceEditForm: FC<Props> = ({ teamspace, currentUser, updateTea
     const [isEditName, setIsEditName] = useState(false)
 
     const { invitations, fetchInvitations, createInvitation, revokeInvitation, loading: invLoading } = useInvitationStore()
+    const {deleteMember} = useMembersStore()
 
     // invite form state
     const [inviteType, setInviteType] = useState<'byEmail' | 'byUserId'>('byEmail')
@@ -125,6 +127,7 @@ export const TeamspaceEditForm: FC<Props> = ({ teamspace, currentUser, updateTea
                             currentUser={currentUser}
                             canEdit={isCanEdit}
                             submit={handleSubmitName}
+                            onDelete={(userId) => deleteMember(teamspace.id, userId)}
                         />
                     ))}
                 </div>

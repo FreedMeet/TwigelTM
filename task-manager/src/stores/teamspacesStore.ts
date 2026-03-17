@@ -94,6 +94,7 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                         set(state => ({
                             teamspaces: [...state.teamspaces, teamspace],
                             teamspacesMap: { ...state.teamspacesMap, [teamspace.id]: teamspace },
+                            currentTeamspaceId: teamspace.id,
                             loading: false,
                         }))
 

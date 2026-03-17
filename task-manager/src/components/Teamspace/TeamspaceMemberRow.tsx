@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { ChevronDown, Check } from 'lucide-react'
+import {ChevronDown, Check, Trash} from 'lucide-react'
 import type { UserRole } from "@shared/types/enums.ts"
 import { getAvatarColor, getInitials, roleConfig } from "../../utils/utilities.tsx";
 import type {
@@ -12,24 +12,16 @@ interface MemberRowProps {
     currentUser: User
     canEdit: boolean
     submit: (userId?: number, role?: UserRole) => Promise<void>
+    onDelete: (userId: number) => Promise<void>
 }
 
 const roles: UserRole[] = ['admin', 'editor', 'viewer']
 
-export function MemberRow({ member, canEdit, currentUser, submit }: MemberRowProps) {
+export function MemberRow({ member, canEdit, currentUser, submit, onDelete }: MemberRowProps) {
 
     const { user, role } = member
-
-    if (!user) return null
-
-    const isCurrentUser = user.id === currentUser.id
-
     const [open, setOpen] = useState(false)
     const dropdownRef = useRef<HTMLDivElement>(null)
-
-    const config = role ? roleConfig[role] : null
-    const color = getAvatarColor(user.username)
-
     useEffect(() => {
         if (!open) return
         const handler = (e: MouseEvent) => {
@@ -38,6 +30,13 @@ export function MemberRow({ member, canEdit, currentUser, submit }: MemberRowPro
         document.addEventListener('mousedown', handler)
         return () => document.removeEventListener('mousedown', handler)
     }, [open])
+
+    if (!user) return null
+
+    const isCurrentUser = user.id === currentUser.id
+
+    const config = role ? roleConfig[role] : null
+    const color = getAvatarColor(user.username)
 
     return (
         <div className="twg-teamspace-info-member">
@@ -113,6 +112,18 @@ export function MemberRow({ member, canEdit, currentUser, submit }: MemberRowPro
                                 )
                             })}
                         </div>
+                    )}
+
+
+                    {canEdit && !isCurrentUser && (
+                        <button
+                            type="button"
+                            className="twg-member-delete-btn cursor-pointer"
+                            onClick={() => void onDelete(user.id)}
+                            title="Remove member"
+                        >
+                            <Trash size={14} />
+                        </button>
                     )}
                 </div>
             )}
