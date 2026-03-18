@@ -58,6 +58,7 @@ body {
 
 /* Название */
 .twg-task-row-name {
+    display: block;
     font-size: var(--twg-font-size-sm);
     font-weight: var(--twg-font-weight-medium);
     color: var(--twg-text);
@@ -65,10 +66,7 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
     flex-shrink: 1;
-    min-width: 0;
     margin-right: 16px;
-    display: flex;
-    align-items: center;
     gap: 4px;
 }
 
@@ -215,4 +213,3 @@ body {
     color: var(--twg-text-tertiary);
     flex-shrink: 0;
 }
-

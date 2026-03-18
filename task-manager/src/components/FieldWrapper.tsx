@@ -35,6 +35,7 @@ interface InlineEditFieldProps {
     type?: FieldType;
     options?: SelectOption[];
     displayValue?: ReactNode;
+    editAbsolute?: boolean;
     onSave: (value: string | number) => void;
 }
 
@@ -46,6 +47,7 @@ export const InlineEditField = ({
     type = "text",
     options = [],
     displayValue,
+    editAbsolute,
     onSave,
 }: InlineEditFieldProps) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -133,6 +135,7 @@ export const InlineEditField = ({
                 return (
                     <textarea
                         autoFocus
+                        rows={10}
                         className={`twg-form-input ${className}`}
                         value={String(draftValue)}
                         onChange={(e) => setDraftValue(e.target.value)}
@@ -166,7 +169,7 @@ export const InlineEditField = ({
                     <span>{displayValue ?? value ?? '—'}</span>
                     <Edit2
                         size={14}
-                        className="cursor-pointer opacity-25 group-hover:opacity-50 hover:!opacity-100 transition-opacity text-gray-400"
+                        className={`cursor-pointer opacity-25 group-hover:opacity-50 hover:!opacity-100 transition-opacity text-gray-400${editAbsolute ? ' twg-absolute-icon' : ''}`}
                         onClick={handleEdit}
                     />
                 </div>

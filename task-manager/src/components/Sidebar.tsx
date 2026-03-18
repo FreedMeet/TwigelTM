@@ -1,6 +1,5 @@
 import {
-    Briefcase, Home, Calendar, FileText, Search,
-    Eye, Globe, Plus, CheckSquare
+    Briefcase, Home, Calendar, FileText, CheckSquare
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { type FC } from "react";
@@ -29,7 +28,6 @@ const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
         }
     };
 
-
     const isActive = (to: string) => {
         const path = `/${to}`;
         return pathname === path || pathname.startsWith(path + "/");
@@ -41,12 +39,6 @@ const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
         { to: "tasks", name: "Tasks", icon: CheckSquare },
         { to: "meetings", name: "Meetings", icon: Calendar },
         { to: "docs", name: "Docs", icon: FileText },
-    ];
-
-    const tools = [
-        { id: "search", name: "Search", icon: Search },
-        { id: "view", name: "View", icon: Eye },
-        { id: "language", name: "Language", icon: Globe },
     ];
 
     return (
@@ -74,38 +66,11 @@ const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
                 </div>
 
                 <div className="twg-sidebar-section">
-                    <div className="twg-sidebar-section-title">Tools</div>
-                    {tools.map((tool) => {
-                        const Icon = tool.icon;
-                        return (
-                            <div
-                                key={tool.id}
-                                className="twg-sidebar-item"
-                                onClick={() => console.log(`Open ${tool.name}`)}
-                            >
-                                <div className="twg-sidebar-item-icon">
-                                    <Icon size={16} />
-                                </div>
-                                <div className="twg-sidebar-item-text">{tool.name}</div>
-                            </div>
-                        );
-                    })}
-                </div>
-
-                <div className="twg-sidebar-section">
-                    <button className="twg-btn twg-btn-primary twg-btn-sm twg-w-full">
-                        <Plus size={16} />
-                        {!collapsed && <span>New Page</span>}
-                    </button>
-                </div>
-
-                <div className="twg-sidebar-section">
                     <button onClick={handleLogout} className="twg-btn twg-btn-primary twg-btn-sm twg-w-full">
                         Logout
                     </button>
                 </div>
 
-                {/*<FetchButtons />*/}
             </div>
         </div>
     );

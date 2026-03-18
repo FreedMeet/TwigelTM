@@ -1,59 +1,110 @@
 import {
-    Activity, Calendar, CheckCircle, FileText,
-    Folder, MessageCircle, Plus
+    Calendar, CheckCircle, FileText, Plus
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useProjectsStore } from "../../stores/projectsStore.ts";
 import { useDocsStore } from "../../stores/docsStore.ts";
 import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
 import { DashboardHeader } from "./components/DashboardHeader.tsx";
 import { DashboardActions } from "./components/DashboardActions.tsx";
 import { DashboardStatistics } from "./components/DashboardStatistics.tsx";
-import { DashboardLastActivity } from "./components/DashboardLastActivity.tsx";
 import { DashboardProgress } from "./components/DashboardProgress.tsx";
-import type { ActivityType, DashboardStats, QuickAction } from "../../types/dashboard.ts";
+import type { QuickAction } from "../../types/dashboard.ts";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
 import { ProjectNewForm } from "../projects/components/ProjectNewForm.tsx";
 import { DocNewForm } from "../docs/components/DocNewForm.tsx";
 import { MeetingNewForm } from "../meetings/components/MeetingNewForm.tsx";
+import { TaskNewForm } from "../tasks/components/TaskNewForm.tsx";
 import { useTheme } from "../../contexts/Theme/ThemeContext.tsx";
+import { useUiStore } from "src/stores/uiStore.ts";
+import { useTasksStore } from "src/stores/tasksStore.ts";
+import { useMembersStore } from "src/stores/membersStore.ts";
+import { useMeetingsStore } from "src/stores/meetingsStore.ts";
+
+type ActiveForm = 'project' | 'task' | 'doc' | 'meeting' | null;
 
 export const DashboardPage = () => {
 
     const projects = useProjectsStore(state => state.projects);
-    const docs = useDocsStore(state => state.docs);
     const fetchProjects = useProjectsStore(state => state.fetchProjects);
+    const fetchAllTasks = useTasksStore(state => state.fetchAllTasks)
     const fetchDocs = useDocsStore(state => state.fetchDocs);
+    const fetchMembers = useMembersStore(state => state.fetchMembers)
+    const fetchMeetings = useMeetingsStore(state => state.fetchMeetings)
 
-    const { currentTeamspaceId } = useTeamspacesStore()
-
+    const { currentTeamspaceId } = useTeamspacesStore();
     const { theme } = useTheme();
+    const { viewMode, setViewMode, openAside } = useUiStore();
+
+    const [activeForm, setActiveForm] = useState<ActiveForm>(null);
 
     useEffect(() => {
         if (currentTeamspaceId) {
             void fetchProjects(currentTeamspaceId);
             void fetchDocs(currentTeamspaceId);
+            void fetchAllTasks(currentTeamspaceId)
+            void fetchMembers(currentTeamspaceId)
+            void fetchMeetings(currentTeamspaceId)
         }
-    }, [fetchProjects, fetchDocs, currentTeamspaceId]);
+    }, [currentTeamspaceId]);
 
-    const stats = useMemo<DashboardStats>(() => {
-        return {
-            totalProjects: projects.length,
-            activeProjects: projects.filter(p => p.status === 'in_progress').length,
-            completedProjects: projects.filter(p => p.status === 'done').length,
+    useEffect(() => {
+        if (viewMode === 'list' && !activeForm) {
+            setActiveForm('project');
+        }
+    }, [viewMode]);
 
-            // Убираем расчет по задачам, чтобы не лезть в p.tasks
-            completedTasks: 0,
-            pendingTasks: 0,
+    const closeHandler = useCallback(() => {
+        setActiveForm(null);
+    }, []);
 
-            teamMembers: 0,
-            upcomingMeetings: 0,
-            totalDocuments: docs.length,
-            draftDocuments: docs.filter(d => d.status === 'draft').length,
-            publishedDocuments: docs.filter(d => d.status === 'published').length,
-            recentActivity: [],
-        };
-    }, [projects, docs]);
+    const navigate = useNavigate();
+
+    const onSuccessHandler = useCallback((path: string) => {
+        setActiveForm(null);
+        navigate(path);
+    }, [navigate]);
+
+    useEffect(() => {
+        if (!activeForm) return;
+
+        if (activeForm === 'project') {
+            openAside(
+                "Create Project",
+                <ProjectNewForm
+                    onClose={closeHandler}
+                    onSuccess={() => onSuccessHandler('/projects')}
+                />
+            );
+
+        } else if (activeForm === 'task') {
+            openAside(
+                "Create Task",
+                <TaskNewForm
+                    onClose={closeHandler}
+                    onSuccess={() => onSuccessHandler('/tasks')}
+                />
+            );
+        } else if (activeForm === 'doc') {
+            openAside(
+                "Create Document",
+                <DocNewForm
+                    onClose={closeHandler}
+                    onSuccess={() => onSuccessHandler('/docs')}
+                    theme={theme}
+                />
+            );
+        } else if (activeForm === 'meeting') {
+            openAside(
+                "Create Meeting",
+                <MeetingNewForm
+                    onClose={closeHandler}
+                    onSuccess={() => onSuccessHandler('/meetings')}
+                />
+            );
+        }
+    }, [activeForm, theme, openAside, closeHandler]);
 
     const quickActions: QuickAction[] = [
         {
@@ -62,108 +113,72 @@ export const DashboardPage = () => {
             description: 'New project',
             icon: <Plus size={20} />,
             color: '#3B82F6',
-            action: () => setShowCreateProject(true)
+            action: () => setActiveForm('project')
         },
         {
             id: '2',
+            title: 'Add Task',
+            description: 'New task',
+            icon: <CheckCircle size={20} />,
+            color: '#10B981',
+            action: () => setActiveForm('task')
+        },
+        {
+            id: '3',
             title: 'Schedule Meeting',
             description: 'New meeting',
             icon: <Calendar size={20} />,
             color: '#F59E0B',
-            action: () => setShowCreateMeeting(true)
+            action: () => setActiveForm('meeting')
         },
+
         {
-            id: '3',
+            id: '4',
             title: 'Create Document',
             description: 'New document',
             icon: <FileText size={20} />,
             color: '#8B5CF6',
-            action: () => setShowCreateDoc(true)
+            action: () => setActiveForm('doc')
         }
     ];
 
-    const formatTimeAgo = (date: Date) => {
-        const now = new Date();
-        const diff = now.getTime() - date.getTime();
-        const minutes = Math.floor(diff / (1000 * 60));
-        const hours = Math.floor(diff / (1000 * 60 * 60));
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-
-        if (minutes < 60) return `${minutes} minute ago`;
-        if (hours < 24) return `${hours} hour ago`;
-        return `${days} days ago`;
-    };
-
-    const getActivityIcon = (type: ActivityType) => {
-        switch (type) {
-            case 'project_created':
-                return <Folder size={16} className="text-blue-500" />;
-            case 'task_completed':
-                return <CheckCircle size={16} className="text-green-500" />;
-            case 'meeting_scheduled':
-                return <Calendar size={16} className="text-orange-500" />;
-            case 'document_updated':
-                return <FileText size={16} className="text-purple-500" />;
-            case 'comment_added':
-                return <MessageCircle size={16} className="text-gray-500" />;
-            default:
-                return <Activity size={16} className="text-gray-500" />;
-        }
-    };
-
-    const [showCreateProject, setShowCreateProject] = useState(false);
-    const [showCreateTask, setShowCreateTask] = useState(false);
-    const [showCreateDoc, setShowCreateDoc] = useState(false);
-    const [showCreateMeeting, setShowCreateMeeting] = useState(false);
-
-
-    const closeHandler = () => {
-        setShowCreateProject(false);
-        setShowCreateTask(false);
-        setShowCreateDoc(false);
-        setShowCreateMeeting(false);
-    }
+    const slidePanelTitle =
+        activeForm === 'project' ? "Create Project" :
+            activeForm === 'task' ? "Create Task" :
+                activeForm === 'doc' ? "Create Document" :
+                    activeForm === 'meeting' ? "Create Meeting" : "";
 
     return (
         <div className="twg-company-home">
-            <DashboardHeader />
+            <DashboardHeader viewMode={viewMode} onViewModeChange={setViewMode} />
 
             <DashboardActions quickActions={quickActions} />
 
-            <DashboardStatistics stats={stats} />
-
-            <DashboardLastActivity stats={stats} getActivityIcon={getActivityIcon} formatTimeAgo={formatTimeAgo} />
+            <DashboardStatistics />
 
             <DashboardProgress projects={projects} />
 
-
-            <SlidePanel
-                isOpen={showCreateProject || showCreateTask || showCreateDoc || showCreateMeeting}
-                onClose={closeHandler}
-                title={showCreateProject ? "Create Project" : showCreateTask ? "Create Task" : showCreateDoc ? "Create Document" : "Create Meeting"}
-                width="xl"
-            >
-                {showCreateProject && (
-                    <ProjectNewForm
-                        onClose={closeHandler}
-                        onSuccess={closeHandler}
-                    />
-                )}
-                {showCreateDoc && (
-                    <DocNewForm
-                        onClose={closeHandler}
-                        onSuccess={closeHandler}
-                        theme={theme}
-                    />
-                )}
-                {showCreateMeeting && (
-                    <MeetingNewForm
-                        onClose={closeHandler}
-                        onSuccess={closeHandler}
-                    />
-                )}
-            </SlidePanel>
+            {viewMode === 'grid' && (
+                <SlidePanel
+                    isOpen={!!activeForm}
+                    onClose={closeHandler}
+                    title={slidePanelTitle}
+                    width="xl"
+                >
+                    {activeForm === 'project' && (
+                        <ProjectNewForm onClose={closeHandler} onSuccess={closeHandler} />
+                    )}
+                    {activeForm === 'task' && (
+                        <TaskNewForm onClose={closeHandler} onSuccess={closeHandler} />
+                    )}
+                    {activeForm === 'doc' && (
+                        <DocNewForm onClose={closeHandler} onSuccess={closeHandler} theme={theme} />
+                    )}
+                    {activeForm === 'meeting' && (
+                        <MeetingNewForm onClose={closeHandler} onSuccess={closeHandler} />
+                    )}
+                </SlidePanel>
+            )}
         </div>
-
-    )
-}
+    );
+};

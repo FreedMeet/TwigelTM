@@ -32,6 +32,7 @@
     text-overflow: ellipsis;
     flex-shrink: 0;
     margin-right: 16px;
+    max-width: 130px;
 }
 
 /* Badges */
@@ -99,4 +100,3 @@
 .twg-project-card-compact:hover .twg-project-card-compact-actions {
     opacity: 1;
 }
-

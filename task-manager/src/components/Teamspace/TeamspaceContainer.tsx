@@ -15,7 +15,7 @@ export const TeamspaceContainer = () => {
     const {
         teamspaces, currentTeamspaceId, loading, error,
         setCurrentTeamspaceId, getCurrentTeamspace, fetchTeamspaces,
-        updateTeamspace, createTeamspace
+        updateTeamspace, createTeamspace, deleteTeamspace
     } = useTeamspacesStore();
     const { user } = useAuthStore()
     const { members, fetchMembers, updateMember } = useMembersStore()
@@ -93,7 +93,7 @@ export const TeamspaceContainer = () => {
                     onClose={() => setShowTeamspaceSettings(false)} width="xl">
                     <TeamspaceEditForm
                         teamspace={currentTeamspace} updateTeamspace={updateTeamspace}
-                        members={members} updateMember={updateMember}
+                        deleteTeamspace={deleteTeamspace} members={members} updateMember={updateMember}
                         currentUser={user} loading={loading}
                     />
                 </SlidePanel>

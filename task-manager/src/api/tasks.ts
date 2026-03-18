@@ -11,6 +11,10 @@ export const tasksApi = {
         return api.apiGet<Task[]>(base(teamspaceId, projectId), true)
     },
 
+    getAllByTeamspace(teamspaceId: number): Promise<Task[]> {
+        return api.apiGet<Task[]>(`/teamspaces/${teamspaceId}/tasks`, true)
+    },
+
     getById(teamspaceId: number, projectId: number, taskId: number): Promise<Task> {
         return api.apiGet<Task>(`${base(teamspaceId, projectId)}/${taskId}`, true)
     },

@@ -11,6 +11,7 @@ import { useTasksStore } from "../../../stores/tasksStore.ts"
 import { useProjectsStore } from "../../../stores/projectsStore.ts";
 import type { Priority, Status } from "@shared/types/enums.ts";
 import type { UpdateTaskDto } from "@shared/schemas/task.schemas.ts";
+import { LinkedDocs } from "src/components/LinkedDocs.tsx";
 
 
 type Props = {
@@ -25,7 +26,7 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
 
     const { currentTeamspaceId } = useTeamspacesStore()
     const { fetchProjectById, fetchProjects, currentProject } = useProjectsStore()
-    const { updateTask } = useTasksStore()
+    const { updateTask, refreshTask } = useTasksStore()
 
     const handleSave = async (patch: Partial<UpdateTaskDto>) => {
         if (!currentTeamspaceId) return;
@@ -55,6 +56,7 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
             <div className="twg-form-section">
                 <InlineEditField
                     label="Description"
+                    editAbsolute
                     value={task.description || ''}
                     className="whitespace-pre-wrap"
                     icon="file-text"
@@ -175,6 +177,14 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                         ))}
                     />
                 )}
+
+                <LinkedDocs
+                    entityType="task"
+                    entityId={task.id}
+                    docs={task.docs ?? []}
+                    onUpdate={() => refreshTask(currentTeamspaceId!, task.projectId, task.id)}
+                />
+
 
                 <Attachments entity="task" entityId={task.id} meta={{ projectId: task.projectId }} />
 

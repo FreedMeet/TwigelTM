@@ -15,6 +15,7 @@ import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useProjectsStore } from "../../../stores/projectsStore.ts";
 import type { Priority, Status } from "@shared/types/enums.ts";
 import type { UpdateProjectDto } from "@shared/schemas/project.schemas.ts";
+import { LinkedDocs } from "src/components/LinkedDocs.tsx";
 
 interface ProjectViewProps {
     project: Project;
@@ -28,7 +29,7 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
 
     const { tasks, fetchTasks } = useTasksStore();
     const { currentTeamspaceId } = useTeamspacesStore();
-    const { updateProject } = useProjectsStore();
+    const { updateProject, refreshProject } = useProjectsStore();
 
     useEffect(() => {
         if (currentTeamspaceId) {
@@ -39,9 +40,6 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
     const filteredTasks = useMemo(() => {
         return filterAndSortItems(tasks, taskConfig, { sortBy: 'priority' });
     }, [tasks]);
-
-    const formatCurrency = (value: number) =>
-        value > 0 ? `${value.toLocaleString('uk-UA')} ₴` : '—';
 
     const handleSave = async (patch: Partial<UpdateProjectDto>) => {
         if (!currentTeamspaceId) return;
@@ -68,6 +66,7 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
                     value={project.description || ''}
                     className="whitespace-pre-wrap"
                     icon="file-text"
+                    editAbsolute
                     type="textarea"
                     onSave={(val) => handleSave({ description: String(val) || undefined })}
                 />
@@ -125,17 +124,6 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
 
                 <div className="twg-form-row twg-gap-4">
                     <InlineEditField
-                        label="Budget"
-                        value={project.budget ?? 0}
-                        displayValue={formatCurrency(project.budget ?? 0)}
-                        icon="wallet"
-                        type="number"
-                        onSave={(val) => handleSave({ budget: Number(val) > 0 ? Number(val) : undefined })}
-                    />
-                </div>
-
-                <div className="twg-form-row twg-gap-4">
-                    <InlineEditField
                         label="Category"
                         value={project.category || ''}
                         icon="tag"
@@ -157,6 +145,7 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
                         }
                     />
                 </div>
+
             </div>
 
             {filteredTasks && (
@@ -180,6 +169,13 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
                     )}
                 </div>
             )}
+
+            <LinkedDocs
+                entityType="project"
+                entityId={project.id}
+                docs={project.docs ?? []}
+                onUpdate={() => refreshProject(currentTeamspaceId!, project.id)}
+            />
 
             <Attachments entity="project" entityId={project.id} />
 

@@ -1,4 +1,4 @@
-import { Globe, Lock, Edit, Users, Mail, UserPlus, X, Copy } from 'lucide-react'
+import { Globe, Lock, Edit, Users, Mail, UserPlus, X, Copy, Trash } from 'lucide-react'
 import { type FC, useMemo, useState, useEffect } from "react"
 import { MemberRow } from "./TeamspaceMemberRow.tsx"
 import { filterAndSortItems } from "../../utils/filterAndSort.ts"
@@ -10,27 +10,30 @@ import type { UpdateTeamspaceMemberRoleDto } from '@shared/schemas/member.schema
 import type { CreateInvitationDto } from '@shared/schemas/invitation.schemas.ts'
 import { useInvitationStore } from '../../stores/invitationStore.ts'
 import { formatDate } from '../../utils/formatDate.ts'
-import {useMembersStore} from "../../stores/membersStore.ts";
+import { useMembersStore } from "../../stores/membersStore.ts";
 
 type Props = {
     teamspace: Teamspace
     loading: boolean
     currentUser: User
     updateTeamspace: (teamspaceId: number, dto: UpdateTeamspaceDto) => Promise<Teamspace | null>
+    deleteTeamspace: (teamspaceId: number) => Promise<boolean>
     updateMember: (teamspaceId: number, userId: number, dto: UpdateTeamspaceMemberRoleDto) => Promise<MemberWithUser | null>
     members: MemberWithUser[]
 }
 
 const ROLE_OPTIONS = Object.values(UserRole)
 
-export const TeamspaceEditForm: FC<Props> = ({ teamspace, currentUser, updateTeamspace, members, updateMember }) => {
+export const TeamspaceEditForm: FC<Props> = ({
+    teamspace, currentUser, deleteTeamspace,
+    updateTeamspace, members, updateMember
+}) => {
     const [teamspaceName, setTeamspaceName] = useState(teamspace.name)
     const [isEditName, setIsEditName] = useState(false)
 
     const { invitations, fetchInvitations, createInvitation, revokeInvitation, loading: invLoading } = useInvitationStore()
-    const {deleteMember} = useMembersStore()
+    const { deleteMember } = useMembersStore()
 
-    // invite form state
     const [inviteType, setInviteType] = useState<'byEmail' | 'byUserId'>('byEmail')
     const [inviteEmail, setInviteEmail] = useState('')
     const [inviteUserId, setInviteUserId] = useState('')
@@ -77,7 +80,6 @@ export const TeamspaceEditForm: FC<Props> = ({ teamspace, currentUser, updateTea
 
     return (
         <div className="twg-teamspace-info">
-            {/* Header */}
             <div className="twg-teamspace-info-header">
                 <div className="twg-teamspace-info-avatar">
                     {teamspace.name.slice(0, 2).toUpperCase()}
@@ -110,9 +112,11 @@ export const TeamspaceEditForm: FC<Props> = ({ teamspace, currentUser, updateTea
                         </div>
                     )}
                 </div>
+                {!isEditName && !teamspace.isPrivate && (
+                    <Trash className="cursor-pointer" onClick={() => deleteTeamspace(teamspace.id)} size={16} />
+                )}
             </div>
 
-            {/* Members */}
             <div className="twg-teamspace-info-section">
                 <div className="twg-teamspace-info-section-title">
                     <Users size={13} />
@@ -133,8 +137,7 @@ export const TeamspaceEditForm: FC<Props> = ({ teamspace, currentUser, updateTea
                 </div>
             </div>
 
-            {/* Invitations — только для админов */}
-            {isCanEdit && (
+            {isCanEdit && !teamspace.isPrivate && (
                 <div className="twg-teamspace-info-section">
                     <div className="twg-teamspace-info-section-title">
                         <Mail size={13} />
@@ -144,7 +147,6 @@ export const TeamspaceEditForm: FC<Props> = ({ teamspace, currentUser, updateTea
                         )}
                     </div>
 
-                    {/* Pending list */}
                     {pendingInvitations.length > 0 && (
                         <div className="twg-teamspace-info-members twg-mb-3">
                             {pendingInvitations.map(inv => (
@@ -181,9 +183,7 @@ export const TeamspaceEditForm: FC<Props> = ({ teamspace, currentUser, updateTea
                         </div>
                     )}
 
-                    {/* Invite form */}
                     <div className="twg-flex twg-gap-2 twg-flex-col">
-                        {/* Type toggle */}
                         <div className="twg-flex twg-gap-2">
                             <button
                                 className={`twg-btn twg-btn-sm ${inviteType === 'byEmail' ? 'twg-btn-primary' : 'twg-btn-ghost'}`}

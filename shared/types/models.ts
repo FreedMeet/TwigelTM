@@ -55,7 +55,8 @@ export type ProjectWithDetails = Prisma.ProjectGetPayload<{
     members: {
       include: { user: true },
       where: { status: 'active' }
-    }
+    },
+    docs: { include: { tags: { include: { tag: true } }, author: true } },
     _count: { select: { comments: true, attachments: true, tasks: true } }
   }
 }>
@@ -76,6 +77,7 @@ export type TaskWithDependencies = Prisma.TaskGetPayload<{
     dependents: {
       include: { from: { select: { id: true, name: true, status: true } } }
     },
+    docs: { include: { tags: { include: { tag: true } }, author: true } },
     _count: { select: { comments: true, attachments: true } }
   }
 }>

@@ -6,6 +6,7 @@ import { useNotifications } from "../../../layouts/notification/components/Notif
 import type { Priority, Status } from '@shared/types/enums.ts';
 import type { ProjectWithDetails as Project } from "@shared/types/models.ts";
 import type { CreateProjectDto } from '@shared/schemas/project.schemas.ts';
+import { getPriorityConfig, getStatusConfig } from 'src/utils/utilities.tsx';
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
@@ -27,8 +28,6 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({ onClose, onSu
         priority: 'low' as Priority,
         startDate: '',
         endDate: '',
-        budget: 0,
-        progress: 0,
         category: '',
     });
 
@@ -44,8 +43,6 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({ onClose, onSu
             priority: formData.priority,
             startDate: formData.startDate ? `${formData.startDate}:00.000Z` : undefined,
             endDate: formData.endDate ? `${formData.endDate}:00.000Z` : undefined,
-            budget: formData.budget > 0 ? formData.budget : undefined,
-            progress: 0,
             category: formData.category || undefined,
         };
 
@@ -64,12 +61,10 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({ onClose, onSu
 
     return (
         <div className="twg-project-form">
-            <form id="create-project-form" onSubmit={handleSubmit} className="twg-slide-panel-form">
+            <form id="create-project-form" onSubmit={handleSubmit}>
                 <div className="twg-form-section">
 
-                    <h3 className="twg-form-section-title">New Project</h3>
-
-                    <EditableField label="Project Name *">
+                    <EditableField label="Project Name *" icon="text">
                         <input
                             type="text"
                             value={formData.name}
@@ -79,7 +74,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({ onClose, onSu
                         />
                     </EditableField>
 
-                    <EditableField label="Description">
+                    <EditableField label="Description" icon="file-text">
                         <textarea
                             value={formData.description}
                             onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
@@ -89,33 +84,33 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({ onClose, onSu
                     </EditableField>
 
                     <div className="twg-form-row twg-gap-4">
-                        <EditableField label="Status">
+                        <EditableField label="Status" icon="activity">
                             <select
                                 value={formData.status}
                                 onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value as Status }))}
-                                className="twg-form-select"
+                                className={`twg-form-select ${getStatusConfig(formData.status).color}`}
                             >
                                 {STATUS_OPTIONS.map(s => (
-                                    <option key={s} value={s}>{s}</option>
+                                    <option key={s} value={s}>{getStatusConfig(s).label}</option>
                                 ))}
                             </select>
                         </EditableField>
 
-                        <EditableField label="Priority">
+                        <EditableField label="Priority" icon="signal">
                             <select
                                 value={formData.priority}
                                 onChange={(e) => setFormData((p) => ({ ...p, priority: e.target.value as Priority }))}
-                                className="twg-form-select"
+                                className={`twg-form-select ${getPriorityConfig(formData.priority).color}`}
                             >
                                 {PRIORITY_OPTIONS.map(p => (
-                                    <option key={p} value={p}>{p}</option>
+                                    <option key={p} value={p}>{getPriorityConfig(p).label}</option>
                                 ))}
                             </select>
                         </EditableField>
                     </div>
 
                     <div className="twg-form-row twg-gap-4">
-                        <EditableField label="Start Date">
+                        <EditableField label="Start Date" icon="calendar-check">
                             <input
                                 type="datetime-local"
                                 value={formData.startDate}
@@ -124,7 +119,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({ onClose, onSu
                             />
                         </EditableField>
 
-                        <EditableField label="End Date">
+                        <EditableField label="End Date" icon="calendar-x">
                             <input
                                 type="datetime-local"
                                 value={formData.endDate}
@@ -135,18 +130,7 @@ export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({ onClose, onSu
                     </div>
 
                     <div className="twg-form-row twg-gap-4">
-                        <EditableField label="Budget">
-                            <input
-                                type="number"
-                                min={0}
-                                value={formData.budget}
-                                onChange={(e) => setFormData((p) => ({ ...p, budget: Number(e.target.value) || 0 }))}
-                                className="twg-form-input"
-                                placeholder="0"
-                            />
-                        </EditableField>
-
-                        <EditableField label="Category">
+                        <EditableField label="Category" icon="tag">
                             <input
                                 type="text"
                                 value={formData.category}

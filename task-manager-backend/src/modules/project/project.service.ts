@@ -9,6 +9,9 @@ const projectInclude = {
         include: { user: true },
         where: { status: 'active' }
     },
+    docs: {
+        include: { tags: { include: { tag: true } }, author: true }
+    },
     _count: {
         select: { comments: true, attachments: true, tasks: true }
     }
@@ -24,9 +27,8 @@ export function getProjects(prisma: PrismaClient, teamspaceId: number) {
 
 export function getProjectById(prisma: PrismaClient, projectId: number) {
     return prisma.project.findUnique({
-        where: {
-            id: projectId
-        }
+        where: { id: projectId },
+        include: projectInclude,
     })
 }
 
@@ -39,7 +41,6 @@ export async function createProject(prisma: PrismaClient, data: CreateProjectDto
             description: data.description ?? null,
             status: data.status,
             priority: data.priority,
-            budget: data.budget ?? null,
             category: data.category ?? null,
             startDate: data.startDate ? new Date(data.startDate) : null,
             endDate: data.endDate ? new Date(data.endDate) : null,
@@ -56,8 +57,6 @@ export async function updateProject(prisma: PrismaClient, id: number, data: Upda
             ...(data.description !== undefined && { description: data.description }),
             ...(data.status !== undefined && { status: data.status }),
             ...(data.priority !== undefined && { priority: data.priority }),
-            ...(data.budget !== undefined && { budget: data.budget }),
-            ...(data.progress !== undefined && { progress: data.progress }),
             ...(data.category !== undefined && { category: data.category }),
             ...(data.startDate !== undefined && { startDate: new Date(data.startDate) }),
             ...(data.endDate !== undefined && { endDate: new Date(data.endDate) }),

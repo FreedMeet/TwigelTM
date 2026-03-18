@@ -22,7 +22,7 @@ export const AllTasksPage = () => {
     const { fetchProjects, projects } = useProjectsStore()
     const { currentTeamspaceId } = useTeamspacesStore()
     const { viewMode, setViewMode, openAside } = useUiStore()
-    const { fetchTasks, tasksByProject, deleteTask } = useTasksStore()
+    const { fetchAllTasks, tasksByProject, deleteTask } = useTasksStore()
 
     const [viewingTaskId, setViewingTaskId] = useState<number | null>(null)
     const [showCreateModal, setShowCreateModal] = useState(false)
@@ -42,11 +42,10 @@ export const AllTasksPage = () => {
             setPageLoading(true)
             setPageError(null)
             try {
-                await fetchProjects(currentTeamspaceId)
-                const projects = useProjectsStore.getState().projects
-                await Promise.all(
-                    projects.map(p => fetchTasks(currentTeamspaceId, p.id))
-                )
+                await Promise.all([
+                    fetchProjects(currentTeamspaceId),
+                    fetchAllTasks(currentTeamspaceId),
+                ])
             } catch (e) {
                 setPageError(e instanceof Error ? e.message : "Ошибка загрузки")
             } finally {
@@ -55,7 +54,7 @@ export const AllTasksPage = () => {
         }
 
         void load()
-    }, [currentTeamspaceId, fetchProjects, fetchTasks])
+    }, [currentTeamspaceId])
 
     const groupedTasks = useMemo(() =>
         projects.map(project => ({
@@ -111,7 +110,6 @@ export const AllTasksPage = () => {
     const onDeleteTask = useCallback((task: Task) => {
         if (!currentTeamspaceId) return
         void deleteTask(currentTeamspaceId, task.projectId, task.id)
-        // Ручное обновление не нужно — tasksByProject в сторе реактивный
     }, [currentTeamspaceId, deleteTask])
 
     const closePanel = () => {

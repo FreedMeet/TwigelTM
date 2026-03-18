@@ -16,6 +16,7 @@ interface ProjectsState {
 
     fetchProjects: (teamspaceId: number) => Promise<void>;
     fetchProjectById: (teamspaceId: number, projectId: number) => Promise<void>;
+    refreshProject: (teamspaceId: number, projectId: number) => Promise<void>
     createProject: (teamspaceId: number, dto: CreateProjectDto) => Promise<Project | null>;
     updateProject: (teamspaceId: number, projectId: number, dto: UpdateProjectDto) => Promise<Project | null>;
     deleteProject: (teamspaceId: number, projectId: number) => Promise<boolean>;
@@ -77,6 +78,17 @@ export const useProjectsStore = create<ProjectsState>()(
 
                 set({ error: errorMessage, loading: false });
             }
+        },
+
+        refreshProject: async (teamspaceId: number, projectId: number) => {
+            try {
+                const project = await projectsApi.getById(teamspaceId, projectId)
+                set(state => ({
+                    currentProject: project,
+                    projects: state.projects.map(p => p.id === projectId ? project : p),
+                    projectsMap: { ...state.projectsMap, [project.id]: project },
+                }))
+            } catch (err) { }
         },
 
         createProject: async (teamspaceId: number, dto: CreateProjectDto) => {

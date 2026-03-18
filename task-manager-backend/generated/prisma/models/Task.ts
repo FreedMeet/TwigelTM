@@ -323,6 +323,7 @@ export type TaskWhereInput = {
   subtasks?: Prisma.TaskListRelationFilter
   dependencies?: Prisma.TaskDependencyListRelationFilter
   dependents?: Prisma.TaskDependencyListRelationFilter
+  docs?: Prisma.DocListRelationFilter
   comments?: Prisma.CommentListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
   tags?: Prisma.TagOnEntityListRelationFilter
@@ -351,6 +352,7 @@ export type TaskOrderByWithRelationInput = {
   subtasks?: Prisma.TaskOrderByRelationAggregateInput
   dependencies?: Prisma.TaskDependencyOrderByRelationAggregateInput
   dependents?: Prisma.TaskDependencyOrderByRelationAggregateInput
+  docs?: Prisma.DocOrderByRelationAggregateInput
   comments?: Prisma.CommentOrderByRelationAggregateInput
   attachments?: Prisma.AttachmentOrderByRelationAggregateInput
   tags?: Prisma.TagOnEntityOrderByRelationAggregateInput
@@ -382,6 +384,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   subtasks?: Prisma.TaskListRelationFilter
   dependencies?: Prisma.TaskDependencyListRelationFilter
   dependents?: Prisma.TaskDependencyListRelationFilter
+  docs?: Prisma.DocListRelationFilter
   comments?: Prisma.CommentListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
   tags?: Prisma.TagOnEntityListRelationFilter
@@ -450,6 +453,7 @@ export type TaskCreateInput = {
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
@@ -475,6 +479,7 @@ export type TaskUncheckedCreateInput = {
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
@@ -499,6 +504,7 @@ export type TaskUpdateInput = {
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
@@ -524,6 +530,7 @@ export type TaskUncheckedUpdateInput = {
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
@@ -911,6 +918,22 @@ export type TaskUpdateOneWithoutAttachmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.TaskUpdateWithoutAttachmentsInput>, Prisma.TaskUncheckedUpdateWithoutAttachmentsInput>
 }
 
+export type TaskCreateNestedOneWithoutDocsInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutDocsInput, Prisma.TaskUncheckedCreateWithoutDocsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutDocsInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneWithoutDocsNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutDocsInput, Prisma.TaskUncheckedCreateWithoutDocsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutDocsInput
+  upsert?: Prisma.TaskUpsertWithoutDocsInput
+  disconnect?: Prisma.TaskWhereInput | boolean
+  delete?: Prisma.TaskWhereInput | boolean
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutDocsInput, Prisma.TaskUpdateWithoutDocsInput>, Prisma.TaskUncheckedUpdateWithoutDocsInput>
+}
+
 export type TaskCreateNestedOneWithoutTagsInput = {
   create?: Prisma.XOR<Prisma.TaskCreateWithoutTagsInput, Prisma.TaskUncheckedCreateWithoutTagsInput>
   connectOrCreate?: Prisma.TaskCreateOrConnectWithoutTagsInput
@@ -945,6 +968,7 @@ export type TaskCreateWithoutAssigneesInput = {
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
@@ -969,6 +993,7 @@ export type TaskUncheckedCreateWithoutAssigneesInput = {
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
@@ -997,6 +1022,7 @@ export type TaskCreateWithoutAuthorInput = {
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
@@ -1021,6 +1047,7 @@ export type TaskUncheckedCreateWithoutAuthorInput = {
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
@@ -1107,6 +1134,7 @@ export type TaskCreateWithoutProjectInput = {
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
@@ -1131,6 +1159,7 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
@@ -1180,6 +1209,7 @@ export type TaskCreateWithoutSubtasksInput = {
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
@@ -1204,6 +1234,7 @@ export type TaskUncheckedCreateWithoutSubtasksInput = {
   assignees?: Prisma.UserUncheckedCreateNestedManyWithoutAssignedTasksInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
@@ -1232,6 +1263,7 @@ export type TaskCreateWithoutParentTaskInput = {
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
@@ -1256,6 +1288,7 @@ export type TaskUncheckedCreateWithoutParentTaskInput = {
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
@@ -1300,6 +1333,7 @@ export type TaskUpdateWithoutSubtasksInput = {
   parentTask?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
@@ -1324,6 +1358,7 @@ export type TaskUncheckedUpdateWithoutSubtasksInput = {
   assignees?: Prisma.UserUncheckedUpdateManyWithoutAssignedTasksNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
@@ -1363,6 +1398,7 @@ export type TaskCreateWithoutDependenciesInput = {
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
@@ -1387,6 +1423,7 @@ export type TaskUncheckedCreateWithoutDependenciesInput = {
   assignees?: Prisma.UserUncheckedCreateNestedManyWithoutAssignedTasksInput
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
@@ -1415,6 +1452,7 @@ export type TaskCreateWithoutDependentsInput = {
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
@@ -1439,6 +1477,7 @@ export type TaskUncheckedCreateWithoutDependentsInput = {
   assignees?: Prisma.UserUncheckedCreateNestedManyWithoutAssignedTasksInput
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
@@ -1478,6 +1517,7 @@ export type TaskUpdateWithoutDependenciesInput = {
   parentTask?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
@@ -1502,6 +1542,7 @@ export type TaskUncheckedUpdateWithoutDependenciesInput = {
   assignees?: Prisma.UserUncheckedUpdateManyWithoutAssignedTasksNestedInput
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
@@ -1536,6 +1577,7 @@ export type TaskUpdateWithoutDependentsInput = {
   parentTask?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
@@ -1560,6 +1602,7 @@ export type TaskUncheckedUpdateWithoutDependentsInput = {
   assignees?: Prisma.UserUncheckedUpdateManyWithoutAssignedTasksNestedInput
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
@@ -1584,6 +1627,7 @@ export type TaskCreateWithoutCommentsInput = {
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
 }
@@ -1608,6 +1652,7 @@ export type TaskUncheckedCreateWithoutCommentsInput = {
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
 }
@@ -1647,6 +1692,7 @@ export type TaskUpdateWithoutCommentsInput = {
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
 }
@@ -1671,6 +1717,7 @@ export type TaskUncheckedUpdateWithoutCommentsInput = {
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
 }
@@ -1694,6 +1741,7 @@ export type TaskCreateWithoutAttachmentsInput = {
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
 }
@@ -1718,6 +1766,7 @@ export type TaskUncheckedCreateWithoutAttachmentsInput = {
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
 }
@@ -1757,6 +1806,7 @@ export type TaskUpdateWithoutAttachmentsInput = {
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
 }
@@ -1781,7 +1831,122 @@ export type TaskUncheckedUpdateWithoutAttachmentsInput = {
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
+  tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskCreateWithoutDocsInput = {
+  name: string
+  description?: string | null
+  status?: $Enums.Status
+  priority?: $Enums.Priority
+  summary?: string | null
+  dueDate?: Date | string | null
+  estimatedTime?: number | null
+  actualTime?: number | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
+  assignees?: Prisma.UserCreateNestedManyWithoutAssignedTasksInput
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
+  parentTask?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
+  subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
+  dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
+  dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
+  tags?: Prisma.TagOnEntityCreateNestedManyWithoutTaskInput
+}
+
+export type TaskUncheckedCreateWithoutDocsInput = {
+  id?: number
+  name: string
+  description?: string | null
+  status?: $Enums.Status
+  priority?: $Enums.Priority
+  summary?: string | null
+  dueDate?: Date | string | null
+  estimatedTime?: number | null
+  actualTime?: number | null
+  completedAt?: Date | string | null
+  authorId: number
+  projectId: number
+  parentTaskId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignees?: Prisma.UserUncheckedCreateNestedManyWithoutAssignedTasksInput
+  subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
+  dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
+  dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
+  tags?: Prisma.TagOnEntityUncheckedCreateNestedManyWithoutTaskInput
+}
+
+export type TaskCreateOrConnectWithoutDocsInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutDocsInput, Prisma.TaskUncheckedCreateWithoutDocsInput>
+}
+
+export type TaskUpsertWithoutDocsInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutDocsInput, Prisma.TaskUncheckedUpdateWithoutDocsInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutDocsInput, Prisma.TaskUncheckedCreateWithoutDocsInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutDocsInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutDocsInput, Prisma.TaskUncheckedUpdateWithoutDocsInput>
+}
+
+export type TaskUpdateWithoutDocsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status
+  priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actualTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+  assignees?: Prisma.UserUpdateManyWithoutAssignedTasksNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
+  parentTask?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
+  subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
+  dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
+  dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
+  tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutDocsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status
+  priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actualTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.IntFieldUpdateOperationsInput | number
+  parentTaskId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignees?: Prisma.UserUncheckedUpdateManyWithoutAssignedTasksNestedInput
+  subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
+  dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
+  dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
 }
 
@@ -1804,6 +1969,7 @@ export type TaskCreateWithoutTagsInput = {
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyCreateNestedManyWithoutToInput
+  docs?: Prisma.DocCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
 }
@@ -1828,6 +1994,7 @@ export type TaskUncheckedCreateWithoutTagsInput = {
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   dependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromInput
   dependents?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToInput
+  docs?: Prisma.DocUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
 }
@@ -1867,6 +2034,7 @@ export type TaskUpdateWithoutTagsInput = {
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
 }
@@ -1891,6 +2059,7 @@ export type TaskUncheckedUpdateWithoutTagsInput = {
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
 }
@@ -1930,6 +2099,7 @@ export type TaskUpdateWithoutAssigneesInput = {
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
@@ -1954,6 +2124,7 @@ export type TaskUncheckedUpdateWithoutAssigneesInput = {
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
@@ -1995,6 +2166,7 @@ export type TaskUpdateWithoutAuthorInput = {
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
@@ -2019,6 +2191,7 @@ export type TaskUncheckedUpdateWithoutAuthorInput = {
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
@@ -2076,6 +2249,7 @@ export type TaskUpdateWithoutProjectInput = {
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
@@ -2100,6 +2274,7 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
@@ -2157,6 +2332,7 @@ export type TaskUpdateWithoutParentTaskInput = {
   subtasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUpdateManyWithoutTaskNestedInput
@@ -2181,6 +2357,7 @@ export type TaskUncheckedUpdateWithoutParentTaskInput = {
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   dependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromNestedInput
   dependents?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToNestedInput
+  docs?: Prisma.DocUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   tags?: Prisma.TagOnEntityUncheckedUpdateManyWithoutTaskNestedInput
@@ -2213,6 +2390,7 @@ export type TaskCountOutputType = {
   subtasks: number
   dependencies: number
   dependents: number
+  docs: number
   comments: number
   attachments: number
   tags: number
@@ -2223,6 +2401,7 @@ export type TaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   subtasks?: boolean | TaskCountOutputTypeCountSubtasksArgs
   dependencies?: boolean | TaskCountOutputTypeCountDependenciesArgs
   dependents?: boolean | TaskCountOutputTypeCountDependentsArgs
+  docs?: boolean | TaskCountOutputTypeCountDocsArgs
   comments?: boolean | TaskCountOutputTypeCountCommentsArgs
   attachments?: boolean | TaskCountOutputTypeCountAttachmentsArgs
   tags?: boolean | TaskCountOutputTypeCountTagsArgs
@@ -2264,6 +2443,13 @@ export type TaskCountOutputTypeCountDependenciesArgs<ExtArgs extends runtime.Typ
  */
 export type TaskCountOutputTypeCountDependentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TaskDependencyWhereInput
+}
+
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountDocsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocWhereInput
 }
 
 /**
@@ -2311,6 +2497,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   subtasks?: boolean | Prisma.Task$subtasksArgs<ExtArgs>
   dependencies?: boolean | Prisma.Task$dependenciesArgs<ExtArgs>
   dependents?: boolean | Prisma.Task$dependentsArgs<ExtArgs>
+  docs?: boolean | Prisma.Task$docsArgs<ExtArgs>
   comments?: boolean | Prisma.Task$commentsArgs<ExtArgs>
   attachments?: boolean | Prisma.Task$attachmentsArgs<ExtArgs>
   tags?: boolean | Prisma.Task$tagsArgs<ExtArgs>
@@ -2386,6 +2573,7 @@ export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   subtasks?: boolean | Prisma.Task$subtasksArgs<ExtArgs>
   dependencies?: boolean | Prisma.Task$dependenciesArgs<ExtArgs>
   dependents?: boolean | Prisma.Task$dependentsArgs<ExtArgs>
+  docs?: boolean | Prisma.Task$docsArgs<ExtArgs>
   comments?: boolean | Prisma.Task$commentsArgs<ExtArgs>
   attachments?: boolean | Prisma.Task$attachmentsArgs<ExtArgs>
   tags?: boolean | Prisma.Task$tagsArgs<ExtArgs>
@@ -2412,6 +2600,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     subtasks: Prisma.$TaskPayload<ExtArgs>[]
     dependencies: Prisma.$TaskDependencyPayload<ExtArgs>[]
     dependents: Prisma.$TaskDependencyPayload<ExtArgs>[]
+    docs: Prisma.$DocPayload<ExtArgs>[]
     comments: Prisma.$CommentPayload<ExtArgs>[]
     attachments: Prisma.$AttachmentPayload<ExtArgs>[]
     tags: Prisma.$TagOnEntityPayload<ExtArgs>[]
@@ -2833,6 +3022,7 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   subtasks<T extends Prisma.Task$subtasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$subtasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dependencies<T extends Prisma.Task$dependenciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$dependenciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dependents<T extends Prisma.Task$dependentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$dependentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  docs<T extends Prisma.Task$docsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$docsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.Task$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attachments<T extends Prisma.Task$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tags<T extends Prisma.Task$tagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$tagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TagOnEntityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3388,6 +3578,30 @@ export type Task$dependentsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.TaskDependencyScalarFieldEnum | Prisma.TaskDependencyScalarFieldEnum[]
+}
+
+/**
+ * Task.docs
+ */
+export type Task$docsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Doc
+   */
+  select?: Prisma.DocSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Doc
+   */
+  omit?: Prisma.DocOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocInclude<ExtArgs> | null
+  where?: Prisma.DocWhereInput
+  orderBy?: Prisma.DocOrderByWithRelationInput | Prisma.DocOrderByWithRelationInput[]
+  cursor?: Prisma.DocWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocScalarFieldEnum | Prisma.DocScalarFieldEnum[]
 }
 
 /**

@@ -8,6 +8,8 @@ export const createDocSchema = z.object({
   status: z.enum(DocStatus).default(DocStatus.draft),
   category: z.string().optional(),
   teamspaceId: z.number().int(),
+  projectId: z.number().int().nullable().optional(),
+  taskId: z.number().int().nullable().optional(),
 })
 
 export const updateDocSchema = createDocSchema.partial().omit({ teamspaceId: true })

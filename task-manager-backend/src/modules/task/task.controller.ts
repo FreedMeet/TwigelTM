@@ -22,6 +22,19 @@ export async function getTasksOfProject(
     reply.send(tasks)
 }
 
+export async function getTasksOfTeamspace(
+    req: FastifyRequest<{ Params: { teamspaceId: string } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+    const teamspaceId = Number(req.params.teamspaceId)
+    if (isNaN(teamspaceId)) {
+        return reply.status(400).send({ error: 'Invalid teamspaceId' })
+    }
+    const tasks = await service.getTasksByTeamspace(prisma, teamspaceId)
+    reply.send(tasks)
+}
+
 export async function getTaskById(
     req: FastifyRequest<{ Params: { taskId: string } }>,
     reply: FastifyReply

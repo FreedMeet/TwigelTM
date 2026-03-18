@@ -8,13 +8,15 @@ export const createProjectSchema = z.object({
   priority: z.enum(Priority).default(Priority.low),
   startDate: z.iso.datetime().optional(),
   endDate: z.iso.datetime().optional(),
-  budget: z.number().positive().optional(),
-  progress: z.number().min(0).max(100).default(0),
   category: z.string().optional(),
   teamspaceId: z.number().int(),
 })
 
-export const updateProjectSchema = createProjectSchema.partial().omit({ teamspaceId: true })
+export const updateProjectSchema = createProjectSchema.partial().omit({ teamspaceId: true }).extend({
+  status: z.enum(Status).optional(),
+  priority: z.enum(Priority).optional(),
+})
+
 
 export type CreateProjectDto = z.infer<typeof createProjectSchema>
 export type UpdateProjectDto = z.infer<typeof updateProjectSchema>

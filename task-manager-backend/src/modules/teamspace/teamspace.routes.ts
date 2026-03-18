@@ -6,6 +6,7 @@ import docsRoutes from "../doc/doc.routes";
 import meetingsRoutes from "../meetings/meetings.routes";
 import membersRoutes from "../members/members.routes";
 import { invitationPrivateRoutes } from "../invitation/invitation.routes";
+import { getTasksOfTeamspace } from "../task/task.controller";
 
 export default async function teamspaceRoutes(app: FastifyInstance) {
 
@@ -21,6 +22,7 @@ export default async function teamspaceRoutes(app: FastifyInstance) {
         protectedRoutes.delete('/:teamspaceId', controller.deleteTeamspace)
 
         protectedRoutes.register(projectRoutes, { prefix: '/:teamspaceId/projects' })
+        protectedRoutes.get('/:teamspaceId/tasks', getTasksOfTeamspace)
         protectedRoutes.register(docsRoutes, { prefix: '/:teamspaceId/docs' })
         protectedRoutes.register(meetingsRoutes, { prefix: '/:teamspaceId/meetings' })
         protectedRoutes.register(membersRoutes, { prefix: '/:teamspaceId/members' })

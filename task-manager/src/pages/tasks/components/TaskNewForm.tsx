@@ -7,6 +7,7 @@ import { useProjectsStore } from "../../../stores/projectsStore.ts"
 import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
 import type { Priority, Status } from "@shared/types/enums.ts"
 import type { CreateTaskDto } from "@shared/schemas/task.schemas.ts"
+import { getPriorityConfig, getStatusConfig } from "src/utils/utilities.tsx"
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
@@ -18,7 +19,7 @@ type Props = {
 }
 
 export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
-    const { createTask, loading, tasks } = useTasksStore()
+    const { createTask, loading, tasksByProject } = useTasksStore()
     const { currentTeamspaceId } = useTeamspacesStore()
     const { projects } = useProjectsStore()
 
@@ -35,6 +36,7 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
     })
 
     const resolvedProjectId = projectId ?? (selectedProjectId !== '' ? selectedProjectId : null)
+    const projectTasks = resolvedProjectId ? (tasksByProject[resolvedProjectId] ?? []) : []
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -60,16 +62,17 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
 
     return (
         <div className="twg-project-form">
-            <form id="create-task-form" onSubmit={handleSubmit} className="twg-slide-panel-form">
+            <form id="create-task-form" onSubmit={handleSubmit}>
                 <div className="twg-form-section">
 
-                    <h3 className="twg-form-section-title">New Task</h3>
-
                     {!projectId && (
-                        <EditableField label="Project *">
+                        <EditableField label="Project *" icon="folder">
                             <select
                                 value={selectedProjectId}
-                                onChange={e => setSelectedProjectId(Number(e.target.value))}
+                                onChange={e => {
+                                    setSelectedProjectId(Number(e.target.value))
+                                    setFormData(p => ({ ...p, parentTaskId: '' }))
+                                }}
                                 className="twg-form-select"
                                 required
                             >
@@ -81,7 +84,7 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                         </EditableField>
                     )}
 
-                    <EditableField label="Name *">
+                    <EditableField label="Name *" icon="text">
                         <input
                             type="text"
                             value={formData.name}
@@ -91,7 +94,7 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                         />
                     </EditableField>
 
-                    <EditableField label="Description">
+                    <EditableField label="Description" icon="file-text">
                         <textarea
                             value={formData.description}
                             onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
@@ -101,33 +104,33 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                     </EditableField>
 
                     <div className="twg-form-row twg-gap-4">
-                        <EditableField label="Status">
+                        <EditableField label="Status" icon="activity">
                             <select
                                 value={formData.status}
-                                onChange={e => setFormData(p => ({ ...p, status: e.target.value as Status }))}
-                                className="twg-form-select"
+                                onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value as Status }))}
+                                className={`twg-form-select ${getStatusConfig(formData.status).color}`}
                             >
                                 {STATUS_OPTIONS.map(s => (
-                                    <option key={s} value={s}>{s}</option>
+                                    <option key={s} value={s}>{getStatusConfig(s).label}</option>
                                 ))}
                             </select>
                         </EditableField>
 
-                        <EditableField label="Priority">
+                        <EditableField label="Priority" icon="signal">
                             <select
                                 value={formData.priority}
-                                onChange={e => setFormData(p => ({ ...p, priority: e.target.value as Priority }))}
-                                className="twg-form-select"
+                                onChange={(e) => setFormData((p) => ({ ...p, priority: e.target.value as Priority }))}
+                                className={`twg-form-select ${getPriorityConfig(formData.priority).color}`}
                             >
                                 {PRIORITY_OPTIONS.map(p => (
-                                    <option key={p} value={p}>{p}</option>
+                                    <option key={p} value={p}>{getPriorityConfig(p).label}</option>
                                 ))}
                             </select>
                         </EditableField>
                     </div>
 
                     <div className="twg-form-row twg-gap-4">
-                        <EditableField label="Due Date">
+                        <EditableField label="Due Date" icon="calendar-x">
                             <input
                                 type="datetime-local"
                                 value={formData.dueDate}
@@ -136,7 +139,7 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                             />
                         </EditableField>
 
-                        <EditableField label="Estimated Time (h)">
+                        <EditableField label="Estimated Time (h)" icon="timer">
                             <input
                                 type="number"
                                 min={0}
@@ -148,15 +151,15 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                         </EditableField>
                     </div>
 
-                    {tasks.length > 0 && (
-                        <EditableField label="Parent Task">
+                    {projectTasks.length > 0 && (
+                        <EditableField label="Parent Task" icon="folder">
                             <select
                                 value={formData.parentTaskId}
                                 onChange={e => setFormData(p => ({ ...p, parentTaskId: e.target.value }))}
                                 className="twg-form-select"
                             >
                                 <option value="">— No parent —</option>
-                                {tasks.map(task => (
+                                {projectTasks.map(task => (
                                     <option key={task.id} value={task.id}>
                                         #{task.id} {task.name}
                                     </option>

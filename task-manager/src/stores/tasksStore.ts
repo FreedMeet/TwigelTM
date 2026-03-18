@@ -15,7 +15,9 @@ interface TasksState {
     error: string | null
 
     fetchTasks: (teamspaceId: number, projectId: number) => Promise<void>
+    fetchAllTasks: (teamspaceId: number) => Promise<void>
     fetchTaskById: (teamspaceId: number, projectId: number, taskId: number) => Promise<void>
+    refreshTask: (teamspaceId: number, projectId: number, taskId: number) => Promise<void>
     createTask: (teamspaceId: number, projectId: number,
         dto: CreateTaskDto) => Promise<Task | null>
     updateTask: (teamspaceId: number, projectId: number,
@@ -60,6 +62,49 @@ export const useTasksStore = create<TasksState>()(
 
                 set({ error: errorMessage, loading: false })
             }
+        },
+
+        fetchAllTasks: async (teamspaceId: number) => {
+            set({ loading: true, error: null })
+            try {
+                const data = await tasksApi.getAllByTeamspace(teamspaceId)
+                const map = data.reduce<Record<number, Task>>((acc, task) => {
+                    acc[task.id] = task
+                    return acc
+                }, {})
+                set({
+                    tasks: data,
+                    tasksByProject: data.reduce<Record<number, Task[]>>((acc, task) => {
+                        if (task.projectId) {
+                            acc[task.projectId] = [...(acc[task.projectId] ?? []), task]
+                        }
+                        return acc
+                    }, {}),
+                    tasksMap: map,
+                    loading: false
+                })
+            } catch (err) {
+                const errorMessage = err instanceof ApiException
+                    ? err.message
+                    : 'Failed to load tasks'
+                set({ error: errorMessage, loading: false })
+            }
+        },
+
+        refreshTask: async (teamspaceId: number, projectId: number, taskId: number) => {
+            try {
+                const task = await tasksApi.getById(teamspaceId, projectId, taskId)
+                set(state => ({
+                    currentTask: state.currentTask?.id === taskId ? task : state.currentTask,
+                    tasks: state.tasks.map(t => t.id === taskId ? task : t),
+                    tasksByProject: {
+                        ...state.tasksByProject,
+                        [projectId]: (state.tasksByProject[projectId] ?? [])
+                            .map(t => t.id === taskId ? task : t),
+                    },
+                    tasksMap: { ...state.tasksMap, [task.id]: task },
+                }))
+            } catch (err) { }
         },
 
         fetchTaskById: async (teamspaceId, projectId, taskId) => {

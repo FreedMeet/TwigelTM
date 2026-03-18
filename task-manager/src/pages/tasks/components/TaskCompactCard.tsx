@@ -161,9 +161,6 @@ export const ProjectTaskCompact: FC<Props> = ({
 
         {/* Кнопки */}
         <div className="twg-task-row-actions" onClick={(e) => e.stopPropagation()}>
-          <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={() => onViewTask(task)} title="Просмотр">
-            <Eye size={13} />
-          </button>
           <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={() => onDeleteTask(task)} title="Удалить">
             <Trash2 size={13} />
           </button>

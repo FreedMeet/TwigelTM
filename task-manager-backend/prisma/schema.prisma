@@ -98,7 +98,6 @@ model User {
   bio      String?
 
   passwordHash String
-
   isActive      Boolean @default(true)
   emailVerified Boolean @default(false)
 
@@ -195,8 +194,6 @@ model Project {
   priority    Priority  @default(low)
   startDate   DateTime?
   endDate     DateTime?
-  budget      Float?
-  progress    Int       @default(0)
   category    String?
 
   managerId Int?
@@ -204,6 +201,7 @@ model Project {
 
   members ProjectMember[] @relation("ProjectMembers")
 
+  docs        Doc[]         @relation("ProjectDocs")
   tasks       Task[]
   comments    Comment[]     @relation("ProjectComments")
   attachments Attachment[]  @relation("ProjectAttachments")
@@ -265,6 +263,7 @@ model Task {
   dependencies TaskDependency[] @relation("FromTask")
   dependents   TaskDependency[] @relation("ToTask")
 
+  docs        Doc[]         @relation("TaskDocs")
   comments    Comment[]     @relation("TaskComments")
   attachments Attachment[]  @relation("TaskAttachments")
   tags        TagOnEntity[]
@@ -368,7 +367,15 @@ model Doc {
 
   teamspaceId Int
   teamspace   Teamspace @relation("TeamspaceDocs", fields: [teamspaceId], references: [id], onDelete: Cascade)
+  
+  projectId Int?
+  project   Project? @relation("ProjectDocs", fields: [projectId], references: [id], onDelete: SetNull)
 
+  taskId Int?
+  task   Task? @relation("TaskDocs", fields: [taskId], references: [id], onDelete: SetNull)
+  
+  @@index([projectId])
+  @@index([taskId])
   @@index([authorId])
   @@index([teamspaceId])
   @@index([status])

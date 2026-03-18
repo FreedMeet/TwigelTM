@@ -3,17 +3,23 @@ import type { ReactNode } from "react";
 export type ActivityType = 'project_created' | 'task_completed' | 'meeting_scheduled' | 'document_updated' | 'comment_added';
 
 export interface DashboardStats {
-    totalProjects: number;
-    activeProjects: number;
-    completedProjects: number;
-    completedTasks: number;
-    pendingTasks: number;
-    teamMembers: number;
-    upcomingMeetings: number;
-    totalDocuments: number;
-    draftDocuments: number;
-    publishedDocuments: number;
-    recentActivity: ActivityItem[];
+    // Projects
+    totalProjects: number
+    activeProjects: number
+    overdueProjects: number
+
+    // Tasks
+    inProgressTasks: number
+    overdueTasks: number
+
+    // Team
+    teamMembers: number
+    upcomingMeetings: number
+
+    // Documents
+    totalDocuments: number
+    draftDocuments: number
+    recentlyUpdatedDocuments: number
 }
 
 export interface ActivityItem {

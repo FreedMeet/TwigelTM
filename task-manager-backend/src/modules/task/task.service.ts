@@ -22,6 +22,9 @@ const taskInclude = {
             from: { select: { id: true, name: true, status: true } }
         }
     },
+    docs: {
+        include: { tags: { include: { tag: true } }, author: true }
+    },
     _count: {
         select: { comments: true, attachments: true }
     }
@@ -32,6 +35,13 @@ export function getTasks(prisma: PrismaClient, projectId: number) {
         where: { projectId },
         include: taskInclude
 
+    })
+}
+
+export function getTasksByTeamspace(prisma: PrismaClient, teamspaceId: number) {
+    return prisma.task.findMany({
+        where: { project: { teamspaceId } },
+        include: taskInclude
     })
 }
 

@@ -44,6 +44,8 @@ export async function updateDoc(prisma: PrismaClient, id: number, data: UpdateDo
             ...(data.type !== undefined && { type: data.type }),
             ...(data.status !== undefined && { status: data.status }),
             ...(data.category !== undefined && { category: data.category }),
+            ...(data.projectId !== undefined && { projectId: data.projectId }),
+            ...(data.taskId !== undefined && { taskId: data.taskId }),
         },
         include: docInclude
     })

@@ -1,3 +1,95 @@
+/* Pending invitations list */
+.twg-teamspace-info-members {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.twg-member-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    min-height: 32px;
+    transition: background 80ms ease;
+}
+
+.twg-member-row:hover {
+    background: var(--twg-bg-hover, rgba(55, 53, 47, 0.06));
+}
+
+.twg-member-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.twg-member-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--twg-bg-secondary, rgba(55, 53, 47, 0.08));
+    color: var(--twg-text-secondary, rgba(55, 53, 47, 0.65));
+    flex-shrink: 0;
+}
+
+.twg-member-name {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--twg-text-primary, rgb(55, 53, 47));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.twg-member-role {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--twg-text-secondary, rgba(55, 53, 47, 0.65));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.twg-btn-ghost.twg-btn-sm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--twg-text-secondary, rgba(55, 53, 47, 0.45));
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 80ms ease, color 80ms ease, opacity 80ms ease;
+}
+
+.twg-member-row .twg-btn-ghost.twg-btn-sm {
+    opacity: 0;
+}
+
+.twg-member-row:hover .twg-btn-ghost.twg-btn-sm {
+    opacity: 1;
+}
+
+.twg-btn-ghost.twg-btn-sm:hover {
+    background: var(--twg-bg-hover, rgba(55, 53, 47, 0.08));
+    color: var(--twg-text-primary, rgb(55, 53, 47));
+}
+
+.twg-btn-ghost.twg-btn-sm:active {
+    background: var(--twg-bg-active, rgba(55, 53, 47, 0.14));
+}
+
 /* ===== LAYOUT COMPONENTS ===== */
 
 .twg-member-role-wrapper {
@@ -320,6 +412,13 @@
     font-size: 16px;
     padding: 2px 4px;
     border-radius: 4px;
+    position: relative
+}
+
+.twg-absolute-icon {
+    position: absolute;
+    top: -25px;
+    right: 25px;
 }
 
 /* Sidebar */
@@ -485,4 +584,3 @@
     margin: 0 auto;
     width: 100%;
 }
-

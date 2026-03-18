@@ -1,0 +1,93 @@
+.twg-linked-doc-item {
+  display: flex;
+  align-items: center;
+  gap: var(--twg-space-2);
+  padding: var(--twg-space-2) var(--twg-space-3);
+  border-radius: var(--twg-radius-md);
+  font-size: var(--twg-font-size-sm);
+  color: var(--twg-text-primary);
+  transition: background 0.15s;
+}
+
+.twg-linked-doc-item:hover {
+  background: var(--twg-bg-hover);
+}
+
+.twg-linked-doc-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.twg-unlink-btn {
+  color: var(--twg-text-tertiary);
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.twg-linked-doc-item:hover .twg-unlink-btn {
+  opacity: 1;
+}
+
+.twg-unlink-btn:hover {
+  color: var(--twg-danger);
+}
+
+.twg-linked-doc-search {
+  position: relative;
+  margin-bottom: var(--twg-space-2);
+  z-index: 50;
+}
+
+.twg-linked-doc-suggestions {
+  position: absolute;
+  top: calc(100% + var(--twg-space-1));
+  left: 0;
+  right: 0;
+  background: var(--twg-bg);
+  border: 1px solid var(--twg-border);
+  border-radius: var(--twg-radius-md);
+  box-shadow: var(--twg-shadow-md);
+  z-index: 50;
+  overflow-y: auto;
+  max-height: 200px;
+}
+
+.twg-linked-doc-suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: var(--twg-space-2);
+  padding: var(--twg-space-2) var(--twg-space-3);
+  font-size: var(--twg-font-size-sm);
+  color: var(--twg-text-primary);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.twg-linked-doc-suggestion-item:hover {
+  background: var(--twg-bg-hover);
+}
+
+.twg-linked-doc-add-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--twg-space-2);
+  padding: var(--twg-space-2) var(--twg-space-3);
+  margin-top: var(--twg-space-2);
+  font-size: var(--twg-font-size-sm);
+  color: var(--twg-text-tertiary);
+  background: none;
+  border: none;
+  border-radius: var(--twg-radius-md);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  width: 100%;
+  text-align: left;
+}
+
+.twg-linked-doc-add-btn:hover {
+  background: var(--twg-bg-hover);
+  color: var(--twg-text-primary);
+}
