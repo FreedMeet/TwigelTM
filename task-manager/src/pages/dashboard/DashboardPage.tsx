@@ -33,20 +33,18 @@ export const DashboardPage = () => {
     const fetchMembers = useMembersStore(state => state.fetchMembers)
     const fetchMeetings = useMeetingsStore(state => state.fetchMeetings)
 
-    const { currentTeamspaceId } = useTeamspacesStore();
+    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
     const { theme } = useTheme();
     const { viewMode, setViewMode, openAside } = useUiStore();
 
     const [activeForm, setActiveForm] = useState<ActiveForm>(null);
 
     useEffect(() => {
-        if (currentTeamspaceId) {
-            void fetchProjects(currentTeamspaceId);
-            void fetchDocs(currentTeamspaceId);
-            void fetchAllTasks(currentTeamspaceId)
-            void fetchMembers(currentTeamspaceId)
-            void fetchMeetings(currentTeamspaceId)
-        }
+        void fetchProjects(currentTeamspaceId);
+        void fetchDocs(currentTeamspaceId);
+        void fetchAllTasks(currentTeamspaceId)
+        void fetchMembers(currentTeamspaceId)
+        void fetchMeetings(currentTeamspaceId)
     }, [currentTeamspaceId]);
 
     useEffect(() => {
@@ -92,7 +90,6 @@ export const DashboardPage = () => {
                 <DocNewForm
                     onClose={closeHandler}
                     onSuccess={() => onSuccessHandler('/docs')}
-                    theme={theme}
                 />
             );
         } else if (activeForm === 'meeting') {
@@ -172,7 +169,7 @@ export const DashboardPage = () => {
                         <TaskNewForm onClose={closeHandler} onSuccess={closeHandler} />
                     )}
                     {activeForm === 'doc' && (
-                        <DocNewForm onClose={closeHandler} onSuccess={closeHandler} theme={theme} />
+                        <DocNewForm onClose={closeHandler} onSuccess={closeHandler} />
                     )}
                     {activeForm === 'meeting' && (
                         <MeetingNewForm onClose={closeHandler} onSuccess={closeHandler} />

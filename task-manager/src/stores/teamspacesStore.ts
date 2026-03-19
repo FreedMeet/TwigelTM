@@ -16,11 +16,11 @@ interface TeamspacesState {
     fetchTeamspaces: () => Promise<void>
     fetchTeamspaceById: (teamspaceId: number) => Promise<void>
     createTeamspace: (dto: CreateTeamspaceDto) => Promise<Teamspace | null>
-    updateTeamspace: (teamspaceId: number,
-        dto: UpdateTeamspaceDto) => Promise<Teamspace | null>
+    updateTeamspace: (teamspaceId: number, dto: UpdateTeamspaceDto) => Promise<Teamspace | null>
     deleteTeamspace: (teamspaceId: number) => Promise<boolean>
 
-    setCurrentTeamspaceId: (id: number | null) => void
+    setCurrentTeamspaceId: (id: number) => void
+    getCurrentTeamspaceId: () => number
     getCurrentTeamspace: () => Teamspace | undefined
 }
 
@@ -48,7 +48,15 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                             return acc
                         }, {})
 
-                        set({ teamspaces: data, teamspacesMap: map, loading: false })
+                        set(state => ({
+                            teamspaces: data,
+                            teamspacesMap: map,
+                            loading: false,
+                            currentTeamspaceId:
+                                state.currentTeamspaceId && map[state.currentTeamspaceId]
+                                    ? state.currentTeamspaceId
+                                    : data[0].id,
+                        }))
                     } catch (err) {
                         const errorMessage = err instanceof ApiException
                             ? err.message
@@ -116,7 +124,9 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                         const teamspace = await teamspacesApi.update(teamspaceId, dto)
 
                         set(state => ({
-                            teamspaces: state.teamspaces.map(ts => ts.id === teamspaceId ? teamspace : ts),
+                            teamspaces: state.teamspaces.map(ts =>
+                                ts.id === teamspaceId ? teamspace : ts
+                            ),
                             teamspacesMap: { ...state.teamspacesMap, [teamspace.id]: teamspace },
                             loading: false,
                         }))
@@ -139,7 +149,9 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                         await teamspacesApi.delete(teamspaceId)
 
                         set(state => {
-                            const newTeamspaces = state.teamspaces.filter(ts => ts.id !== teamspaceId)
+                            const newTeamspaces = state.teamspaces.filter(
+                                ts => ts.id !== teamspaceId
+                            )
                             // eslint-disable-next-line @typescript-eslint/no-unused-vars
                             const { [teamspaceId]: _, ...newMap } = state.teamspacesMap
 
@@ -147,7 +159,7 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                                 teamspaces: newTeamspaces,
                                 teamspacesMap: newMap,
                                 currentTeamspaceId: state.currentTeamspaceId === teamspaceId
-                                    ? newTeamspaces[0]?.id ?? null
+                                    ? newTeamspaces[0].id
                                     : state.currentTeamspaceId,
                                 loading: false,
                             }
@@ -164,7 +176,13 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                     }
                 },
 
-                setCurrentTeamspaceId: (id) => set({ currentTeamspaceId: id }),
+                setCurrentTeamspaceId: (id: number) => set({ currentTeamspaceId: id }),
+
+                getCurrentTeamspaceId: () => {
+                    const id = get().currentTeamspaceId
+                    if (id === null) throw new Error('currentTeamspaceId accessed before fetch')
+                    return id
+                },
 
                 getCurrentTeamspace: () => {
                     const { currentTeamspaceId, teamspacesMap } = get()

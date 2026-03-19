@@ -789,12 +789,10 @@ export type UserCreateNestedOneWithoutManagedProjectsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
-export type UserUpdateOneWithoutManagedProjectsNestedInput = {
+export type UserUpdateOneRequiredWithoutManagedProjectsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutManagedProjectsInput, Prisma.UserUncheckedCreateWithoutManagedProjectsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagedProjectsInput
   upsert?: Prisma.UserUpsertWithoutManagedProjectsInput
-  disconnect?: Prisma.UserWhereInput | boolean
-  delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManagedProjectsInput, Prisma.UserUpdateWithoutManagedProjectsInput>, Prisma.UserUncheckedUpdateWithoutManagedProjectsInput>
 }

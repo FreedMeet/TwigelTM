@@ -19,7 +19,11 @@ export const createMeetingSchema = z.object({
   participantIds: z.array(z.number().int()).optional(),
 })
 
-export const updateMeetingSchema = createMeetingSchema.partial().omit({ teamspaceId: true })
+export const updateMeetingSchema = createMeetingSchema.partial().omit({ teamspaceId: true }).extend({
+  status: z.enum(MeetingStatus).optional(),
+  type: z.enum(MeetingType).optional(),
+})
+
 
 export type CreateMeetingDto = z.infer<typeof createMeetingSchema>
 export type UpdateMeetingDto = z.infer<typeof updateMeetingSchema>

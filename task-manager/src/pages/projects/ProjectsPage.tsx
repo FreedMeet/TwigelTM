@@ -58,14 +58,12 @@ export const ProjectsPage = () => {
     }, [showCreateModal, setViewingProjectId]);
 
     useEffect(() => {
-        if (showCreateModal) {
+        if (showCreateModal || !asideProject) {
             openAside("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
             return;
         }
-        if (!asideProject) return;
         openAside(asideProject.name, <ProjectView project={asideProject} />);
     }, [asideProject, openAside, showCreateModal, viewProjectEvent]);
-
 
     const deleteProjectEvent = (project: Project) => {
         if (currentTeamspaceId) {

@@ -13,7 +13,7 @@ import { DocNewForm } from "./components/DocNewForm.tsx";
 import { useTheme } from "../../contexts/Theme/ThemeContext.tsx";
 import { useUiStore } from "../../stores/uiStore.ts";
 import type { DocStatus } from "@shared/types/enums.ts";
-import type { DocWithDetails as Doc } from "@shared/types/models.ts";
+import type { Doc } from "@shared/types/models.ts";
 
 
 export const DocsPage = () => {
@@ -56,11 +56,10 @@ export const DocsPage = () => {
     }, [showCreateModal, setViewingDocId]);
 
     useEffect(() => {
-        if (showCreateModal) {
-            openAside("New Doc", <DocNewForm theme={theme} onSuccess={viewDocEvent} />);
+        if (showCreateModal || !asideDoc) {
+            openAside("New Doc", <DocNewForm onSuccess={viewDocEvent} />);
             return;
         }
-        if (!asideDoc) return;
         openAside(asideDoc.title, <DocViewForm doc={asideDoc} theme={theme} />);
     }, [asideDoc, openAside, showCreateModal, viewDocEvent]);
 
@@ -104,7 +103,6 @@ export const DocsPage = () => {
                         <DocNewForm
                             onClose={closeHandler}
                             onSuccess={closeHandler}
-                            theme={theme}
                         />
                     )}
 

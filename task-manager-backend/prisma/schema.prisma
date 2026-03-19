@@ -196,8 +196,8 @@ model Project {
   endDate     DateTime?
   category    String?
 
-  managerId Int?
-  manager   User? @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
+  managerId Int
+  manager   User @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
 
   members ProjectMember[] @relation("ProjectMembers")
 

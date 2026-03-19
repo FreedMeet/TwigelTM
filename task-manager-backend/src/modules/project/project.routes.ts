@@ -11,6 +11,10 @@ export default async function projectRoutes(app: FastifyInstance) {
     app.patch('/:projectId', controller.updateProject)
     app.delete('/:projectId', controller.deleteProject)
 
+    app.post('/:projectId/members', controller.addProjectMember)
+    app.delete('/:projectId/members/:userId', controller.deleteProjectMember)
+    app.patch('/:projectId/members/:userId', controller.updateProjectMember)
+
     app.register(taskRoutes, {
         prefix: '/:projectId/tasks',
     })

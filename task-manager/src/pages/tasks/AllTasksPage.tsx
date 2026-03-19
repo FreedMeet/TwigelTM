@@ -99,13 +99,12 @@ export const AllTasksPage = () => {
     }, [showCreateModal])
 
     useEffect(() => {
-        if (showCreateModal) {
-            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} />)
-            return
+        if (showCreateModal || !asideTask) {
+            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} />);
+            return;
         }
-        if (!asideTask) return
-        openAside(asideTask.name, <TaskDetail task={asideTask} />)
-    }, [asideTask, openAside, showCreateModal, viewTaskEvent])
+        openAside(asideTask.name, <TaskDetail task={asideTask} />);
+    }, [asideTask, openAside, showCreateModal, viewTaskEvent]);
 
     const onDeleteTask = useCallback((task: Task) => {
         if (!currentTeamspaceId) return

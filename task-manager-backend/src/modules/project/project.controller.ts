@@ -1,6 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify'
 import * as service from './project.service'
 import { createProjectSchema, updateProjectSchema } from "@shared/schemas/project.schemas";
+import { addProjectMemberSchema, updateProjectMemberSchema } from "@shared/schemas/projectMember.schemas"
+import { MembershipStatus } from '@shared/types/enums';
 
 export async function getProjects(
     req: FastifyRequest<{ Params: { teamspaceId: string } }>,
@@ -80,3 +82,50 @@ export async function deleteProject(
     return reply.status(204).send()
 }
 
+export async function addProjectMember(
+    req: FastifyRequest<{ Params: { projectId: string }; Body: { userId: number; status?: MembershipStatus } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+    const projectId = parseInt(req.params.projectId, 10)
+    if (isNaN(projectId)) {
+        return reply.status(400).send({ error: 'Invalid projectId' })
+    }
+
+    const body = addProjectMemberSchema.parse(req.body)
+    const member = await service.addProjectMember(prisma, projectId, body)
+    return reply.status(201).send(member)
+}
+
+export async function deleteProjectMember(
+    req: FastifyRequest<{ Params: { projectId: string; userId: string } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+    const projectId = parseInt(req.params.projectId, 10)
+    const userId = parseInt(req.params.userId, 10)
+
+    if (isNaN(projectId) || isNaN(userId)) {
+        return reply.status(400).send({ error: 'Invalid projectId or userId' })
+    }
+
+    await service.deleteProjectMember(prisma, projectId, userId)
+    return reply.status(204).send()
+}
+
+export async function updateProjectMember(
+    req: FastifyRequest<{ Params: { projectId: string; userId: string }; Body: { status: MembershipStatus } }>,
+    reply: FastifyReply
+) {
+    const prisma = req.server.prisma
+    const projectId = parseInt(req.params.projectId, 10)
+    const userId = parseInt(req.params.userId, 10)
+
+    if (isNaN(projectId) || isNaN(userId)) {
+        return reply.status(400).send({ error: 'Invalid projectId or userId' })
+    }
+
+    const body = updateProjectMemberSchema.parse(req.body)
+    const member = await service.updateProjectMember(prisma, projectId, userId, body)
+    return reply.status(200).send(member)
+}

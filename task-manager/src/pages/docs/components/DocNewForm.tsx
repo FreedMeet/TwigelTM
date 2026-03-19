@@ -2,12 +2,10 @@ import React, { type FC, useState } from "react";
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useDocsStore } from "../../../stores/docsStore.ts";
 import { EditableField } from "../../../components/FieldWrapper.tsx";
-import MDEditor from "@uiw/react-md-editor";
 import {
     getDocStatusConfig,
     getDocTypeConfig
 } from "../../../utils/utilities.tsx";
-import type { Theme } from "../../../contexts/Theme/theme.utils.ts";
 import type { DocWithDetails as Doc } from "@shared/types/models.ts";
 import type { DocStatus, DocType } from "@shared/types/enums.ts";
 import type { CreateDocDto } from "@shared/schemas/doc.schemas.ts";
@@ -15,10 +13,9 @@ import type { CreateDocDto } from "@shared/schemas/doc.schemas.ts";
 interface DocNewFormProps {
     onClose?: () => void;
     onSuccess?: (doc: Doc) => void;
-    theme: Theme
 }
 
-export const DocNewForm: FC<DocNewFormProps> = ({ onClose, onSuccess, theme }) => {
+export const DocNewForm: FC<DocNewFormProps> = ({ onClose, onSuccess }) => {
     const TYPE_OPTIONS: DocType[] = ["page", "document", "note"];
     const STATUS_OPTIONS: DocStatus[] = ["draft", "published", "archived"];
 
@@ -125,26 +122,14 @@ export const DocNewForm: FC<DocNewFormProps> = ({ onClose, onSuccess, theme }) =
                         />
                     </EditableField>
 
-                    <EditableField label="Content *" icon="file-text">
-                        <div
-                            className="twg-doc-viewer-body"
-                            data-color-mode={theme}
-                        >
-                            <MDEditor
-                                value={formData.content}
-                                onChange={(val) =>
-                                    setFormData(d => ({
-                                        ...d,
-                                        content: val || ""
-                                    }))
-                                }
-                                preview="edit"
-                                height="100%"
-                                className="twg-editor"
-                            />
-                        </div>
+                    <EditableField label="Content" icon="file-text">
+                        <textarea
+                            value={formData.content}
+                            onChange={(e) => setFormData(d => ({ ...d, content: e.target.value }))}
+                            className="twg-form-input"
+                            rows={8}
+                        />
                     </EditableField>
-
                 </div>
 
                 <div className="twg-modal-actions">

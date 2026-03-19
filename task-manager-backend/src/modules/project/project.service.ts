@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient } from "@generated/prisma/client";
 import { CreateProjectDto, UpdateProjectDto } from "@shared/schemas/project.schemas";
+import { AddProjectMemberDto, UpdateProjectMemberDto } from "@shared/schemas/projectMember.schemas";
 
 const projectInclude = {
     tags: {
@@ -44,6 +45,12 @@ export async function createProject(prisma: PrismaClient, data: CreateProjectDto
             category: data.category ?? null,
             startDate: data.startDate ? new Date(data.startDate) : null,
             endDate: data.endDate ? new Date(data.endDate) : null,
+            members: {
+                create: {
+                    userId: managerId,
+                    status: 'active',
+                }
+            }
         },
         include: projectInclude,
     })
@@ -68,5 +75,39 @@ export async function updateProject(prisma: PrismaClient, id: number, data: Upda
 export async function deleteProject(prisma: PrismaClient, id: number) {
     return prisma.project.delete({
         where: { id },
+    })
+}
+
+export async function addProjectMember(
+    prisma: PrismaClient,
+    projectId: number,
+    data: AddProjectMemberDto
+) {
+    return prisma.projectMember.create({
+        data: { projectId, userId: data.userId, status: data.status },
+        include: { user: true },
+    })
+}
+
+export async function deleteProjectMember(
+    prisma: PrismaClient,
+    projectId: number,
+    userId: number
+) {
+    return prisma.projectMember.delete({
+        where: { projectId_userId: { projectId, userId } },
+    })
+}
+
+export async function updateProjectMember(
+    prisma: PrismaClient,
+    projectId: number,
+    userId: number,
+    data: UpdateProjectMemberDto
+) {
+    return prisma.projectMember.update({
+        where: { projectId_userId: { projectId, userId } },
+        data: { status: data.status },
+        include: { user: true },
     })
 }

@@ -68,11 +68,10 @@ export const TasksPage = () => {
     }, [projectId, currentTeamspaceId, fetchTasks, fetchProjectById])
 
     useEffect(() => {
-        if (showCreateModal) {
-            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} projectId={Number(projectId)} />);
+        if (showCreateModal || !asideTask) {
+            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} />);
             return;
         }
-        if (!asideTask) return;
         openAside(asideTask.name, <TaskDetail task={asideTask} />);
     }, [asideTask, openAside, showCreateModal, viewTaskEvent]);
 

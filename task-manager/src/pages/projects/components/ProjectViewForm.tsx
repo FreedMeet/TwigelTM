@@ -16,6 +16,7 @@ import { useProjectsStore } from "../../../stores/projectsStore.ts";
 import type { Priority, Status } from "@shared/types/enums.ts";
 import type { UpdateProjectDto } from "@shared/schemas/project.schemas.ts";
 import { LinkedDocs } from "src/components/LinkedDocs.tsx";
+import { ProjectMembers } from "src/components/ProjectMembers.tsx";
 
 interface ProjectViewProps {
     project: Project;
@@ -28,13 +29,11 @@ const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent'];
 const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
 
     const { tasks, fetchTasks } = useTasksStore();
-    const { currentTeamspaceId } = useTeamspacesStore();
+    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
     const { updateProject, refreshProject } = useProjectsStore();
 
     useEffect(() => {
-        if (currentTeamspaceId) {
-            void fetchTasks(currentTeamspaceId, project.id);
-        }
+        void fetchTasks(currentTeamspaceId, project.id);
     }, [fetchTasks, currentTeamspaceId, project]);
 
     const filteredTasks = useMemo(() => {
@@ -42,7 +41,6 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
     }, [tasks]);
 
     const handleSave = async (patch: Partial<UpdateProjectDto>) => {
-        if (!currentTeamspaceId) return;
         const updated = await updateProject(currentTeamspaceId, project.id, patch);
         if (updated) onSuccess?.(updated);
     };
@@ -146,6 +144,12 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
                     />
                 </div>
 
+                <ProjectMembers
+                    projectId={project.id}
+                    managerId={project.managerId}
+                    members={project.members}
+                    onUpdate={() => refreshProject(currentTeamspaceId, project.id)}
+                />
             </div>
 
             {filteredTasks && (

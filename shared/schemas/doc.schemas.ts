@@ -12,7 +12,11 @@ export const createDocSchema = z.object({
   taskId: z.number().int().nullable().optional(),
 })
 
-export const updateDocSchema = createDocSchema.partial().omit({ teamspaceId: true })
+export const updateDocSchema = createDocSchema.partial().omit({ teamspaceId: true }).extend({
+  status: z.enum(DocStatus).optional(),
+  type: z.enum(DocType).optional(),
+})
+
 
 export type CreateDocDto = z.infer<typeof createDocSchema>
 export type UpdateDocDto = z.infer<typeof updateDocSchema>

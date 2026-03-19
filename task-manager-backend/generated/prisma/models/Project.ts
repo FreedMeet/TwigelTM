@@ -238,7 +238,7 @@ export type ProjectGroupByOutputType = {
   startDate: Date | null
   endDate: Date | null
   category: string | null
-  managerId: number | null
+  managerId: number
   createdAt: Date
   updatedAt: Date
   teamspaceId: number
@@ -276,11 +276,11 @@ export type ProjectWhereInput = {
   startDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   category?: Prisma.StringNullableFilter<"Project"> | string | null
-  managerId?: Prisma.IntNullableFilter<"Project"> | number | null
+  managerId?: Prisma.IntFilter<"Project"> | number
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   teamspaceId?: Prisma.IntFilter<"Project"> | number
-  manager?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  manager?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   members?: Prisma.ProjectMemberListRelationFilter
   docs?: Prisma.DocListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
@@ -299,7 +299,7 @@ export type ProjectOrderByWithRelationInput = {
   startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
-  managerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  managerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   teamspaceId?: Prisma.SortOrder
@@ -325,11 +325,11 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   startDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   category?: Prisma.StringNullableFilter<"Project"> | string | null
-  managerId?: Prisma.IntNullableFilter<"Project"> | number | null
+  managerId?: Prisma.IntFilter<"Project"> | number
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   teamspaceId?: Prisma.IntFilter<"Project"> | number
-  manager?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  manager?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   members?: Prisma.ProjectMemberListRelationFilter
   docs?: Prisma.DocListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
@@ -348,7 +348,7 @@ export type ProjectOrderByWithAggregationInput = {
   startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
-  managerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  managerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   teamspaceId?: Prisma.SortOrder
@@ -371,7 +371,7 @@ export type ProjectScalarWhereWithAggregatesInput = {
   startDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null
   category?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
-  managerId?: Prisma.IntNullableWithAggregatesFilter<"Project"> | number | null
+  managerId?: Prisma.IntWithAggregatesFilter<"Project"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
   teamspaceId?: Prisma.IntWithAggregatesFilter<"Project"> | number
@@ -387,7 +387,7 @@ export type ProjectCreateInput = {
   category?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  manager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
+  manager: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   docs?: Prisma.DocCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -406,7 +406,7 @@ export type ProjectUncheckedCreateInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   teamspaceId: number
@@ -428,7 +428,7 @@ export type ProjectUpdateInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  manager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
+  manager?: Prisma.UserUpdateOneRequiredWithoutManagedProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   docs?: Prisma.DocUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -447,7 +447,7 @@ export type ProjectUncheckedUpdateInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teamspaceId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -468,7 +468,7 @@ export type ProjectCreateManyInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   teamspaceId: number
@@ -495,7 +495,7 @@ export type ProjectUncheckedUpdateManyInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teamspaceId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -839,7 +839,7 @@ export type ProjectScalarWhereInput = {
   startDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   category?: Prisma.StringNullableFilter<"Project"> | string | null
-  managerId?: Prisma.IntNullableFilter<"Project"> | number | null
+  managerId?: Prisma.IntFilter<"Project"> | number
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   teamspaceId?: Prisma.IntFilter<"Project"> | number
@@ -855,7 +855,7 @@ export type ProjectCreateWithoutTeamspaceInput = {
   category?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  manager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
+  manager: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   docs?: Prisma.DocCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -873,7 +873,7 @@ export type ProjectUncheckedCreateWithoutTeamspaceInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -920,7 +920,7 @@ export type ProjectCreateWithoutMembersInput = {
   category?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  manager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
+  manager: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
   docs?: Prisma.DocCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   comments?: Prisma.CommentCreateNestedManyWithoutProjectInput
@@ -938,7 +938,7 @@ export type ProjectUncheckedCreateWithoutMembersInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   teamspaceId: number
@@ -975,7 +975,7 @@ export type ProjectUpdateWithoutMembersInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  manager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
+  manager?: Prisma.UserUpdateOneRequiredWithoutManagedProjectsNestedInput
   docs?: Prisma.DocUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   comments?: Prisma.CommentUpdateManyWithoutProjectNestedInput
@@ -993,7 +993,7 @@ export type ProjectUncheckedUpdateWithoutMembersInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teamspaceId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1014,7 +1014,7 @@ export type ProjectCreateWithoutTasksInput = {
   category?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  manager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
+  manager: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   docs?: Prisma.DocCreateNestedManyWithoutProjectInput
   comments?: Prisma.CommentCreateNestedManyWithoutProjectInput
@@ -1032,7 +1032,7 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   teamspaceId: number
@@ -1069,7 +1069,7 @@ export type ProjectUpdateWithoutTasksInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  manager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
+  manager?: Prisma.UserUpdateOneRequiredWithoutManagedProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   docs?: Prisma.DocUpdateManyWithoutProjectNestedInput
   comments?: Prisma.CommentUpdateManyWithoutProjectNestedInput
@@ -1087,7 +1087,7 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teamspaceId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1108,7 +1108,7 @@ export type ProjectCreateWithoutCommentsInput = {
   category?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  manager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
+  manager: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   docs?: Prisma.DocCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1126,7 +1126,7 @@ export type ProjectUncheckedCreateWithoutCommentsInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   teamspaceId: number
@@ -1163,7 +1163,7 @@ export type ProjectUpdateWithoutCommentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  manager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
+  manager?: Prisma.UserUpdateOneRequiredWithoutManagedProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   docs?: Prisma.DocUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1181,7 +1181,7 @@ export type ProjectUncheckedUpdateWithoutCommentsInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teamspaceId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1202,7 +1202,7 @@ export type ProjectCreateWithoutAttachmentsInput = {
   category?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  manager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
+  manager: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   docs?: Prisma.DocCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1220,7 +1220,7 @@ export type ProjectUncheckedCreateWithoutAttachmentsInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   teamspaceId: number
@@ -1257,7 +1257,7 @@ export type ProjectUpdateWithoutAttachmentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  manager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
+  manager?: Prisma.UserUpdateOneRequiredWithoutManagedProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   docs?: Prisma.DocUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1275,7 +1275,7 @@ export type ProjectUncheckedUpdateWithoutAttachmentsInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teamspaceId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1296,7 +1296,7 @@ export type ProjectCreateWithoutDocsInput = {
   category?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  manager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
+  manager: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   comments?: Prisma.CommentCreateNestedManyWithoutProjectInput
@@ -1314,7 +1314,7 @@ export type ProjectUncheckedCreateWithoutDocsInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   teamspaceId: number
@@ -1351,7 +1351,7 @@ export type ProjectUpdateWithoutDocsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  manager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
+  manager?: Prisma.UserUpdateOneRequiredWithoutManagedProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   comments?: Prisma.CommentUpdateManyWithoutProjectNestedInput
@@ -1369,7 +1369,7 @@ export type ProjectUncheckedUpdateWithoutDocsInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teamspaceId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1390,7 +1390,7 @@ export type ProjectCreateWithoutTagsInput = {
   category?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  manager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
+  manager: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   docs?: Prisma.DocCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1408,7 +1408,7 @@ export type ProjectUncheckedCreateWithoutTagsInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   teamspaceId: number
@@ -1445,7 +1445,7 @@ export type ProjectUpdateWithoutTagsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  manager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
+  manager?: Prisma.UserUpdateOneRequiredWithoutManagedProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   docs?: Prisma.DocUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1463,7 +1463,7 @@ export type ProjectUncheckedUpdateWithoutTagsInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teamspaceId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1550,7 +1550,7 @@ export type ProjectCreateManyTeamspaceInput = {
   startDate?: Date | string | null
   endDate?: Date | string | null
   category?: string | null
-  managerId?: number | null
+  managerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1565,7 +1565,7 @@ export type ProjectUpdateWithoutTeamspaceInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  manager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
+  manager?: Prisma.UserUpdateOneRequiredWithoutManagedProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   docs?: Prisma.DocUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1583,7 +1583,7 @@ export type ProjectUncheckedUpdateWithoutTeamspaceInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1603,7 +1603,7 @@ export type ProjectUncheckedUpdateManyWithoutTeamspaceInput = {
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  managerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1697,7 +1697,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdAt?: boolean
   updatedAt?: boolean
   teamspaceId?: boolean
-  manager?: boolean | Prisma.Project$managerArgs<ExtArgs>
+  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   members?: boolean | Prisma.Project$membersArgs<ExtArgs>
   docs?: boolean | Prisma.Project$docsArgs<ExtArgs>
   tasks?: boolean | Prisma.Project$tasksArgs<ExtArgs>
@@ -1721,7 +1721,7 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   createdAt?: boolean
   updatedAt?: boolean
   teamspaceId?: boolean
-  manager?: boolean | Prisma.Project$managerArgs<ExtArgs>
+  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   teamspace?: boolean | Prisma.TeamspaceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -1738,7 +1738,7 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   createdAt?: boolean
   updatedAt?: boolean
   teamspaceId?: boolean
-  manager?: boolean | Prisma.Project$managerArgs<ExtArgs>
+  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   teamspace?: boolean | Prisma.TeamspaceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -1759,7 +1759,7 @@ export type ProjectSelectScalar = {
 
 export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "status" | "priority" | "startDate" | "endDate" | "category" | "managerId" | "createdAt" | "updatedAt" | "teamspaceId", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  manager?: boolean | Prisma.Project$managerArgs<ExtArgs>
+  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   members?: boolean | Prisma.Project$membersArgs<ExtArgs>
   docs?: boolean | Prisma.Project$docsArgs<ExtArgs>
   tasks?: boolean | Prisma.Project$tasksArgs<ExtArgs>
@@ -1770,18 +1770,18 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  manager?: boolean | Prisma.Project$managerArgs<ExtArgs>
+  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   teamspace?: boolean | Prisma.TeamspaceDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  manager?: boolean | Prisma.Project$managerArgs<ExtArgs>
+  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   teamspace?: boolean | Prisma.TeamspaceDefaultArgs<ExtArgs>
 }
 
 export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Project"
   objects: {
-    manager: Prisma.$UserPayload<ExtArgs> | null
+    manager: Prisma.$UserPayload<ExtArgs>
     members: Prisma.$ProjectMemberPayload<ExtArgs>[]
     docs: Prisma.$DocPayload<ExtArgs>[]
     tasks: Prisma.$TaskPayload<ExtArgs>[]
@@ -1799,7 +1799,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     startDate: Date | null
     endDate: Date | null
     category: string | null
-    managerId: number | null
+    managerId: number
     createdAt: Date
     updatedAt: Date
     teamspaceId: number
@@ -2197,7 +2197,7 @@ readonly fields: ProjectFieldRefs;
  */
 export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  manager<T extends Prisma.Project$managerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$managerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  manager<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   members<T extends Prisma.Project$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   docs<T extends Prisma.Project$docsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$docsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tasks<T extends Prisma.Project$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2639,25 +2639,6 @@ export type ProjectDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Projects to delete.
    */
   limit?: number
-}
-
-/**
- * Project.manager
- */
-export type Project$managerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the User
-   */
-  select?: Prisma.UserSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the User
-   */
-  omit?: Prisma.UserOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.UserInclude<ExtArgs> | null
-  where?: Prisma.UserWhereInput
 }
 
 /**

@@ -23,8 +23,8 @@ export const MeetingsPage = () => {
     const [sortBy, setSortBy] = useState<SortByEnum>("createdAt");
 
     const { viewMode, setViewMode, openAside } = useUiStore();
-    const { currentTeamspaceId } = useTeamspacesStore();
-    const { loading, error, meetings, fetchMeetings, clearCurrentMeeting } = useMeetingsStore();
+    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId())
+    const { loading, error, meetings, fetchMeetings, clearCurrentMeeting, deleteMeeting } = useMeetingsStore();
 
     const [viewingMeetingId, setViewingMeetingId] = useState<number | null>(null);
     const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
@@ -56,11 +56,10 @@ export const MeetingsPage = () => {
     }, [showCreateModal, setViewingMeetingId]);
 
     useEffect(() => {
-        if (showCreateModal) {
+        if (showCreateModal || !asideMeeting) {
             openAside("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
             return;
         }
-        if (!asideMeeting) return;
         openAside(asideMeeting.title, <MeetingViewForm meeting={asideMeeting} />);
     }, [asideMeeting, openAside, showCreateModal, viewMeetingEvent]);
 
@@ -71,8 +70,7 @@ export const MeetingsPage = () => {
     }
 
     useEffect(() => {
-        if (currentTeamspaceId)
-            void fetchMeetings(currentTeamspaceId);
+        void fetchMeetings(currentTeamspaceId);
     }, [fetchMeetings, currentTeamspaceId]);
 
     return (
@@ -97,7 +95,7 @@ export const MeetingsPage = () => {
                             key={meeting.id}
                             meeting={meeting}
                             onView={() => viewMeetingEvent(meeting)}
-                            onDelete={() => { }}
+                            onDelete={() => deleteMeeting(currentTeamspaceId, meeting.id)}
                         />
                         : <MeetingCard
                             key={meeting.id}

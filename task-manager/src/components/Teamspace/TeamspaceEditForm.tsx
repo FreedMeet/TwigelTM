@@ -66,6 +66,21 @@ export const TeamspaceEditForm: FC<Props> = ({
         }
     }
 
+    const copyToClipboard = (text: string) => {
+        if (navigator.clipboard) {
+            void navigator.clipboard.writeText(text)
+        } else {
+            const el = document.createElement('textarea')
+            el.value = text
+            el.style.position = 'fixed'
+            el.style.opacity = '0'
+            document.body.appendChild(el)
+            el.select()
+            document.execCommand('copy')
+            document.body.removeChild(el)
+        }
+    }
+
     const isCanEdit = members
         .filter(m => m.user?.id === currentUser.id)
         .some(m => m.role === 'admin')
@@ -173,7 +188,7 @@ export const TeamspaceEditForm: FC<Props> = ({
                                     </button>
                                     <button
                                         className="twg-btn twg-btn-ghost twg-btn-sm"
-                                        onClick={() => navigator.clipboard.writeText(`${window.location.origin}/invite/${inv.token}`)}
+                                        onClick={() => copyToClipboard(`${window.location.origin}/invite/${inv.token}`)}
                                         title="Copy invite link"
                                     >
                                         <Copy size={14} />
