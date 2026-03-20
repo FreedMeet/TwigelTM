@@ -1,5 +1,5 @@
 import type { DocWithDetails as Doc } from "@shared/types/models";
-import { Eye, Trash2, User, Calendar, Tag, Clock, FileText } from "lucide-react";
+import { Eye, Trash2, User, Tag, Clock, FileText } from "lucide-react";
 import type { FC } from "react";
 import { getDocStatusConfig, getDocTypeConfig } from "src/utils/utilities";
 
@@ -8,8 +8,6 @@ interface Props {
   onView: () => void;
   onDelete: () => void;
 }
-
-const formatDate = (date: Date) => new Date(date).toLocaleDateString();
 
 export const DocCardCompact: FC<Props> = ({ doc, onView, onDelete }) => {
   return (

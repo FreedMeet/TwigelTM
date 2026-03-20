@@ -1,6 +1,6 @@
 import { type FC, useState } from 'react';
 import {
-  Eye, Trash2, Tag, Calendar,
+  Trash2, Tag, Calendar,
   User, Users, ChevronDown, ChevronRight,
   GitBranch, Paperclip, MessageSquare, Clock,
 } from 'lucide-react';

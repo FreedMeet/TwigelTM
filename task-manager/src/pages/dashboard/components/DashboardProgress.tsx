@@ -1,7 +1,7 @@
 import { type FC } from "react";
 
 import { formatDate } from "../../../utils/formatDate";
-import { getProjectProgress, getStatusConfig } from "../../../utils/utilities";
+import { getStatusConfig } from "../../../utils/utilities";
 import type { ProjectWithDetails as Project } from "@shared/types/models";
 import { useTasksStore } from "src/stores/tasksStore";
 
