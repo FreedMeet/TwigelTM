@@ -2,50 +2,30 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@shared/*": [
-        "../shared/*"
-      ],
-      "@generated/*": [
-        "../task-manager-backend/generated/*"
-      ]
+      "@shared/*": ["../shared/*"],
+      "@generated/*": ["./generated/*"]
     },
-    "rootDirs": [
-      "./src",
-      "../shared"
-    ],
     "outDir": "dist",
+    "rootDir": "..",
     "module": "commonjs",
     "target": "ES2020",
-    "types": [
-      "./src/types/fastify"
-    ],
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
+    "moduleResolution": "node16",
     "esModuleInterop": true,
     "strict": true,
-    "jsx": "react-jsx",
-    "verbatimModuleSyntax": false,
-    "isolatedModules": true,
-    "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force",
-    "skipLibCheck": true
+    "sourceMap": true,
+    "declaration": false,
+    "skipLibCheck": true,
+    "isolatedModules": true
   },
   "include": [
-    "server/**/*",
-    "*.d.ts",
-    "**/*.d.ts",
-    "**/*.ts"
+    "src/**/*",
+    "../shared/**/*",
+    "generated/**/*"
   ],
   "exclude": [
-    "tests",
-    "prisma/seed.ts",
-    "prisma.config.mjs",
-    "generated",
     "node_modules",
     "dist",
+    "tests",
     "**/*.spec.ts"
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "name": "tm-monorepo",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "task-manager",
+    "task-manager-backend"
+  ],
+  "scripts": {
+    "dev:fe": "npm run dev -w task-manager",
+    "dev:be": "npm run dev -w task-manager-backend",
+    "build:fe": "npm run build -w task-manager",
+    "build:be": "npm run build -w task-manager-backend",
+    "build": "npm run build:be && npm run build:fe"
+  }
+}
