@@ -3,6 +3,9 @@ import { FileText, Loader2, X, Plus } from 'lucide-react'
 import type { DocWithDetails as Doc } from '@shared/types/models.ts'
 import { useDocsStore } from 'src/stores/docsStore'
 import { useTeamspacesStore } from 'src/stores/teamspacesStore'
+import { useAsideStore } from 'src/stores/asideStore'
+import { DocViewForm } from 'src/pages/docs/components/DocViewForm'
+import { useTheme } from 'src/contexts/Theme/ThemeContext'
 
 interface LinkedDocsProps {
   entityType: 'project' | 'task'
@@ -14,6 +17,8 @@ interface LinkedDocsProps {
 export function LinkedDocs({ entityType, entityId, docs: linkedDocs, onUpdate }: LinkedDocsProps) {
   const { docs, fetchDocs, updateDoc } = useDocsStore()
   const { currentTeamspaceId } = useTeamspacesStore()
+  const { pushAside } = useAsideStore()
+  const { theme } = useTheme()
 
   const [searching, setSearching] = useState(false)
   const [query, setQuery] = useState('')
@@ -134,7 +139,12 @@ export function LinkedDocs({ entityType, entityId, docs: linkedDocs, onUpdate }:
           {linkedDocs.map(doc => (
             <div key={doc.id} className="twg-linked-doc-item">
               <FileText size={14} />
-              <span className="twg-linked-doc-title">{doc.title}</span>
+              <span
+                className="twg-linked-doc-title twg-linked-doc-title--clickable"
+                onClick={() => pushAside(doc.title, <DocViewForm doc={doc} theme={theme} />)}
+              >
+                {doc.title}
+              </span>
               {unlinking === doc.id
                 ? <Loader2 size={14} style={{ animation: 'twg-spin 0.8s linear infinite' }} />
                 : <X size={14} className="cursor-pointer twg-unlink-btn" onClick={() => handleUnlink(doc)} />

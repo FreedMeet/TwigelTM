@@ -16,7 +16,7 @@ interface ProjectsState {
     loading: boolean;
     error: string | null;
 
-    fetchProjects: (teamspaceId: number) => Promise<void>;
+    fetchProjects: (teamspaceId: number, memberOnly?: boolean) => Promise<void>;
     fetchProjectById: (teamspaceId: number, projectId: number) => Promise<void>;
     refreshProject: (teamspaceId: number, projectId: number) => Promise<void>;
     createProject: (teamspaceId: number, dto: CreateProjectDto) => Promise<Project | null>;
@@ -61,10 +61,10 @@ export const useProjectsStore = create<ProjectsState>()(
         loading: false,
         error: null,
 
-        fetchProjects: async (teamspaceId) => {
+        fetchProjects: async (teamspaceId, memberOnly = false) => {
             set({ loading: true, error: null });
             try {
-                const data = await projectsApi.getAll(teamspaceId);
+                const data = await projectsApi.getAll(teamspaceId, memberOnly);
                 const map = data.reduce<Record<string, Project>>((acc, p) => {
                     acc[p.id] = p;
                     return acc;

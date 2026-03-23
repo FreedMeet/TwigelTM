@@ -17,6 +17,8 @@ import type { Priority, Status } from "@shared/types/enums.ts";
 import type { UpdateProjectDto } from "@shared/schemas/project.schemas.ts";
 import { LinkedDocs } from "src/components/LinkedDocs.tsx";
 import { ProjectMembers } from "src/components/ProjectMembers.tsx";
+import { useAsideStore } from "src/stores/asideStore.ts";
+import { TaskDetail } from "src/pages/tasks/components/TaskDetail.tsx";
 
 interface ProjectViewProps {
     project: Project;
@@ -29,12 +31,13 @@ const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent'];
 const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
 
     const { tasks, fetchTasks } = useTasksStore();
+    const { pushAside } = useAsideStore();
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
     const { updateProject, refreshProject } = useProjectsStore();
 
     useEffect(() => {
         void fetchTasks(currentTeamspaceId, project.id);
-    }, [fetchTasks, currentTeamspaceId, project]);
+    }, [currentTeamspaceId, project.id]);
 
     const filteredTasks = useMemo(() => {
         return filterAndSortItems(tasks, taskConfig, { sortBy: 'priority' });
@@ -166,7 +169,8 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
                     {filteredTasks.length > 0 ? (
                         filteredTasks.map(task => (
                             <CompactTaskCard key={task.id} task={task} formatDate={formatDate}
-                                onViewTask={(task) => console.log(task)} />
+                                onViewTask={(task) => pushAside(task.name, <TaskDetail task={task} />)}
+                            />
                         ))
                     ) : (
                         <p className="text-gray-500">No tasks!</p>

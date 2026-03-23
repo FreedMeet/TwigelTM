@@ -1,5 +1,5 @@
 import { useEffect, type FC } from "react"
-import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
+import type { TaskWithDependencies } from "@shared/types/models.ts"
 import { ReadOnlyField, InlineEditField } from "../../../components/FieldWrapper.tsx"
 import { fromDatetimeLocal, getPriorityConfig, getStatusConfig, isOverdue, toDatetimeLocal } from "../../../utils/utilities.tsx"
 import { formatDate } from "../../../utils/formatDate.ts";
@@ -12,11 +12,12 @@ import { useProjectsStore } from "../../../stores/projectsStore.ts";
 import type { Priority, Status } from "@shared/types/enums.ts";
 import type { UpdateTaskDto } from "@shared/schemas/task.schemas.ts";
 import { LinkedDocs } from "src/components/LinkedDocs.tsx";
+import { useAsideStore } from "src/stores/asideStore.ts";
 
 
 type Props = {
-    task: Task
-    onSuccess?: (updated: Task) => void
+    task: TaskWithDependencies
+    onSuccess?: (updated: TaskWithDependencies) => void
 }
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold'];
@@ -24,12 +25,12 @@ const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 
 export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
 
-    const { currentTeamspaceId } = useTeamspacesStore()
-    const { fetchProjectById, fetchProjects, currentProject } = useProjectsStore()
+    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId())
+    const { fetchProjectById, currentProject } = useProjectsStore()
     const { updateTask, refreshTask } = useTasksStore()
+    const { pushAside } = useAsideStore()
 
     const handleSave = async (patch: Partial<UpdateTaskDto>) => {
-        if (!currentTeamspaceId) return;
         const updated = await updateTask(currentTeamspaceId, task.projectId, task.id, patch);
         if (updated) onSuccess?.(updated);
     };
@@ -45,11 +46,8 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
     }))
 
     useEffect(() => {
-        if (!currentTeamspaceId) return
         void fetchProjectById(currentTeamspaceId, task.projectId)
-        void fetchProjects(currentTeamspaceId)
-
-    }, [fetchProjectById, fetchProjects])
+    }, [currentTeamspaceId, task.projectId])
 
     return (
         <div className="twg-project-form">
@@ -160,7 +158,7 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                     <ReadOnlyField
                         label="Parent Task"
                         value={
-                            <CompactTaskCard task={task.parentTask} formatDate={formatDate} />
+                            <CompactTaskCard onViewTask={(t) => pushAside(t.name, <TaskDetail task={t as TaskWithDependencies} />)} task={task.parentTask} formatDate={formatDate} />
                         }
                         icon='corner-right-up'
                     />
@@ -172,7 +170,7 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                         icon="list-tree"
                         value={task.subtasks.map(s => (
                             <div className="twg-mb-2">
-                                <CompactTaskCard key={s.id} task={s} formatDate={formatDate} />
+                                <CompactTaskCard onViewTask={(t) => pushAside(t.name, <TaskDetail task={t as TaskWithDependencies} />)} key={s.id} task={s} formatDate={formatDate} />
                             </div>
                         ))}
                     />

@@ -15,6 +15,7 @@ import SlidePanel from "../../layouts/SlidePanel.tsx";
 import { MeetingViewForm } from "./components/MeetingViewForm.tsx";
 import { MeetingNewForm } from "./components/MeetingNewForm.tsx";
 import { useUiStore } from "../../stores/uiStore.ts";
+import { useAsideStore } from "../../stores/asideStore.ts";
 
 export const MeetingsPage = () => {
 
@@ -22,19 +23,19 @@ export const MeetingsPage = () => {
     const [statusFilter, setStatusFilter] = useState<MeetingStatus | "all">("all");
     const [sortBy, setSortBy] = useState<SortByEnum>("createdAt");
 
-    const { viewMode, setViewMode, openAside } = useUiStore();
+    const { viewMode, setViewMode } = useUiStore();
+    const { pushAside, replaceAside, closeAside } = useAsideStore();
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId())
     const { loading, error, meetings, fetchMeetings, clearCurrentMeeting, deleteMeeting } = useMeetingsStore();
 
     const [viewingMeetingId, setViewingMeetingId] = useState<number | null>(null);
     const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
 
-
     const filteredMeetings = useMemo(() => {
         return filterAndSortItems(meetings, meetingConfig, {
-            searchQuery: searchQuery,
+            searchQuery,
             meetingStatus: statusFilter,
-            sortBy: sortBy
+            sortBy,
         });
     }, [meetings, searchQuery, statusFilter, sortBy])
 
@@ -49,19 +50,34 @@ export const MeetingsPage = () => {
     );
 
     const viewMeetingEvent = useCallback((meeting: Meeting) => {
-        if (showCreateModal) {
-            setShowCreateModal(false);
+        setShowCreateModal(false);
+        setViewingMeetingId(meeting.id);
+    }, []);
+
+    useEffect(() => {
+        void fetchMeetings(currentTeamspaceId);
+    }, [currentTeamspaceId]);
+
+    useEffect(() => {
+        closeAside();
+        if (!asideMeeting) {
+            pushAside("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
+        } else {
+            pushAside(asideMeeting.title, <MeetingViewForm meeting={asideMeeting} />);
         }
-        setViewingMeetingId(meeting.id)
-    }, [showCreateModal, setViewingMeetingId]);
+    }, [currentTeamspaceId]);
 
     useEffect(() => {
         if (showCreateModal || !asideMeeting) {
-            openAside("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
+            replaceAside("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
             return;
         }
-        openAside(asideMeeting.title, <MeetingViewForm meeting={asideMeeting} />);
-    }, [asideMeeting, openAside, showCreateModal, viewMeetingEvent]);
+        replaceAside(asideMeeting.title, <MeetingViewForm meeting={asideMeeting} />);
+    }, [asideMeeting, showCreateModal]);
+
+    useEffect(() => {
+        return () => closeAside();
+    }, []);
 
     const closeHandler = () => {
         setShowCreateModal(false);
@@ -69,18 +85,25 @@ export const MeetingsPage = () => {
         clearCurrentMeeting();
     }
 
-    useEffect(() => {
-        void fetchMeetings(currentTeamspaceId);
-    }, [fetchMeetings, currentTeamspaceId]);
-
     return (
         <div className="twg-meetings-manager">
+            <Header
+                title="Meetings"
+                filteredCount={filteredMeetings.length}
+                totalCount={meetings.length}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                onCreateClick={() => setShowCreateModal(true)}
+            />
 
-            <Header title="Meetings" filteredCount={filteredMeetings.length} totalCount={meetings.length}
-                viewMode={viewMode} onViewModeChange={setViewMode} onCreateClick={() => setShowCreateModal(true)} />
-
-            <Filters searchQuery={searchQuery} setSearchQuery={setSearchQuery} meetingsFilter={statusFilter}
-                setMeetingsFilter={setStatusFilter} sortBy={sortBy} setSortBy={setSortBy} />
+            <Filters
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                meetingsFilter={statusFilter}
+                setMeetingsFilter={setStatusFilter}
+                sortBy={sortBy}
+                setSortBy={setSortBy}
+            />
 
             {loading && <MeetingsEmptyState type="loading" />}
             {error && <MeetingsEmptyState type="error" message={error} />}
@@ -111,7 +134,6 @@ export const MeetingsPage = () => {
                     isOpen={showCreateModal || !!viewingMeeting}
                     onClose={closeHandler}
                     title={viewingMeeting ? viewingMeeting.title : "New Meeting"}
-                    width="xl"
                 >
                     {showCreateModal && (
                         <MeetingNewForm
@@ -119,7 +141,6 @@ export const MeetingsPage = () => {
                             onSuccess={() => setShowCreateModal(false)}
                         />
                     )}
-
                     {viewingMeetingId && viewingMeeting && (
                         <MeetingViewForm meeting={viewingMeeting} />
                     )}

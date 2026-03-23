@@ -5,7 +5,7 @@ import { useTasksStore } from "src/stores/tasksStore.ts";
 import { useMembersStore } from "src/stores/membersStore.ts";
 import { useMeetingsStore } from "src/stores/meetingsStore.ts";
 import { useDocsStore } from "src/stores/docsStore.ts";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 
 
 export const DashboardStatistics = () => {
@@ -48,8 +48,6 @@ export const DashboardStatistics = () => {
             ).length,
         }
     }, [projects, tasks, members, meetings, docs])
-
-    useEffect(() => { console.log(stats) }, [stats])
 
     return (
         <div className="twg-stats-section">

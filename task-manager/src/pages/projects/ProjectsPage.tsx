@@ -15,13 +15,15 @@ import type { Priority, Status } from "@shared/types/enums.ts";
 import type { ProjectWithDetails as Project } from "@shared/types/models.ts";
 import type { SortByEnum } from "src/types/enums.ts";
 import { useTasksStore } from "src/stores/tasksStore.ts";
+import { useAsideStore } from "src/stores/asideStore.ts";
 
 export const ProjectsPage = () => {
 
     const { projects, loading, error, fetchProjects, deleteProject } = useProjectsStore();
-    const { fetchTasks } = useTasksStore()
-    const { currentTeamspaceId } = useTeamspacesStore();
-    const { viewMode, setViewMode, openAside } = useUiStore();
+    const { fetchTasks } = useTasksStore();
+    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
+    const { viewMode, setViewMode } = useUiStore();
+    const { pushAside, closeAside, replaceRoot, isDeep } = useAsideStore();
 
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [viewingProjectId, setViewingProjectId] = useState<number | null>(null);
@@ -38,7 +40,7 @@ export const ProjectsPage = () => {
             priority: priorityFilter,
             sortBy,
         });
-    }, [projects, searchQuery, statusFilter, priorityFilter, sortBy])
+    }, [projects, searchQuery, statusFilter, priorityFilter, sortBy]);
 
     const viewingProject = useMemo(
         () => projects.find(p => p.id === viewingProjectId) ?? null,
@@ -51,39 +53,53 @@ export const ProjectsPage = () => {
     );
 
     const viewProjectEvent = useCallback((project: Project) => {
-        if (showCreateModal) {
-            setShowCreateModal(false);
-        }
-        setViewingProjectId(project.id)
-    }, [showCreateModal, setViewingProjectId]);
+        setShowCreateModal(false);
+        setViewingProjectId(project.id);
+    }, []);
 
     useEffect(() => {
+        closeAside();
+        if (!asideProject) {
+            pushAside("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
+        } else {
+            pushAside(asideProject.name, <ProjectView project={asideProject} />);
+        }
+    }, [currentTeamspaceId]);
+
+    useEffect(() => {
+        if (isDeep) return
         if (showCreateModal || !asideProject) {
-            openAside("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
+            replaceRoot("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
             return;
         }
-        openAside(asideProject.name, <ProjectView project={asideProject} />);
-    }, [asideProject, openAside, showCreateModal, viewProjectEvent]);
+        replaceRoot(asideProject.name, <ProjectView project={asideProject} />);
+    }, [asideProject, showCreateModal]);
+
+    useEffect(() => {
+        return () => closeAside();
+    }, []);
+
+    useEffect(() => {
+        void fetchProjects(currentTeamspaceId, true);
+    }, [currentTeamspaceId]);
+
+    const projectIds = useMemo(() => projects.map(p => p.id).join(','), [projects]);
+
+    useEffect(() => {
+        if (!projectIds) return;
+        projects.forEach(project => {
+            void fetchTasks(currentTeamspaceId, project.id);
+        });
+    }, [projectIds, currentTeamspaceId]);
 
     const deleteProjectEvent = (project: Project) => {
-        if (currentTeamspaceId) {
-            void deleteProject(currentTeamspaceId, project.id)
-        }
-    }
+        void deleteProject(currentTeamspaceId, project.id);
+    };
 
     const handleCloseModal = () => {
         setShowCreateModal(false);
         setViewingProjectId(null);
-    }
-
-    useEffect(() => {
-        if (!currentTeamspaceId || filteredProjects.length === 0) return
-        void fetchProjects(currentTeamspaceId);
-
-        filteredProjects.forEach(project => {
-            void fetchTasks(currentTeamspaceId, project.id)
-        })
-    }, [currentTeamspaceId, fetchProjects, filteredProjects.length]);
+    };
 
     return (
         <div className="twg-project-manager">
@@ -122,9 +138,7 @@ export const ProjectsPage = () => {
                 <SlidePanel
                     isOpen={showCreateModal || !!viewingProjectId}
                     onClose={handleCloseModal}
-                    title={viewingProject ? viewingProject.name : "New Project"
-                    }
-                    width="xl"
+                    title={viewingProject ? viewingProject.name : "New Project"}
                 >
                     {showCreateModal && (
                         <ProjectNewForm
@@ -132,7 +146,6 @@ export const ProjectsPage = () => {
                             onSuccess={handleCloseModal}
                         />
                     )}
-
                     {viewingProjectId && viewingProject && (
                         <ProjectView project={viewingProject} />
                     )}

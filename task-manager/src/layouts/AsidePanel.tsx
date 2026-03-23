@@ -1,21 +1,34 @@
-import {type FC, type ReactNode} from 'react';
+import { type FC } from 'react';
+import { useAsideStore } from 'src/stores/asideStore';
 
-interface AsidePanelProps {
-    title: string;
-    children: ReactNode;
-}
 
-const AsidePanel: FC<AsidePanelProps> = ({title, children}) => {
+const AsidePanel: FC = () => {
+    const { stack, popAside } = useAsideStore();
+
+    if (stack.length === 0) return null;
+
+    const current = stack[stack.length - 1];
+    const canGoBack = stack.length > 1;
+
     return (
         <aside className="twg-aside-panel">
             <div className="twg-aside-panel-header">
-                <h2 className="twg-aside-panel-title">{title}</h2>
+                {canGoBack && (
+                    <button
+                        className="twg-aside-panel-back"
+                        onClick={popAside}
+                    >
+                        <span className="twg-aside-back-arrow">←</span>
+                        <span className="twg-aside-back-label">{stack[stack.length - 2].title}</span>
+                    </button>
+                )}
+                <h2 className="twg-aside-panel-title">{current.title}</h2>
             </div>
             <div className="twg-aside-panel-content">
-                {children}
+                {current.content}
             </div>
         </aside>
     );
 };
 
-export default AsidePanel;
+export default AsidePanel

@@ -18,10 +18,17 @@ const projectInclude = {
     }
 } satisfies Prisma.ProjectInclude
 
-export function getProjects(prisma: PrismaClient, teamspaceId: number) {
 
+export function getProjects(prisma: PrismaClient, teamspaceId: number, userId?: number) {
     return prisma.project.findMany({
-        where: { teamspaceId },
+        where: {
+            teamspaceId,
+            ...(userId !== undefined && {
+                members: {
+                    some: { userId }
+                }
+            })
+        },
         include: projectInclude,
     })
 }

@@ -1,15 +1,17 @@
-import type { FC } from 'react';
 import { Calendar, User, Users, Clock, GitBranch, MessageSquare, Paperclip, Tag } from 'lucide-react';
 import { formatMinutes, getPriorityConfig, getStatusIcon, isOverdue } from "../utils/utilities.tsx";
-import type { TaskCompact as Task } from "@shared/types/models.ts";
+import type { TaskWithDependencies, TaskCompact } from "@shared/types/models.ts";
 
-interface Props {
-    task: Task;
+
+interface Props<T extends TaskCompact | TaskWithDependencies> {
+    task: T;
     formatDate: (d: Date) => string;
-    onViewTask?: (task: Task) => void;
+    onViewTask?: (task: T) => void;
 }
 
-export const CompactTaskCard: FC<Props> = ({ task, formatDate, onViewTask }) => {
+export const CompactTaskCard = <T extends TaskCompact | TaskWithDependencies>(
+    { task, formatDate, onViewTask }: Props<T>
+) => {
     const priorityCfg = getPriorityConfig(task.priority);
 
     return (

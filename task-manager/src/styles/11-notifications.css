@@ -314,6 +314,7 @@
 }
 
 .twg-slide-panel {
+    width: 50vw;
     position: fixed;
     top: 0;
     right: 0;
@@ -325,22 +326,6 @@
     flex-direction: column;
     animation: slideInRight 0.3s ease-out;
     overflow: hidden;
-}
-
-.twg-slide-panel-sm {
-    width: 400px;
-}
-
-.twg-slide-panel-md {
-    width: 500px;
-}
-
-.twg-slide-panel-lg {
-    width: 600px;
-}
-
-.twg-slide-panel-xl {
-    width: 50vw;
 }
 
 .twg-slide-panel-header {
@@ -384,6 +369,68 @@
     padding: var(--twg-space-6);
 }
 
+.twg-aside-panel-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px 2px 4px;
+    margin-bottom: 8px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--twg-text-secondary);
+    font-size: var(--twg-font-size-xs);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    max-width: 100%;
+}
+
+.twg-aside-panel-back:hover {
+    background: var(--twg-bg-hover);
+    color: var(--twg-text-primary);
+}
+
+.twg-aside-panel-back span.twg-aside-back-arrow {
+    font-size: 11px;
+    opacity: 0.6;
+    flex-shrink: 0;
+}
+
+.twg-aside-back-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* list — панель прижата сбоку, не перекрывает контент */
+.twg-layout[data-view="list"] .twg-aside-panel {
+    position: relative;
+    border-left: 1px solid var(--twg-border);
+}
+
+/* grid — панель как overlay поверх контента */
+.twg-layout[data-view="grid"] .twg-aside-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    z-index: 100;
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+}
+
+/* backdrop только в grid */
+.twg-layout[data-view="grid"] .twg-aside-backdrop {
+    display: block;
+}
+
+.twg-aside-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 99;
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -393,4 +440,3 @@
         opacity: 1;
     }
 }
-

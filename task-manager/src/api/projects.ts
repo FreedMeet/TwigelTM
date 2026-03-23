@@ -5,9 +5,9 @@ import type { AddProjectMemberDto, UpdateProjectMemberDto } from '@shared/schema
 type ProjectMember = Project['members'][number]
 
 export const projectsApi = {
-
-    getAll(teamspaceId: number): Promise<Project[]> {
-        return api.apiGet<Project[]>(`/teamspaces/${teamspaceId}/projects`, true)
+    getAll: (teamspaceId: number, memberOnly = false) => {
+        const params = memberOnly ? '?memberOnly=true' : '';
+        return api.apiGet<Project[]>(`/teamspaces/${teamspaceId}/projects${params}`, true);
     },
     getById(teamspaceId: number, projectId: number): Promise<Project> {
         return api.apiGet<Project>(`/teamspaces/${teamspaceId}/projects/${projectId}`, true)

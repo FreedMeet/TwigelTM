@@ -18,6 +18,7 @@ import { MeetingNewForm } from "../meetings/components/MeetingNewForm.tsx";
 import { TaskNewForm } from "../tasks/components/TaskNewForm.tsx";
 import { useTheme } from "../../contexts/Theme/ThemeContext.tsx";
 import { useUiStore } from "src/stores/uiStore.ts";
+import { useAsideStore } from "src/stores/asideStore.ts";
 import { useTasksStore } from "src/stores/tasksStore.ts";
 import { useMembersStore } from "src/stores/membersStore.ts";
 import { useMeetingsStore } from "src/stores/meetingsStore.ts";
@@ -28,23 +29,26 @@ export const DashboardPage = () => {
 
     const projects = useProjectsStore(state => state.projects);
     const fetchProjects = useProjectsStore(state => state.fetchProjects);
-    const fetchAllTasks = useTasksStore(state => state.fetchAllTasks)
+    const fetchAllTasks = useTasksStore(state => state.fetchAllTasks);
     const fetchDocs = useDocsStore(state => state.fetchDocs);
-    const fetchMembers = useMembersStore(state => state.fetchMembers)
-    const fetchMeetings = useMeetingsStore(state => state.fetchMeetings)
+    const fetchMembers = useMembersStore(state => state.fetchMembers);
+    const fetchMeetings = useMeetingsStore(state => state.fetchMeetings);
 
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
-    const { theme } = useTheme();
-    const { viewMode, setViewMode, openAside } = useUiStore();
+    const { viewMode, setViewMode } = useUiStore();
+    const { pushAside, replaceAside, closeAside } = useAsideStore();
 
     const [activeForm, setActiveForm] = useState<ActiveForm>(null);
 
+    const navigate = useNavigate();
+
+    // Загрузка данных
     useEffect(() => {
         void fetchProjects(currentTeamspaceId);
         void fetchDocs(currentTeamspaceId);
-        void fetchAllTasks(currentTeamspaceId)
-        void fetchMembers(currentTeamspaceId)
-        void fetchMeetings(currentTeamspaceId)
+        void fetchAllTasks(currentTeamspaceId);
+        void fetchMembers(currentTeamspaceId);
+        void fetchMeetings(currentTeamspaceId);
     }, [currentTeamspaceId]);
 
     useEffect(() => {
@@ -57,51 +61,58 @@ export const DashboardPage = () => {
         setActiveForm(null);
     }, []);
 
-    const navigate = useNavigate();
-
     const onSuccessHandler = useCallback((path: string) => {
         setActiveForm(null);
         navigate(path);
     }, [navigate]);
 
-    useEffect(() => {
-        if (!activeForm) return;
-
-        if (activeForm === 'project') {
-            openAside(
-                "Create Project",
-                <ProjectNewForm
-                    onClose={closeHandler}
-                    onSuccess={() => onSuccessHandler('/projects')}
-                />
-            );
-
-        } else if (activeForm === 'task') {
-            openAside(
-                "Create Task",
-                <TaskNewForm
-                    onClose={closeHandler}
-                    onSuccess={() => onSuccessHandler('/tasks')}
-                />
-            );
-        } else if (activeForm === 'doc') {
-            openAside(
-                "Create Document",
-                <DocNewForm
-                    onClose={closeHandler}
-                    onSuccess={() => onSuccessHandler('/docs')}
-                />
-            );
-        } else if (activeForm === 'meeting') {
-            openAside(
-                "Create Meeting",
-                <MeetingNewForm
-                    onClose={closeHandler}
-                    onSuccess={() => onSuccessHandler('/meetings')}
-                />
-            );
+    const getFormContent = useCallback((form: ActiveForm) => {
+        switch (form) {
+            case 'project': return <ProjectNewForm
+                onClose={closeHandler}
+                onSuccess={() => onSuccessHandler('/projects')}
+            />;
+            case 'task': return <TaskNewForm
+                onClose={closeHandler}
+                onSuccess={() => onSuccessHandler('/tasks')}
+            />;
+            case 'doc': return <DocNewForm
+                onClose={closeHandler}
+                onSuccess={() => onSuccessHandler('/docs')}
+            />;
+            case 'meeting': return <MeetingNewForm
+                onClose={closeHandler}
+                onSuccess={() => onSuccessHandler('/meetings')}
+            />;
+            default: return null;
         }
-    }, [activeForm, theme, openAside, closeHandler]);
+    }, [closeHandler, onSuccessHandler]);
+
+    const formTitles: Record<NonNullable<ActiveForm>, string> = {
+        project: "Create Project",
+        task: "Create Task",
+        doc: "Create Document",
+        meeting: "Create Meeting",
+    };
+
+    useEffect(() => {
+        closeAside();
+        if (activeForm) {
+            pushAside(formTitles[activeForm], getFormContent(activeForm));
+        }
+    }, [currentTeamspaceId]);
+
+    useEffect(() => {
+        if (!activeForm) {
+            closeAside();
+            return;
+        }
+        replaceAside(formTitles[activeForm], getFormContent(activeForm));
+    }, [activeForm]);
+
+    useEffect(() => {
+        return () => closeAside();
+    }, []);
 
     const quickActions: QuickAction[] = [
         {
@@ -128,7 +139,6 @@ export const DashboardPage = () => {
             color: '#F59E0B',
             action: () => setActiveForm('meeting')
         },
-
         {
             id: '4',
             title: 'Create Document',
@@ -138,12 +148,6 @@ export const DashboardPage = () => {
             action: () => setActiveForm('doc')
         }
     ];
-
-    const slidePanelTitle =
-        activeForm === 'project' ? "Create Project" :
-            activeForm === 'task' ? "Create Task" :
-                activeForm === 'doc' ? "Create Document" :
-                    activeForm === 'meeting' ? "Create Meeting" : "";
 
     return (
         <div className="twg-company-home">
@@ -159,21 +163,9 @@ export const DashboardPage = () => {
                 <SlidePanel
                     isOpen={!!activeForm}
                     onClose={closeHandler}
-                    title={slidePanelTitle}
-                    width="xl"
+                    title={activeForm ? formTitles[activeForm] : ""}
                 >
-                    {activeForm === 'project' && (
-                        <ProjectNewForm onClose={closeHandler} onSuccess={closeHandler} />
-                    )}
-                    {activeForm === 'task' && (
-                        <TaskNewForm onClose={closeHandler} onSuccess={closeHandler} />
-                    )}
-                    {activeForm === 'doc' && (
-                        <DocNewForm onClose={closeHandler} onSuccess={closeHandler} />
-                    )}
-                    {activeForm === 'meeting' && (
-                        <MeetingNewForm onClose={closeHandler} onSuccess={closeHandler} />
-                    )}
+                    {getFormContent(activeForm)}
                 </SlidePanel>
             )}
         </div>

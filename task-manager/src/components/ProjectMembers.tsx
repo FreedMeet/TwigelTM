@@ -27,8 +27,6 @@ export function ProjectMembers({ projectId, managerId, members: projectMembers, 
   const [removing, setRemoving] = useState<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => { console.log(user?.id, managerId) }, [])
-
   const isManager = user?.id === managerId
 
   useEffect(() => {

@@ -64,13 +64,37 @@ export type TaskWithDependencies = Prisma.TaskGetPayload<{
   include: {
     assignees: { select: { id: true, username: true, avatar: true } },
     tags: { include: { tag: true } },
-    parentTask: { include: typeof taskInclude },
-    project: {
-      select: {
-        members: { select: { user: true } },
+    parentTask: {
+      include: {
+        assignees: { select: { id: true, username: true, avatar: true } },
+        tags: { include: { tag: true } },
+        dependencies: {
+          include: { to: { select: { id: true, name: true, status: true } } }
+        },
+        dependents: {
+          include: { from: { select: { id: true, name: true, status: true } } }
+        },
+        _count: { select: { comments: true, attachments: true } }
       }
     },
-    subtasks: { include: typeof taskInclude },
+    project: {
+      select: {
+        members: { select: { user: true } }
+      }
+    },
+    subtasks: {
+      include: {
+        assignees: { select: { id: true, username: true, avatar: true } },
+        tags: { include: { tag: true } },
+        dependencies: {
+          include: { to: { select: { id: true, name: true, status: true } } }
+        },
+        dependents: {
+          include: { from: { select: { id: true, name: true, status: true } } }
+        },
+        _count: { select: { comments: true, attachments: true } }
+      }
+    },
     dependencies: {
       include: { to: { select: { id: true, name: true, status: true } } }
     },

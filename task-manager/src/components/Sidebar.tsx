@@ -18,6 +18,7 @@ const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
 
     const navigate = useNavigate();
     const logout = useAuthStore(state => state.logout)
+    const user = useAuthStore(state => state.user)
 
     const handleLogout = async () => {
         try {
@@ -67,7 +68,7 @@ const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
 
                 <div className="twg-sidebar-section">
                     <button onClick={handleLogout} className="twg-btn twg-btn-primary twg-btn-sm twg-w-full">
-                        Logout
+                        Logout from {user?.username}
                     </button>
                 </div>
 

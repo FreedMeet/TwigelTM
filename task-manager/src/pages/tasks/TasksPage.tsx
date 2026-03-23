@@ -16,7 +16,8 @@ import { formatDate } from "../../utils/formatDate.ts"
 import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
 import type { SortByEnum } from "../../types/enums.ts"
 import type { Priority, Status } from "@shared/types/enums.ts"
-import { useUiStore } from "../../stores/uiStore.ts";
+import { useUiStore } from "../../stores/uiStore.ts"
+import { useAsideStore } from "../../stores/asideStore.ts"
 import { ProjectTaskCompact } from "./components/TaskCompactCard.tsx"
 
 export const TasksPage = () => {
@@ -25,7 +26,8 @@ export const TasksPage = () => {
     const { tasks, loading, error, fetchTasks, deleteTask } = useTasksStore()
     const { currentProject, fetchProjectById } = useProjectsStore()
     const { currentTeamspaceId } = useTeamspacesStore()
-    const { viewMode, setViewMode, openAside } = useUiStore();
+    const { viewMode, setViewMode } = useUiStore()
+    const { pushAside, replaceAside, closeAside } = useAsideStore()
 
     const [viewingTaskId, setViewingTaskId] = useState<number | null>(null)
     const [showCreateModal, setShowCreateModal] = useState(false)
@@ -47,39 +49,49 @@ export const TasksPage = () => {
     const viewingTask = useMemo(
         () => tasks.find(t => t.id === viewingTaskId) ?? null,
         [tasks, viewingTaskId]
-    );
+    )
 
     const asideTask = useMemo(
         () => viewingTask ?? filteredTasks[0] ?? null,
         [viewingTask, filteredTasks]
-    );
+    )
 
     const viewTaskEvent = useCallback((task: Task) => {
-        if (showCreateModal) {
-            setShowCreateModal(false);
-        }
+        setShowCreateModal(false)
         setViewingTaskId(task.id)
-    }, [showCreateModal, setViewingTaskId]);
+    }, [])
 
     useEffect(() => {
         if (!currentTeamspaceId || !projectId) return
         void fetchTasks(currentTeamspaceId, Number(projectId))
         void fetchProjectById(currentTeamspaceId, Number(projectId))
-    }, [projectId, currentTeamspaceId, fetchTasks, fetchProjectById])
+    }, [projectId, currentTeamspaceId])
+
+    useEffect(() => {
+        closeAside()
+        if (!asideTask) {
+            pushAside("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
+        } else {
+            pushAside(asideTask.name, <TaskDetail task={asideTask} />)
+        }
+    }, [projectId, currentTeamspaceId])
 
     useEffect(() => {
         if (showCreateModal || !asideTask) {
-            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} />);
-            return;
+            replaceAside("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
+            return
         }
-        openAside(asideTask.name, <TaskDetail task={asideTask} />);
-    }, [asideTask, openAside, showCreateModal, viewTaskEvent]);
+        replaceAside(asideTask.name, <TaskDetail task={asideTask} />)
+    }, [asideTask, showCreateModal])
 
-    const onDeleteTask = (task: Task) => {
-        if (currentTeamspaceId) {
-            void deleteTask(currentTeamspaceId, task.projectId, task.id)
-        }
-    }
+    useEffect(() => {
+        return () => closeAside()
+    }, [])
+
+    const onDeleteTask = useCallback((task: Task) => {
+        if (!currentTeamspaceId) return
+        void deleteTask(currentTeamspaceId, task.projectId, task.id)
+    }, [currentTeamspaceId, deleteTask])
 
     const closePanel = () => {
         setViewingTaskId(null)
@@ -141,7 +153,6 @@ export const TasksPage = () => {
                     isOpen={!!viewingTask || showCreateModal}
                     onClose={closePanel}
                     title={showCreateModal ? "New Task" : "Task Details"}
-                    width="xl"
                 >
                     {showCreateModal && projectId && (
                         <TaskNewForm
@@ -150,13 +161,9 @@ export const TasksPage = () => {
                             onClose={closePanel}
                         />
                     )}
-
-                    {viewingTask && projectId && (
-                        <TaskDetail
-                            task={viewingTask}
-                        />
+                    {viewingTask && (
+                        <TaskDetail task={viewingTask} />
                     )}
-
                 </SlidePanel>
             )}
         </div>

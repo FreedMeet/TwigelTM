@@ -2,12 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { User, Lock, Eye, EyeOff, Mail } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import ErrorBanner from 'src/components/ErrorBanner';
 
 export const LoginPage: React.FC = () => {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
 
-    // Параметры из URL
     const redirectTo = searchParams.get('redirect') || '/';
     const prefillEmail = searchParams.get('email') || '';
     const forceRegister = searchParams.get('register') === 'true';
@@ -26,7 +26,6 @@ export const LoginPage: React.FC = () => {
         confirmPassword: ''
     });
 
-    // Если email пришел в URL позже (например, после загрузки стора), обновляем форму
     useEffect(() => {
         if (prefillEmail) {
             setFormData(prev => ({ ...prev, email: prefillEmail }));
@@ -57,10 +56,9 @@ export const LoginPage: React.FC = () => {
                     password: formData.password,
                 });
             }
-            // После успеха просто идем назад на страницу инвайта (или куда просили)
             navigate(redirectTo);
-        } catch (err: any) {
-            setLocalError(err.message || 'Authentication failed');
+        } catch (err) {
+            err instanceof Error ? err.message : 'Authentication failed'
         }
     };
 
@@ -74,10 +72,9 @@ export const LoginPage: React.FC = () => {
                     </p>
                 </div>
 
+
                 {(authError || localError) && (
-                    <div className="twg-alert twg-alert-error">
-                        {authError || localError}
-                    </div>
+                    <ErrorBanner message={authError || localError} />
                 )}
 
                 <form onSubmit={handleSubmit} className="twg-auth-form">

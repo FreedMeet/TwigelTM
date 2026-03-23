@@ -1,0 +1,162 @@
+.twg-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 1.25rem;
+  border-radius: 8px;
+  background-color: #fff1f0;
+  border: 0.5px solid #fca5a5;
+}
+
+.twg-error-banner__icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  width: 16px;
+  height: 16px;
+  color: #dc2626;
+}
+
+.twg-error-banner__text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #dc2626;
+}
+
+/* Form card */
+.twg-login-card {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  padding: 1.5rem 1.5rem 1.25rem;
+}
+
+/* Field group */
+.twg-field {
+  margin-bottom: 1.25rem;
+}
+
+.twg-field__label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #1a1a1a;
+}
+
+.twg-field__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 11px;
+  font-size: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1a1a1a;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.twg-field__input:focus {
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+.twg-field__input--error {
+  border-color: #dc2626 !important;
+}
+
+/* Submit button */
+.twg-submit-btn {
+  width: 100%;
+  padding: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+  border: 0.5px solid rgba(0, 0, 0, 0.2);
+  background: #ffffff;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.twg-submit-btn:hover {
+  background: #f5f5f4;
+}
+
+.twg-submit-btn:active {
+  transform: scale(0.98);
+}
+
+/* Footer hint */
+.twg-login-hint {
+  text-align: center;
+  margin: 1rem 0 0;
+  font-size: 13px;
+  color: #888;
+}
+
+.twg-login-hint__link {
+  color: #2563eb;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.twg-login-hint__link:hover {
+  text-decoration: underline;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .twg-error-banner {
+    background-color: #3b1111;
+    border-color: #7f1d1d;
+  }
+
+  .twg-error-banner__icon,
+  .twg-error-banner__text {
+    color: #fca5a5;
+  }
+
+  .twg-login-card {
+    background: #1e1e1d;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .twg-field__label {
+    color: #ededed;
+  }
+
+  .twg-field__input {
+    background: #2c2c2a;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #ededed;
+  }
+
+  .twg-field__input:focus {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .twg-field__input--error {
+    border-color: #ef4444 !important;
+  }
+
+  .twg-submit-btn {
+    background: #2c2c2a;
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #ededed;
+  }
+
+  .twg-submit-btn:hover {
+    background: #3a3a38;
+  }
+
+  .twg-login-hint {
+    color: #888780;
+  }
+
+  .twg-login-hint__link {
+    color: #60a5fa;
+  }
+}

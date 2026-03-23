@@ -16,13 +16,15 @@ import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
 import type { SortByEnum } from "../../types/enums.ts"
 import type { Priority, Status } from "@shared/types/enums.ts"
 import { useUiStore } from "../../stores/uiStore.ts"
+import { useAsideStore } from "../../stores/asideStore.ts"
 import { ProjectTaskCompact } from "./components/TaskCompactCard.tsx"
 
 export const AllTasksPage = () => {
     const { fetchProjects, projects } = useProjectsStore()
     const { currentTeamspaceId } = useTeamspacesStore()
-    const { viewMode, setViewMode, openAside } = useUiStore()
+    const { viewMode, setViewMode } = useUiStore()
     const { fetchAllTasks, tasksByProject, deleteTask } = useTasksStore()
+    const { pushAside, replaceAside, closeAside } = useAsideStore()
 
     const [viewingTaskId, setViewingTaskId] = useState<number | null>(null)
     const [showCreateModal, setShowCreateModal] = useState(false)
@@ -94,17 +96,30 @@ export const AllTasksPage = () => {
     )
 
     const viewTaskEvent = useCallback((task: Task) => {
-        if (showCreateModal) setShowCreateModal(false)
+        setShowCreateModal(false)
         setViewingTaskId(task.id)
-    }, [showCreateModal])
+    }, [])
+
+    useEffect(() => {
+        closeAside()
+        if (!asideTask) {
+            pushAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} />)
+        } else {
+            pushAside(asideTask.name, <TaskDetail task={asideTask} />)
+        }
+    }, [currentTeamspaceId])
 
     useEffect(() => {
         if (showCreateModal || !asideTask) {
-            openAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} />);
-            return;
+            replaceAside("New Task", <TaskNewForm onSuccess={viewTaskEvent} />)
+            return
         }
-        openAside(asideTask.name, <TaskDetail task={asideTask} />);
-    }, [asideTask, openAside, showCreateModal, viewTaskEvent]);
+        replaceAside(asideTask.name, <TaskDetail task={asideTask} />)
+    }, [asideTask, showCreateModal])
+
+    useEffect(() => {
+        return () => closeAside()
+    }, [])
 
     const onDeleteTask = useCallback((task: Task) => {
         if (!currentTeamspaceId) return
@@ -176,7 +191,6 @@ export const AllTasksPage = () => {
                     isOpen={!!viewingTask || showCreateModal}
                     onClose={closePanel}
                     title={showCreateModal ? "New Task" : "Task Details"}
-                    width="xl"
                 >
                     {showCreateModal && (
                         <TaskNewForm

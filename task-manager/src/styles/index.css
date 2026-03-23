@@ -45,4 +45,5 @@
 /* Utilities, Responsive */
 @import './22-doc-compact.css';
 @import './23-meeting-compact.css';
-@import './24_linked_docs.css'
+@import './24_linked_docs.css';
+@import './25-error-message.css';

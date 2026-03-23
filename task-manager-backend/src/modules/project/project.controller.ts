@@ -4,19 +4,19 @@ import { createProjectSchema, updateProjectSchema } from "@shared/schemas/projec
 import { addProjectMemberSchema, updateProjectMemberSchema } from "@shared/schemas/projectMember.schemas"
 import { MembershipStatus } from '@shared/types/enums';
 
+
 export async function getProjects(
-    req: FastifyRequest<{ Params: { teamspaceId: string } }>,
+    req: FastifyRequest<{ Params: { teamspaceId: string }, Querystring: { memberOnly?: string } }>,
     reply: FastifyReply
 ) {
     const prisma = req.server.prisma
+    const userId = req.user!.userId
     const teamspaceId = parseInt(req.params.teamspaceId, 10)
-
     if (isNaN(teamspaceId)) {
         return reply.status(400).send({ error: 'Invalid teamspace ID' })
     }
-
-    const projects = await service.getProjects(prisma, teamspaceId)
-
+    const memberOnly = req.query.memberOnly === 'true'
+    const projects = await service.getProjects(prisma, teamspaceId, memberOnly ? userId : undefined)
     reply.send(projects)
 }
 
