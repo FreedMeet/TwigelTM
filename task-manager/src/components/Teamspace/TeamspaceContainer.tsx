@@ -1,30 +1,52 @@
-import SlidePanel from "../../layouts/SlidePanel.tsx";
 import { TeamspaceEditForm } from "./TeamspaceEditForm.tsx";
 import { TeamspaceCreateForm } from "./TeamspaceCreateForm.tsx";
 import { Settings, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
 import { useAuthStore } from "../../stores/authStore.ts";
 import { useMembersStore } from "../../stores/membersStore.ts";
+import { useAsideStore } from "../../stores/asideStore.ts";
 
 export const TeamspaceContainer = () => {
-    const [showTeamspaceSettings, setShowTeamspaceSettings] = useState<boolean>(false)
-    const [showCreateForm, setShowCreateForm] = useState(false)
-
     const {
         teamspaces, currentTeamspaceId, error,
         setCurrentTeamspaceId, getCurrentTeamspace,
         updateTeamspace, createTeamspace, deleteTeamspace,
         loading,
     } = useTeamspacesStore();
-    const { user } = useAuthStore()
-    const { members, fetchMembers, updateMember } = useMembersStore()
+    const { user } = useAuthStore();
+    const { members, fetchMembers, updateMember } = useMembersStore();
+    const { pushAside, closeAside } = useAsideStore();
 
     useEffect(() => {
-        if (currentTeamspaceId) void fetchMembers(currentTeamspaceId)
+        if (currentTeamspaceId) void fetchMembers(currentTeamspaceId);
     }, [fetchMembers, currentTeamspaceId]);
 
-    const currentTeamspace = getCurrentTeamspace()
+    const currentTeamspace = getCurrentTeamspace();
+
+    const openSettings = () => {
+        if (!currentTeamspace || !user) return;
+        pushAside("Teamspace Settings",
+            <TeamspaceEditForm
+                teamspace={currentTeamspace}
+                updateTeamspace={updateTeamspace}
+                deleteTeamspace={deleteTeamspace}
+                members={members}
+                updateMember={updateMember}
+                currentUser={user}
+                loading={loading}
+            />
+        );
+    };
+
+    const openCreateForm = () => {
+        pushAside("New Teamspace",
+            <TeamspaceCreateForm
+                createTeamspace={createTeamspace}
+                onSuccess={() => closeAside()}
+            />
+        );
+    };
 
     return (
         <div className="twg-sidebar-header">
@@ -48,40 +70,20 @@ export const TeamspaceContainer = () => {
                     </select>
                 )}
             </div>
-
             <button
                 className="twg-btn twg-btn-ghost twg-btn-sm"
-                onClick={() => setShowTeamspaceSettings(true)}
-                title="Collapse sidebar"
+                onClick={openSettings}
+                title="Teamspace settings"
             >
                 <Settings size={16} />
             </button>
             <button
                 className="twg-btn twg-btn-ghost twg-btn-sm"
-                onClick={() => setShowCreateForm(true)}
+                onClick={openCreateForm}
                 title="Create teamspace"
             >
                 <Plus size={16} />
             </button>
-
-            {currentTeamspace && user && (
-                <SlidePanel isOpen={showTeamspaceSettings} title={"Teamspace Settings"}
-                    onClose={() => setShowTeamspaceSettings(false)} width="xl">
-                    <TeamspaceEditForm
-                        teamspace={currentTeamspace} updateTeamspace={updateTeamspace}
-                        deleteTeamspace={deleteTeamspace} members={members} updateMember={updateMember}
-                        currentUser={user} loading={loading}
-                    />
-                </SlidePanel>
-            )}
-
-            <SlidePanel isOpen={showCreateForm} title="New Teamspace"
-                onClose={() => setShowCreateForm(false)} width="xl">
-                <TeamspaceCreateForm
-                    createTeamspace={createTeamspace}
-                    onSuccess={() => setShowCreateForm(false)}
-                />
-            </SlidePanel>
         </div>
-    )
-}
+    );
+};

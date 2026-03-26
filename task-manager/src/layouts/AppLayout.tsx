@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
 
 export function AppLayout() {
-    const { asideContent, asideTitle, viewMode } = useUiStore();
+    const { viewMode } = useUiStore();
     const { fetchTeamspaces, currentTeamspaceId, loading } = useTeamspacesStore();
 
     useEffect(() => {
@@ -31,9 +31,7 @@ export function AppLayout() {
                 <Outlet />
             </main>
             {viewMode === "list" && (
-                <AsidePanel title={asideTitle}>
-                    {asideContent}
-                </AsidePanel>
+                <AsidePanel />
             )}
         </div>
     )

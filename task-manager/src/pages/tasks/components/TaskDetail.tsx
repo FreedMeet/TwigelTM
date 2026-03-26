@@ -29,7 +29,7 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId())
     const { fetchProjectById, currentProject } = useProjectsStore()
     const { updateTask, refreshTask } = useTasksStore()
-    const { pushAside, replaceAside } = useAsideStore()
+    const { replaceAside } = useAsideStore()
 
     const handleSave = async (patch: Partial<UpdateTaskDto>) => {
         const updated = await updateTask(currentTeamspaceId, task.projectId, task.id, patch);
