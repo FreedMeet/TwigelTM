@@ -6,6 +6,7 @@ import { formatDate } from "../../../utils/formatDate.ts";
 import { CommentsSection } from "../../../components/CommentSection.tsx";
 import { Attachments } from "../../../components/Attachments/Attachments.tsx";
 import { CompactTaskCard } from "../../../components/CompactTaskCard.tsx";
+import { AsideTaskDetail } from "./AsideTaskDetail.tsx";
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts"
 import { useTasksStore } from "../../../stores/tasksStore.ts"
 import { useProjectsStore } from "../../../stores/projectsStore.ts";
@@ -28,7 +29,7 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId())
     const { fetchProjectById, currentProject } = useProjectsStore()
     const { updateTask, refreshTask } = useTasksStore()
-    const { pushAside } = useAsideStore()
+    const { pushAside, replaceAside } = useAsideStore()
 
     const handleSave = async (patch: Partial<UpdateTaskDto>) => {
         const updated = await updateTask(currentTeamspaceId, task.projectId, task.id, patch);
@@ -158,7 +159,11 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                     <ReadOnlyField
                         label="Parent Task"
                         value={
-                            <CompactTaskCard onViewTask={(t) => pushAside(t.name, <TaskDetail task={t as TaskWithDependencies} />)} task={task.parentTask} formatDate={formatDate} />
+                            <CompactTaskCard
+                                onViewTask={(t) => replaceAside(t.name, <AsideTaskDetail taskId={t.id} projectId={t.projectId} />)}
+                                task={task.parentTask}
+                                formatDate={formatDate}
+                            />
                         }
                         icon='corner-right-up'
                     />
@@ -169,8 +174,12 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                         label="Subtasks"
                         icon="list-tree"
                         value={task.subtasks.map(s => (
-                            <div className="twg-mb-2">
-                                <CompactTaskCard onViewTask={(t) => pushAside(t.name, <TaskDetail task={t as TaskWithDependencies} />)} key={s.id} task={s} formatDate={formatDate} />
+                            <div key={s.id} className="twg-mb-2">
+                                <CompactTaskCard
+                                    onViewTask={(t) => replaceAside(t.name, <AsideTaskDetail taskId={t.id} projectId={t.projectId} />)}
+                                    task={s}
+                                    formatDate={formatDate}
+                                />
                             </div>
                         ))}
                     />

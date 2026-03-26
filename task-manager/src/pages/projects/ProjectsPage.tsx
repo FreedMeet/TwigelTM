@@ -18,15 +18,11 @@ import { useTasksStore } from "src/stores/tasksStore.ts";
 import { useAsideStore } from "src/stores/asideStore.ts";
 
 export const ProjectsPage = () => {
-
     const { projects, loading, error, fetchProjects, deleteProject } = useProjectsStore();
     const { fetchTasks } = useTasksStore();
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
     const { viewMode, setViewMode } = useUiStore();
     const { pushAside, closeAside, replaceRoot, isDeep } = useAsideStore();
-
-    const [showCreateModal, setShowCreateModal] = useState(false);
-    const [viewingProjectId, setViewingProjectId] = useState<number | null>(null);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState<Status | "all">("all");
@@ -42,64 +38,62 @@ export const ProjectsPage = () => {
         });
     }, [projects, searchQuery, statusFilter, priorityFilter, sortBy]);
 
-    const viewingProject = useMemo(
-        () => projects.find(p => p.id === viewingProjectId) ?? null,
-        [projects, viewingProjectId]
-    );
-
     const asideProject = useMemo(
-        () => viewingProject ?? filteredProjects[0] ?? null,
-        [viewingProject, filteredProjects]
+        () => filteredProjects[0] ?? null,
+        [filteredProjects]
     );
 
     const viewProjectEvent = useCallback((project: Project) => {
-        setShowCreateModal(false);
-        setViewingProjectId(project.id);
-    }, []);
-
-    useEffect(() => {
-        closeAside();
-        if (!asideProject) {
-            pushAside("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
+        if (viewMode === "list") {
+            replaceRoot(project.name, <ProjectView project={project} />);
         } else {
-            pushAside(asideProject.name, <ProjectView project={asideProject} />);
+            pushAside(project.name, <ProjectView project={project} />);
         }
-    }, [currentTeamspaceId]);
+    }, [viewMode, replaceRoot, pushAside]);
+
+    const openNewProjectForm = useCallback(() => {
+        if (viewMode === "list") {
+            replaceRoot("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
+        } else {
+            pushAside("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
+        }
+    }, [viewMode, replaceRoot, pushAside, viewProjectEvent]);
 
     useEffect(() => {
-        if (isDeep) return
-        if (showCreateModal || !asideProject) {
-            replaceRoot("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
+        if (viewMode !== "list") {
             return;
         }
-        replaceRoot(asideProject.name, <ProjectView project={asideProject} />);
-    }, [asideProject, showCreateModal]);
+        if (isDeep) return;
+
+        if (asideProject) {
+            replaceRoot(asideProject.name, <ProjectView project={asideProject} />);
+        } else {
+            replaceRoot("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
+        }
+    }, [viewMode, isDeep, asideProject, currentTeamspaceId, replaceRoot, viewProjectEvent]);
 
     useEffect(() => {
-        return () => closeAside();
-    }, []);
+        return () => {
+            if (viewMode === "list") closeAside();
+        };
+    }, [closeAside, viewMode]);
 
     useEffect(() => {
         void fetchProjects(currentTeamspaceId, true);
-    }, [currentTeamspaceId]);
+    }, [currentTeamspaceId, fetchProjects]);
 
-    const projectIds = useMemo(() => projects.map(p => p.id).join(','), [projects]);
+    const projectIds = useMemo(() => projects.map(p => p.id).join(","), [projects]);
 
     useEffect(() => {
         if (!projectIds) return;
         projects.forEach(project => {
             void fetchTasks(currentTeamspaceId, project.id);
         });
-    }, [projectIds, currentTeamspaceId]);
+    }, [projectIds, currentTeamspaceId, fetchTasks]);
 
-    const deleteProjectEvent = (project: Project) => {
+    const deleteProjectEvent = useCallback((project: Project) => {
         void deleteProject(currentTeamspaceId, project.id);
-    };
-
-    const handleCloseModal = () => {
-        setShowCreateModal(false);
-        setViewingProjectId(null);
-    };
+    }, [deleteProject, currentTeamspaceId]);
 
     return (
         <div className="twg-project-manager">
@@ -109,7 +103,7 @@ export const ProjectsPage = () => {
                 totalCount={projects.length}
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
-                onCreateClick={() => setShowCreateModal(true)}
+                onCreateClick={openNewProjectForm}
             />
 
             <Filters
@@ -134,23 +128,7 @@ export const ProjectsPage = () => {
                 />
             )}
 
-            {viewMode === "grid" && (
-                <SlidePanel
-                    isOpen={showCreateModal || !!viewingProjectId}
-                    onClose={handleCloseModal}
-                    title={viewingProject ? viewingProject.name : "New Project"}
-                >
-                    {showCreateModal && (
-                        <ProjectNewForm
-                            onClose={handleCloseModal}
-                            onSuccess={handleCloseModal}
-                        />
-                    )}
-                    {viewingProjectId && viewingProject && (
-                        <ProjectView project={viewingProject} />
-                    )}
-                </SlidePanel>
-            )}
+            {viewMode === "grid" && <SlidePanel />}
         </div>
     );
 };

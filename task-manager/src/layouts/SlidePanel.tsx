@@ -1,26 +1,16 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { useAsideStore } from 'src/stores/asideStore';
+import { useUiStore } from 'src/stores/uiStore';
 
-interface SlidePanelProps {
-    isOpen: boolean;
-    onClose: () => void;
-    title: string;
-    children: React.ReactNode;
-}
+const SlidePanel: React.FC = () => {
+    const { stack, isDeep, popAside, closeAside } = useAsideStore();
+    const viewMode = useUiStore(s => s.viewMode)
+    const isOpen = stack.length > 0;
+    const current = stack[stack.length - 1];
 
-const SlidePanel: React.FC<SlidePanelProps> = ({
-    isOpen,
-    onClose,
-    title,
-    children,
-}) => {
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
-
+        document.body.style.overflow = isOpen ? 'hidden' : 'unset';
         return () => {
             document.body.style.overflow = 'unset';
         };
@@ -29,34 +19,43 @@ const SlidePanel: React.FC<SlidePanelProps> = ({
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && isOpen) {
-                onClose();
+                isDeep ? popAside() : closeAside();
             }
         };
-
         if (isOpen) {
             document.addEventListener('keydown', handleEscape);
         }
-
         return () => {
             document.removeEventListener('keydown', handleEscape);
         };
-    }, [isOpen, onClose]);
+    }, [isOpen, isDeep, popAside, closeAside]);
 
-    if (!isOpen) return null;
+    if (!isOpen || !current || viewMode !== "grid") return null;
 
     return (
         <>
             <div
                 className="twg-slide-panel-backdrop"
-                onClick={onClose}
+                onClick={closeAside}
             />
-
-            <div className={`twg-slide-panel`}>
+            <div className={`twg-slide-panel${isDeep ? ' twg-slide-panel--deep' : ''}`}>
                 <div className="twg-slide-panel-header">
-                    <h2 className="twg-slide-panel-title">{title}</h2>
+                    <div className="twg-slide-back-block">
+                        {isDeep && (
+                            <button
+                                className="twg-aside-panel-back"
+                                onClick={popAside}
+                                aria-label="Go back"
+                            >
+                                <span className="twg-aside-back-arrow">←</span>
+                                <span className="twg-aside-back-label">{stack[stack.length - 2].title}</span>
+                            </button>
+                        )}
+                        <h2 className="twg-slide-panel-title">{current.title}</h2>
+                    </div>
                     <button
                         className="twg-slide-panel-close"
-                        onClick={onClose}
+                        onClick={closeAside}
                         aria-label="Close panel"
                     >
                         <X size={20} />
@@ -64,7 +63,8 @@ const SlidePanel: React.FC<SlidePanelProps> = ({
                 </div>
 
                 <div className="twg-slide-panel-content">
-                    {children}
+
+                    {current.content}
                 </div>
             </div>
         </>

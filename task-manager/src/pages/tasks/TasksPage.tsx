@@ -27,10 +27,7 @@ export const TasksPage = () => {
     const { currentProject, fetchProjectById } = useProjectsStore()
     const { currentTeamspaceId } = useTeamspacesStore()
     const { viewMode, setViewMode } = useUiStore()
-    const { pushAside, replaceAside, closeAside } = useAsideStore()
-
-    const [viewingTaskId, setViewingTaskId] = useState<number | null>(null)
-    const [showCreateModal, setShowCreateModal] = useState(false)
+    const { pushAside, replaceRoot, closeAside, isDeep } = useAsideStore()
 
     const [searchQuery, setSearchQuery] = useState("")
     const [statusFilter, setStatusFilter] = useState<Status | "all">("all")
@@ -46,57 +43,57 @@ export const TasksPage = () => {
         })
     }, [tasks, searchQuery, statusFilter, priorityFilter, sortBy])
 
-    const viewingTask = useMemo(
-        () => tasks.find(t => t.id === viewingTaskId) ?? null,
-        [tasks, viewingTaskId]
-    )
-
     const asideTask = useMemo(
-        () => viewingTask ?? filteredTasks[0] ?? null,
-        [viewingTask, filteredTasks]
+        () => filteredTasks[0] ?? null,
+        [filteredTasks]
     )
 
     const viewTaskEvent = useCallback((task: Task) => {
-        setShowCreateModal(false)
-        setViewingTaskId(task.id)
-    }, [])
+        if (viewMode === "list") {
+            replaceRoot(task.name, <TaskDetail task={task} />)
+        } else {
+            pushAside(task.name, <TaskDetail task={task} />)
+        }
+    }, [viewMode, replaceRoot, pushAside])
+
+    const handleCreateClick = useCallback(() => {
+        if (viewMode === "list") {
+            replaceRoot("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
+        } else {
+            pushAside("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
+        }
+    }, [viewMode, replaceRoot, pushAside, viewTaskEvent, projectId])
 
     useEffect(() => {
         if (!currentTeamspaceId || !projectId) return
         void fetchTasks(currentTeamspaceId, Number(projectId))
         void fetchProjectById(currentTeamspaceId, Number(projectId))
-    }, [projectId, currentTeamspaceId])
+    }, [projectId, currentTeamspaceId, fetchTasks, fetchProjectById])
 
     useEffect(() => {
-        closeAside()
-        if (!asideTask) {
-            pushAside("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
-        } else {
-            pushAside(asideTask.name, <TaskDetail task={asideTask} />)
-        }
-    }, [projectId, currentTeamspaceId])
-
-    useEffect(() => {
-        if (showCreateModal || !asideTask) {
-            replaceAside("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
+        if (viewMode !== "list") {
             return
         }
-        replaceAside(asideTask.name, <TaskDetail task={asideTask} />)
-    }, [asideTask, showCreateModal])
+        if (isDeep) return
+
+        if (asideTask) {
+            replaceRoot(asideTask.name, <TaskDetail task={asideTask} />)
+        } else {
+            replaceRoot("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
+        }
+    }, [viewMode, isDeep, asideTask, projectId, currentTeamspaceId, replaceRoot, viewTaskEvent])
 
     useEffect(() => {
-        return () => closeAside()
-    }, [])
+        return () => {
+            if (viewMode === "list") closeAside();
+        };
+    }, [closeAside, viewMode]);
+
 
     const onDeleteTask = useCallback((task: Task) => {
         if (!currentTeamspaceId) return
         void deleteTask(currentTeamspaceId, task.projectId, task.id)
     }, [currentTeamspaceId, deleteTask])
-
-    const closePanel = () => {
-        setViewingTaskId(null)
-        setShowCreateModal(false)
-    }
 
     return (
         <div className="twg-task-manager">
@@ -106,7 +103,7 @@ export const TasksPage = () => {
                 totalCount={tasks.length}
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
-                onCreateClick={() => setShowCreateModal(true)}
+                onCreateClick={handleCreateClick}
             />
 
             <Filters
@@ -148,24 +145,7 @@ export const TasksPage = () => {
                 </div>
             )}
 
-            {viewMode === 'grid' && (
-                <SlidePanel
-                    isOpen={!!viewingTask || showCreateModal}
-                    onClose={closePanel}
-                    title={showCreateModal ? "New Task" : "Task Details"}
-                >
-                    {showCreateModal && projectId && (
-                        <TaskNewForm
-                            projectId={Number(projectId)}
-                            onSuccess={closePanel}
-                            onClose={closePanel}
-                        />
-                    )}
-                    {viewingTask && (
-                        <TaskDetail task={viewingTask} />
-                    )}
-                </SlidePanel>
-            )}
+            {viewMode === "grid" && <SlidePanel />}
         </div>
     )
 }

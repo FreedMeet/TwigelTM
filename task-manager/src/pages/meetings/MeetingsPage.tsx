@@ -18,18 +18,13 @@ import { useUiStore } from "../../stores/uiStore.ts";
 import { useAsideStore } from "../../stores/asideStore.ts";
 
 export const MeetingsPage = () => {
-
     const [searchQuery, setSearchQuery] = useState<string>("");
     const [statusFilter, setStatusFilter] = useState<MeetingStatus | "all">("all");
     const [sortBy, setSortBy] = useState<SortByEnum>("createdAt");
-
     const { viewMode, setViewMode } = useUiStore();
-    const { pushAside, replaceAside, closeAside } = useAsideStore();
-    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId())
-    const { loading, error, meetings, fetchMeetings, clearCurrentMeeting, deleteMeeting } = useMeetingsStore();
-
-    const [viewingMeetingId, setViewingMeetingId] = useState<number | null>(null);
-    const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
+    const { pushAside, replaceRoot, closeAside, isDeep } = useAsideStore();
+    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
+    const { loading, error, meetings, fetchMeetings, deleteMeeting } = useMeetingsStore();
 
     const filteredMeetings = useMemo(() => {
         return filterAndSortItems(meetings, meetingConfig, {
@@ -37,53 +32,52 @@ export const MeetingsPage = () => {
             meetingStatus: statusFilter,
             sortBy,
         });
-    }, [meetings, searchQuery, statusFilter, sortBy])
-
-    const viewingMeeting = useMemo(
-        () => meetings.find(p => p.id === viewingMeetingId) ?? null,
-        [meetings, viewingMeetingId]
-    );
+    }, [meetings, searchQuery, statusFilter, sortBy]);
 
     const asideMeeting = useMemo(
-        () => viewingMeeting ?? filteredMeetings[0] ?? null,
-        [viewingMeeting, filteredMeetings]
+        () => filteredMeetings[0] ?? null,
+        [filteredMeetings]
     );
 
     const viewMeetingEvent = useCallback((meeting: Meeting) => {
-        setShowCreateModal(false);
-        setViewingMeetingId(meeting.id);
-    }, []);
+        if (viewMode === "list") {
+            replaceRoot(meeting.title, <MeetingViewForm meeting={meeting} />);
+        } else {
+            pushAside(meeting.title, <MeetingViewForm meeting={meeting} />);
+        }
+    }, [viewMode, replaceRoot, pushAside]);
+
+    const handleCreateClick = useCallback(() => {
+        if (viewMode === "list") {
+            replaceRoot("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
+        } else {
+            pushAside("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
+        }
+    }, [viewMode, replaceRoot, pushAside, viewMeetingEvent]);
 
     useEffect(() => {
         void fetchMeetings(currentTeamspaceId);
-    }, [currentTeamspaceId]);
+    }, [currentTeamspaceId, fetchMeetings]);
 
     useEffect(() => {
-        closeAside();
-        if (!asideMeeting) {
-            pushAside("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
-        } else {
-            pushAside(asideMeeting.title, <MeetingViewForm meeting={asideMeeting} />);
-        }
-    }, [currentTeamspaceId]);
-
-    useEffect(() => {
-        if (showCreateModal || !asideMeeting) {
-            replaceAside("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
+        if (viewMode !== "list") {
             return;
         }
-        replaceAside(asideMeeting.title, <MeetingViewForm meeting={asideMeeting} />);
-    }, [asideMeeting, showCreateModal]);
+        if (isDeep) return;
+
+        if (asideMeeting) {
+            replaceRoot(asideMeeting.title, <MeetingViewForm meeting={asideMeeting} />);
+        } else {
+            replaceRoot("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
+        }
+    }, [viewMode, isDeep, asideMeeting, currentTeamspaceId, replaceRoot, viewMeetingEvent]);
+
 
     useEffect(() => {
-        return () => closeAside();
-    }, []);
-
-    const closeHandler = () => {
-        setShowCreateModal(false);
-        setViewingMeetingId(null);
-        clearCurrentMeeting();
-    }
+        return () => {
+            if (viewMode === "list") closeAside();
+        };
+    }, [closeAside, viewMode]);
 
     return (
         <div className="twg-meetings-manager">
@@ -93,9 +87,8 @@ export const MeetingsPage = () => {
                 totalCount={meetings.length}
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
-                onCreateClick={() => setShowCreateModal(true)}
+                onCreateClick={handleCreateClick}
             />
-
             <Filters
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
@@ -104,13 +97,11 @@ export const MeetingsPage = () => {
                 sortBy={sortBy}
                 setSortBy={setSortBy}
             />
-
             {loading && <MeetingsEmptyState type="loading" />}
             {error && <MeetingsEmptyState type="error" message={error} />}
             {!loading && !error && filteredMeetings.length === 0 && (
                 <MeetingsEmptyState type="empty" />
             )}
-
             <div className={`twg-meetings-${viewMode}`}>
                 {filteredMeetings.map(meeting => (
                     viewMode === "list"
@@ -128,24 +119,7 @@ export const MeetingsPage = () => {
                         />
                 ))}
             </div>
-
-            {viewMode === "grid" && (
-                <SlidePanel
-                    isOpen={showCreateModal || !!viewingMeeting}
-                    onClose={closeHandler}
-                    title={viewingMeeting ? viewingMeeting.title : "New Meeting"}
-                >
-                    {showCreateModal && (
-                        <MeetingNewForm
-                            onClose={() => setShowCreateModal(false)}
-                            onSuccess={() => setShowCreateModal(false)}
-                        />
-                    )}
-                    {viewingMeetingId && viewingMeeting && (
-                        <MeetingViewForm meeting={viewingMeeting} />
-                    )}
-                </SlidePanel>
-            )}
+            {viewMode === "grid" && <SlidePanel />}
         </div>
-    )
-}
+    );
+};

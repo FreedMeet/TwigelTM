@@ -21,10 +21,19 @@ export const useAsideStore = create<AsideStore>((set) => ({
   isDeep: false,
 
   pushAside: (title, content) =>
-    set((s) => ({
-      stack: [...s.stack, { title, content }],
-      isDeep: s.stack.length >= 1,
-    })),
+    set((s) => {
+      const top = s.stack[s.stack.length - 1];
+      if (top?.title === title) {
+        return {
+          stack: [...s.stack.slice(0, -1), { title, content }],
+        };
+      }
+      const newStack = [...s.stack, { title, content }];
+      return {
+        stack: newStack,
+        isDeep: newStack.length > 1,
+      };
+    }),
 
   popAside: () =>
     set((s) => {

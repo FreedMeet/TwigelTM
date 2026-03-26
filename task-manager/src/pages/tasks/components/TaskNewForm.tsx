@@ -20,7 +20,7 @@ type Props = {
 
 export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
     const { createTask, loading, tasksByProject } = useTasksStore()
-    const { currentTeamspaceId } = useTeamspacesStore()
+    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId())
     const { projects } = useProjectsStore()
 
     const [selectedProjectId, setSelectedProjectId] = useState<number | ''>(projectId ?? '')
@@ -40,7 +40,7 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!currentTeamspaceId || !resolvedProjectId) return
+        if (!resolvedProjectId) return
 
         const dto: CreateTaskDto = {
             projectId: resolvedProjectId,
@@ -74,11 +74,27 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                                     setFormData(p => ({ ...p, parentTaskId: '' }))
                                 }}
                                 className="twg-form-select"
-                                required
                             >
-                                <option value="">— Select project —</option>
+                                <option value="" disabled>— Select project —</option>
                                 {projects.map(p => (
                                     <option key={p.id} value={p.id}>{p.name}</option>
+                                ))}
+                            </select>
+                        </EditableField>
+                    )}
+
+                    {projectTasks.length > 0 && (
+                        <EditableField label="Parent Task" icon="folder">
+                            <select
+                                value={formData.parentTaskId}
+                                onChange={e => setFormData(p => ({ ...p, parentTaskId: e.target.value }))}
+                                className="twg-form-select"
+                            >
+                                <option value="" disabled>— No parent —</option>
+                                {projectTasks.map(task => (
+                                    <option key={task.id} value={task.id}>
+                                        #{task.id} {task.name}
+                                    </option>
                                 ))}
                             </select>
                         </EditableField>
@@ -90,7 +106,6 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                             value={formData.name}
                             onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
                             className="twg-form-input"
-                            required
                         />
                     </EditableField>
 
@@ -151,22 +166,6 @@ export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {
                         </EditableField>
                     </div>
 
-                    {projectTasks.length > 0 && (
-                        <EditableField label="Parent Task" icon="folder">
-                            <select
-                                value={formData.parentTaskId}
-                                onChange={e => setFormData(p => ({ ...p, parentTaskId: e.target.value }))}
-                                className="twg-form-select"
-                            >
-                                <option value="">— No parent —</option>
-                                {projectTasks.map(task => (
-                                    <option key={task.id} value={task.id}>
-                                        #{task.id} {task.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </EditableField>
-                    )}
 
                 </div>
 

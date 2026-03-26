@@ -18,7 +18,7 @@ import type { UpdateProjectDto } from "@shared/schemas/project.schemas.ts";
 import { LinkedDocs } from "src/components/LinkedDocs.tsx";
 import { ProjectMembers } from "src/components/ProjectMembers.tsx";
 import { useAsideStore } from "src/stores/asideStore.ts";
-import { TaskDetail } from "src/pages/tasks/components/TaskDetail.tsx";
+import { AsideTaskDetail } from "src/pages/tasks/components/AsideTaskDetail.tsx";
 
 interface ProjectViewProps {
     project: Project;
@@ -169,7 +169,7 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
                     {filteredTasks.length > 0 ? (
                         filteredTasks.map(task => (
                             <CompactTaskCard key={task.id} task={task} formatDate={formatDate}
-                                onViewTask={(task) => pushAside(task.name, <TaskDetail task={task} />)}
+                                onViewTask={(task) => pushAside(task.name, <AsideTaskDetail taskId={task.id} projectId={task.projectId} />)}
                             />
                         ))
                     ) : (

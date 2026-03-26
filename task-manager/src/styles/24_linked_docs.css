@@ -1,4 +1,5 @@
 .twg-linked-doc-item {
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: var(--twg-space-2);
