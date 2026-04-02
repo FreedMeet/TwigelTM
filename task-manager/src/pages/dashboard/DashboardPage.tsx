@@ -49,7 +49,7 @@ export const DashboardPage = () => {
     ), [closeAside, onSuccessHandler]);
 
     useEffect(() => {
-        void fetchProjects(currentTeamspaceId);
+        void fetchProjects(currentTeamspaceId, true);
         void fetchDocs(currentTeamspaceId);
         void fetchAllTasks(currentTeamspaceId);
         void fetchMembers(currentTeamspaceId);

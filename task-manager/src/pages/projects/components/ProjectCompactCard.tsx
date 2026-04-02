@@ -1,13 +1,14 @@
 import { Calendar, CheckSquare, Eye, Trash2, Users } from "lucide-react";
-import type { ProjectWithDetails as Project } from "@shared/types/models";
+//import type { ProjectWithDetails as Project } from "@shared/types/models";
 import { formatDate, getPriorityConfig, getStatusConfig, isOverdue } from "../../../utils/utilities.tsx";
 import { useMemo } from "react";
 import { filterAndSortItems } from "../../../utils/filterAndSort.ts";
 import { taskConfig } from "../../../lib/filtersConfigs.ts";
 import { useTasksStore } from "src/stores/tasksStore.ts";
+import type { ProjectCompactDto } from "@shared/schemas/response.schemas.ts";
 
 type Props = {
-  project: Project;
+  project: ProjectCompactDto;
   onView: () => void;
   onDelete: () => void;
 };
@@ -46,7 +47,7 @@ export default function ProjectCardCompact({ project, onView, onDelete }: Props)
 
       <span className="twg-project-card-compact-meta-item">
         <Users size={12} />
-        {project.members.length}
+        {project._count.members}
       </span>
 
       {project.endDate && (

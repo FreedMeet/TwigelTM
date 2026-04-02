@@ -6,15 +6,8 @@ const projectInclude = {
     tags: {
         include: { tag: true }
     },
-    members: {
-        include: { user: true },
-        where: { status: 'active' }
-    },
-    docs: {
-        include: { tags: { include: { tag: true } }, author: true }
-    },
     _count: {
-        select: { comments: true, attachments: true, tasks: true }
+        select: { comments: true, attachments: true, tasks: true, members: true }
     }
 } satisfies Prisma.ProjectInclude
 
