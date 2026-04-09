@@ -1,5 +1,4 @@
 import { Calendar, Eye, Trash2, Users } from "lucide-react";
-//import type { ProjectWithDetails as Project } from "@shared/types/models";
 import { formatDate, getPriorityConfig, getProjectProgress, getStatusConfig, isOverdue } from "../../../utils/utilities.tsx";
 import { useMemo } from "react";
 import { filterAndSortItems } from "../../../utils/filterAndSort.ts";
@@ -22,7 +21,7 @@ export default function ProjectCard({ project, onView, onDelete }: Props) {
         return filterAndSortItems(projectTasks, taskConfig, {
             status: "done"
         })
-    }, [tasksByProject])
+    }, [tasksByProject, project.id])
 
     return (
         <div className="twg-project-card">

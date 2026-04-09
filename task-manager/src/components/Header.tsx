@@ -36,7 +36,7 @@ export const Header: FC<Props> = ({title, filteredCount, totalCount, viewMode, o
                 </button>
 
                 <button className="twg-btn twg-btn-primary" onClick={onCreateClick}>
-                    <Plus />
+                    <Plus/>
                 </button>
             </div>
         </div>

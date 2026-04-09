@@ -1,16 +1,16 @@
-import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
-import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
-import { ApiException } from "../helpers/api.ts";
-import { meetingsApi } from "../api/meetings.ts";
-import type { CreateMeetingDto, UpdateMeetingDto } from '@shared/schemas/meeting.schemas.ts';
+import {create} from 'zustand';
+import {devtools} from 'zustand/middleware';
+import {ApiException} from "../helpers/api.ts";
+import {meetingsApi} from "../api/meetings.ts";
+import type {CreateMeetingDto, UpdateMeetingDto} from '@shared/schemas/meeting.schemas.ts';
+import type {MeetingDto} from "@shared/schemas/response.schemas.ts";
 
 
 interface MeetingsState {
-    meetings: Meeting[];
-    meetingsMap: Record<string, Meeting>;
+    meetings: MeetingDto[];
+    meetingsMap: Record<string, MeetingDto>;
 
-    currentMeeting: Meeting | null;
+    currentMeeting: MeetingDto | null;
 
     loading: boolean;
     error: string | null;
@@ -18,11 +18,11 @@ interface MeetingsState {
     fetchMeetings: (teamspaceId: number) => Promise<void>;
     fetchMeetingById: (teamspaceId: number, meetingId: string) => Promise<void>;
     createMeeting: (teamspaceId: number,
-        dto: CreateMeetingDto) => Promise<Meeting | null>;
+                    dto: CreateMeetingDto) => Promise<MeetingDto | null>;
     updateMeeting: (teamspaceId: number,
-        meetingId: number, dto: UpdateMeetingDto) => Promise<Meeting | null>;
+                    meetingId: number, dto: UpdateMeetingDto) => Promise<MeetingDto | null>;
     deleteMeeting: (teamspaceId: number,
-        meetingId: number) => Promise<boolean>;
+                    meetingId: number) => Promise<boolean>;
     clearCurrentMeeting: () => void;
 }
 
@@ -37,12 +37,12 @@ export const useMeetingsStore = create<MeetingsState>()(
         error: null,
 
         fetchMeetings: async (teamspaceId: number) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 const data = await meetingsApi.getAll(teamspaceId);
 
-                const map = data.reduce<Record<string, Meeting>>((acc, meeting) => {
+                const map = data.reduce<Record<string, MeetingDto>>((acc, meeting) => {
                     acc[meeting.id] = meeting;
                     return acc;
                 }, {});
@@ -65,14 +65,14 @@ export const useMeetingsStore = create<MeetingsState>()(
         },
 
         fetchMeetingById: async (teamspaceId: number, meetingId: number) => {
-            const { meetingsMap } = get();
+            const {meetingsMap} = get();
 
             if (meetingsMap[meetingId]) {
-                set({ currentMeeting: meetingsMap[meetingId] });
+                set({currentMeeting: meetingsMap[meetingId]});
                 return;
             }
 
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 const meeting = await meetingsApi.getById(teamspaceId, meetingId);
@@ -98,14 +98,14 @@ export const useMeetingsStore = create<MeetingsState>()(
         },
 
         createMeeting: async (teamspaceId: number, dto: CreateMeetingDto) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 const meeting = await meetingsApi.create(teamspaceId, dto);
 
                 set(state => ({
                     meetings: [...state.meetings, meeting],
-                    meetingsMap: { ...state.meetingsMap, [meeting.id]: meeting },
+                    meetingsMap: {...state.meetingsMap, [meeting.id]: meeting},
                     loading: false,
                 }));
 
@@ -115,20 +115,20 @@ export const useMeetingsStore = create<MeetingsState>()(
                     ? err.message
                     : 'Failed to create meeting';
 
-                set({ error: errorMessage, loading: false });
+                set({error: errorMessage, loading: false});
                 return null;
             }
         },
 
         updateMeeting: async (teamspaceId: number, meetingId: number, dto: UpdateMeetingDto) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 const meeting = await meetingsApi.update(teamspaceId, meetingId, dto);
 
                 set(state => ({
                     meetings: state.meetings.map(m => m.id === meetingId ? meeting : m),
-                    meetingsMap: { ...state.meetingsMap, [meeting.id]: meeting },
+                    meetingsMap: {...state.meetingsMap, [meeting.id]: meeting},
                     currentProject: state.currentMeeting?.id === meetingId ? meeting : state.currentMeeting,
                     loading: false,
                 }));
@@ -139,13 +139,13 @@ export const useMeetingsStore = create<MeetingsState>()(
                     ? err.message
                     : 'Failed to update meeting';
 
-                set({ error: errorMessage, loading: false });
+                set({error: errorMessage, loading: false});
                 return null;
             }
         },
 
         deleteMeeting: async (teamspaceId: number, meetingId: number) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 await meetingsApi.delete(teamspaceId, meetingId);
@@ -165,13 +165,13 @@ export const useMeetingsStore = create<MeetingsState>()(
                     ? err.message
                     : 'Failed to delete meeting';
 
-                set({ error: errorMessage, loading: false });
+                set({error: errorMessage, loading: false});
                 return false;
             }
         },
 
         clearCurrentMeeting: () => {
-            set({ currentMeeting: null });
+            set({currentMeeting: null});
         },
     }))
 );

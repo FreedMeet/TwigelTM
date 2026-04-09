@@ -1,4 +1,3 @@
-import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
 import {
     formatDate,
     formatTime,
@@ -7,16 +6,17 @@ import {
     isToday,
     isTomorrow
 } from "../../../utils/utilities.tsx";
-import { Clock, Eye, MapPin, Trash2, Users, Video } from "lucide-react";
+import {Clock, Eye, MapPin, Trash2, Users, Video} from "lucide-react";
+import type {MeetingDto} from "@shared/schemas/response.schemas.ts";
 
 type Props = {
     key: number;
-    meeting: Meeting;
+    meeting: MeetingDto;
     onView: () => void;
     onDelete: () => void;
 }
 
-export const MeetingCard = ({ key, meeting, onView, onDelete }: Props) => {
+export const MeetingCard = ({key, meeting, onView, onDelete}: Props) => {
     return (
         <div key={key} className="twg-meeting-card">
             <div className="twg-meeting-card-header">
@@ -29,13 +29,13 @@ export const MeetingCard = ({ key, meeting, onView, onDelete }: Props) => {
                         className="twg-btn twg-btn-ghost twg-btn-sm"
                         onClick={onView}
                     >
-                        <Eye size={14} />
+                        <Eye size={14}/>
                     </button>
                     <button
                         className="twg-btn twg-btn-ghost twg-btn-sm"
                         onClick={onDelete}
                     >
-                        <Trash2 size={14} />
+                        <Trash2 size={14}/>
                     </button>
                 </div>
             </div>
@@ -48,7 +48,7 @@ export const MeetingCard = ({ key, meeting, onView, onDelete }: Props) => {
                 </p>
 
                 <div className="twg-meeting-time">
-                    <Clock size={14} />
+                    <Clock size={14}/>
                     <span>
                         {formatTime(meeting.startTime)}
                     </span>
@@ -62,7 +62,7 @@ export const MeetingCard = ({ key, meeting, onView, onDelete }: Props) => {
                 </div>
 
                 <div className="twg-meeting-participants">
-                    <Users size={14} />
+                    <Users size={14}/>
                     <span>{meeting.participants.length} participants</span>
                     <div className="twg-meeting-participant-avatars">
                         {meeting.participants.slice(0, 3).map(participant => (
@@ -81,14 +81,14 @@ export const MeetingCard = ({ key, meeting, onView, onDelete }: Props) => {
                 <div className="twg-meeting-location">
                     {meeting.type === 'video' && meeting.meetingUrl && (
                         <a href={meeting.meetingUrl} target="_blank" rel="noopener noreferrer"
-                            className="twg-meeting-link">
-                            <Video size={14} />
+                           className="twg-meeting-link">
+                            <Video size={14}/>
                             Join
                         </a>
                     )}
                     {meeting.type === 'in_person' && meeting.location && (
                         <span className="twg-meeting-location-text">
-                            <MapPin size={14} />
+                            <MapPin size={14}/>
                             {meeting.location}
                         </span>
                     )}

@@ -1,21 +1,20 @@
 import type { FC } from 'react';
-import type { TaskCompact as Task } from "@shared/types/models.ts";
 import { getStatusIcon, isOverdue } from "../../../../utils/utilities.tsx";
+import type { TaskCompactDto } from "@shared/schemas/response.schemas.ts";
 
 interface Props {
-    task: Task;
-    formatDate: (d: Date) => string;
+    task: TaskCompactDto;
+    formatDate: (d: Date | string) => string;
 }
 
 export const SubtaskRow: FC<Props> = ({ task, formatDate }) => {
     return (
-        <div style={{
+        <div className="twg-subtask-row" style={{
             display: 'flex',
             alignItems: 'center',
             gap: 8,
             padding: '4px 8px',
             borderRadius: 'var(--twg-radius-md)',
-            transition: 'background var(--twg-transition-fast)',
         }}>
             {getStatusIcon(task.status)}
 

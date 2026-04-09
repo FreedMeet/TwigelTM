@@ -1,6 +1,5 @@
-import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
-import { type FC } from "react";
-import { EditableField } from "../../../components/FieldWrapper.tsx";
+import {type FC} from "react";
+import {EditableField} from "../../../components/FieldWrapper.tsx";
 import {
     fromDatetimeLocal,
     getMeetingPatternConfig,
@@ -8,28 +7,29 @@ import {
     getMeetingTypeConfig,
     toDatetimeLocal
 } from "../../../utils/utilities.tsx";
-import { formatDate } from "../../../utils/formatDate.ts";
-import { CommentsSection } from "../../../components/CommentSection.tsx";
-import { Attachments } from "../../../components/Attachments/Attachments.tsx";
-import { InlineEditField } from "../../../components/FieldWrapper.tsx";
-import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
-import { useMeetingsStore } from "../../../stores/meetingsStore.ts";
-import type { RecurringPattern, MeetingStatus, MeetingType } from "@shared/types/enums.ts";
-import type { UpdateMeetingDto } from "@shared/schemas/meeting.schemas.ts";
+import {formatDate} from "../../../utils/formatDate.ts";
+import {CommentsSection} from "../../../components/CommentSection.tsx";
+import {Attachments} from "../../../components/Attachments/Attachments.tsx";
+import {InlineEditField} from "../../../components/FieldWrapper.tsx";
+import {useTeamspacesStore} from "../../../stores/teamspacesStore.ts";
+import {useMeetingsStore} from "../../../stores/meetingsStore.ts";
+import type {RecurringPattern, MeetingStatus, MeetingType} from "@shared/types/enums.ts";
+import type {UpdateMeetingDto} from "@shared/schemas/meeting.schemas.ts";
+import type {MeetingDto} from "@shared/schemas/response.schemas.ts";
 
 type Props = {
-    meeting: Meeting
-    onSuccess?: (updated: Meeting) => void
+    meeting: MeetingDto
+    onSuccess?: (updated: MeetingDto) => void
 }
 
 const STATUS_OPTIONS: MeetingStatus[] = ['scheduled', 'in_progress', 'completed', 'cancelled'];
 const TYPE_OPTIONS: MeetingType[] = ['video', 'audio', 'in_person', 'hybrid']
 const PATTERN_OPTIONS: RecurringPattern[] = ['daily', 'weekly', 'monthly'];
 
-export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
+export const MeetingViewForm: FC<Props> = ({meeting, onSuccess}) => {
 
-    const { currentTeamspaceId } = useTeamspacesStore()
-    const { updateMeeting } = useMeetingsStore()
+    const {currentTeamspaceId} = useTeamspacesStore()
+    const {updateMeeting} = useMeetingsStore()
 
     const handleSave = async (patch: Partial<UpdateMeetingDto>) => {
         if (!currentTeamspaceId) return;
@@ -62,7 +62,7 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                     className="whitespace-pre-wrap"
                     icon="file-text"
                     type="textarea"
-                    onSave={(val) => handleSave({ description: String(val) || undefined })}
+                    onSave={(val) => handleSave({description: String(val) || undefined})}
                 />
 
                 <div className="twg-form-row twg-gap-4">
@@ -77,7 +77,7 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                         icon="activity"
                         type="select"
                         options={statusOptions}
-                        onSave={(val) => handleSave({ status: val as MeetingStatus })}
+                        onSave={(val) => handleSave({status: val as MeetingStatus})}
                     />
 
                     <InlineEditField
@@ -91,7 +91,7 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                         icon="activity"
                         type="select"
                         options={typeOptions}
-                        onSave={(val) => handleSave({ type: val as MeetingType })}
+                        onSave={(val) => handleSave({type: val as MeetingType})}
                     />
                 </div>
 
@@ -103,7 +103,7 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                         icon="calendar-check"
                         className="twg-date"
                         type="datetime-local"
-                        onSave={(val) => handleSave({ startTime: fromDatetimeLocal(val) })}
+                        onSave={(val) => handleSave({startTime: fromDatetimeLocal(val)})}
                     />
                 </div>
 
@@ -114,7 +114,7 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                         value={meeting.location || ''}
                         icon="map-pin"
                         type="text"
-                        onSave={(val) => handleSave({ location: String(val) || undefined })}
+                        onSave={(val) => handleSave({location: String(val) || undefined})}
                     />
 
                     <InlineEditField
@@ -134,7 +134,7 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                         }
                         icon="link"
                         type="text"
-                        onSave={(val) => handleSave({ meetingUrl: String(val) || undefined })}
+                        onSave={(val) => handleSave({meetingUrl: String(val) || undefined})}
                     />
                 </div>
 
@@ -211,13 +211,13 @@ export const MeetingViewForm: FC<Props> = ({ meeting, onSuccess }) => {
                         value={meeting.reminderMinutes || ''}
                         icon="timer"
                         type="number"
-                        onSave={(val) => handleSave({ reminderMinutes: Number(val) || undefined })}
+                        onSave={(val) => handleSave({reminderMinutes: Number(val) || undefined})}
                     />
                 </div>
 
-                <Attachments entity="meeting" entityId={meeting.id} />
+                <Attachments entity="meeting" entityId={meeting.id}/>
 
-                <CommentsSection entity="meeting" entityId={meeting.id} />
+                <CommentsSection entity="meeting" entityId={meeting.id}/>
             </div>
         </div>
     )

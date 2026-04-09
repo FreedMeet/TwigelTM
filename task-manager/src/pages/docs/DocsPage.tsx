@@ -1,27 +1,27 @@
-import { useDocsStore } from "../../stores/docsStore.ts";
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { DocsList } from "./components/DocsList.tsx";
-import type { SortByEnum } from "../../types/enums.ts";
+import {useDocsStore} from "../../stores/docsStore.ts";
+import {useEffect, useMemo, useState, useCallback} from "react";
+import {DocsList} from "./components/DocsList.tsx";
+import type {SortByEnum} from "../../types/enums.ts";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import { filterAndSortItems } from "../../utils/filterAndSort.ts";
-import { docConfig } from "../../lib/filtersConfigs.ts";
-import { Filters } from "../../components/Filters.tsx";
-import { Header } from "../../components/Header.tsx";
-import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
-import { DocViewForm } from "./components/DocViewForm.tsx";
-import { DocNewForm } from "./components/DocNewForm.tsx";
-import { useTheme } from "../../contexts/Theme/ThemeContext.tsx";
-import { useUiStore } from "../../stores/uiStore.ts";
-import { useAsideStore } from "../../stores/asideStore.ts";
-import type { DocStatus } from "@shared/types/enums.ts";
-import type { DocWithDetails as Doc } from "@shared/types/models.ts";
+import {filterAndSortItems} from "../../utils/filterAndSort.ts";
+import {docConfig} from "../../lib/filtersConfigs.ts";
+import {Filters} from "../../components/Filters.tsx";
+import {Header} from "../../components/Header.tsx";
+import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
+import {DocViewForm} from "./components/DocViewForm.tsx";
+import {DocNewForm} from "./components/DocNewForm.tsx";
+import {useTheme} from "../../contexts/Theme/ThemeContext.tsx";
+import {useUiStore} from "../../stores/uiStore.ts";
+import {useAsideStore} from "../../stores/asideStore.ts";
+import type {DocStatus} from "@shared/types/enums.ts";
+import type {DocCompactDto} from "@shared/schemas/response.schemas.ts";
 
 export const DocsPage = () => {
-    const { docs, fetchDocs, deleteDoc } = useDocsStore();
-    const { currentTeamspaceId } = useTeamspacesStore();
-    const { viewMode, setViewMode } = useUiStore();
-    const { pushAside, replaceRoot, closeAside, isDeep } = useAsideStore();
-    const { theme } = useTheme();
+    const {docs, fetchDocs, deleteDoc} = useDocsStore();
+    const {currentTeamspaceId} = useTeamspacesStore();
+    const {viewMode, setViewMode} = useUiStore();
+    const {pushAside, replaceRoot, closeAside, isDeep} = useAsideStore();
+    const {theme} = useTheme();
 
     const [statusFilter, setStatusFilter] = useState<DocStatus | "all">("all");
     const [sortBy, setSortBy] = useState<SortByEnum>("name");
@@ -40,19 +40,19 @@ export const DocsPage = () => {
         [filteredDocs]
     );
 
-    const viewDocEvent = useCallback((doc: Doc) => {
+    const viewDocEvent = useCallback((doc: DocCompactDto) => {
         if (viewMode === "list") {
-            replaceRoot(doc.title, <DocViewForm doc={doc} theme={theme} />);
+            replaceRoot(doc.title, <DocViewForm doc={doc} theme={theme}/>);
         } else {
-            pushAside(doc.title, <DocViewForm doc={doc} theme={theme} />);
+            pushAside(doc.title, <DocViewForm doc={doc} theme={theme}/>);
         }
     }, [viewMode, replaceRoot, pushAside, theme]);
 
     const handleCreateClick = useCallback(() => {
         if (viewMode === "list") {
-            replaceRoot("New Doc", <DocNewForm onSuccess={viewDocEvent} />);
+            replaceRoot("New Doc", <DocNewForm onSuccess={viewDocEvent}/>);
         } else {
-            pushAside("New Doc", <DocNewForm onSuccess={viewDocEvent} />);
+            pushAside("New Doc", <DocNewForm onSuccess={viewDocEvent}/>);
         }
     }, [viewMode, replaceRoot, pushAside, viewDocEvent]);
 
@@ -68,9 +68,9 @@ export const DocsPage = () => {
         if (isDeep) return;
 
         if (asideDoc) {
-            replaceRoot(asideDoc.title, <DocViewForm doc={asideDoc} theme={theme} />);
+            replaceRoot(asideDoc.title, <DocViewForm doc={asideDoc} theme={theme}/>);
         } else {
-            replaceRoot("New Doc", <DocNewForm onSuccess={viewDocEvent} />);
+            replaceRoot("New Doc", <DocNewForm onSuccess={viewDocEvent}/>);
         }
     }, [viewMode, isDeep, asideDoc, currentTeamspaceId, theme, replaceRoot, viewDocEvent]);
 
@@ -80,7 +80,7 @@ export const DocsPage = () => {
         };
     }, [closeAside, viewMode]);
 
-    const deleteDocEvent = useCallback((doc: Doc) => {
+    const deleteDocEvent = useCallback((doc: DocCompactDto) => {
         if (!currentTeamspaceId) return;
         void deleteDoc(currentTeamspaceId, doc.id);
     }, [currentTeamspaceId, deleteDoc]);
@@ -112,7 +112,7 @@ export const DocsPage = () => {
                 onDeleteDoc={deleteDocEvent}
             />
 
-            {viewMode === "grid" && <SlidePanel />}
+            {viewMode === "grid" && <SlidePanel/>}
         </div>
     );
 };

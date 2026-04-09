@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { User, Lock, Eye, EyeOff, Mail } from 'lucide-react';
-import { useAuthStore } from '../../stores/authStore';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import React, {useState, useEffect} from 'react';
+import {User, Lock, Eye, EyeOff, Mail} from 'lucide-react';
+import {useAuthStore} from '../../stores/authStore';
+import {useNavigate, useSearchParams} from 'react-router-dom';
 import ErrorBanner from 'src/components/ErrorBanner';
 
 export const LoginPage: React.FC = () => {
@@ -17,7 +17,7 @@ export const LoginPage: React.FC = () => {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [localError, setLocalError] = useState<string | null>(null);
 
-    const { register, login, loading: isLoading, error: authError } = useAuthStore();
+    const {register, login, loading: isLoading, error: authError} = useAuthStore();
 
     const [formData, setFormData] = useState({
         email: prefillEmail,
@@ -28,13 +28,13 @@ export const LoginPage: React.FC = () => {
 
     useEffect(() => {
         if (prefillEmail) {
-            setFormData(prev => ({ ...prev, email: prefillEmail }));
+            setFormData(prev => ({...prev, email: prefillEmail}));
         }
     }, [prefillEmail]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+        const {name, value} = e.target;
+        setFormData(prev => ({...prev, [name]: value}));
         setLocalError(null);
     };
 
@@ -44,7 +44,7 @@ export const LoginPage: React.FC = () => {
 
         try {
             if (isLogin) {
-                await login({ email: formData.email, password: formData.password });
+                await login({email: formData.email, password: formData.password});
             } else {
                 if (formData.password !== formData.confirmPassword) {
                     setLocalError('Passwords do not match');
@@ -74,14 +74,14 @@ export const LoginPage: React.FC = () => {
 
 
                 {(authError || localError) && (
-                    <ErrorBanner message={authError || localError} />
+                    <ErrorBanner message={authError || localError}/>
                 )}
 
                 <form onSubmit={handleSubmit} className="twg-auth-form">
                     {!isLogin && (
                         <div className="twg-auth-field">
                             <div className="twg-auth-input-wrapper">
-                                <User size={16} className="twg-auth-input-icon" />
+                                <User size={16} className="twg-auth-input-icon"/>
                                 <input
                                     type="text"
                                     name="username"
@@ -97,7 +97,7 @@ export const LoginPage: React.FC = () => {
 
                     <div className="twg-auth-field">
                         <div className="twg-auth-input-wrapper">
-                            <Mail size={16} className="twg-auth-input-icon" />
+                            <Mail size={16} className="twg-auth-input-icon"/>
                             <input
                                 type="email"
                                 name="email"
@@ -112,7 +112,7 @@ export const LoginPage: React.FC = () => {
 
                     <div className="twg-auth-field">
                         <div className="twg-auth-input-wrapper">
-                            <Lock size={16} className="twg-auth-input-icon" />
+                            <Lock size={16} className="twg-auth-input-icon"/>
                             <input
                                 type={showPassword ? 'text' : 'password'}
                                 name="password"
@@ -122,8 +122,9 @@ export const LoginPage: React.FC = () => {
                                 className="twg-auth-input"
                                 required
                             />
-                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="twg-input-button">
-                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                            <button type="button" onClick={() => setShowPassword(!showPassword)}
+                                    className="twg-input-button">
+                                {showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}
                             </button>
                         </div>
                     </div>
@@ -131,7 +132,7 @@ export const LoginPage: React.FC = () => {
                     {!isLogin && (
                         <div className="twg-auth-field">
                             <div className="twg-auth-input-wrapper">
-                                <Lock size={16} className="twg-auth-input-icon" />
+                                <Lock size={16} className="twg-auth-input-icon"/>
                                 <input
                                     type={showConfirmPassword ? 'text' : 'password'}
                                     name="confirmPassword"
@@ -141,14 +142,16 @@ export const LoginPage: React.FC = () => {
                                     className="twg-auth-input"
                                     required={!isLogin}
                                 />
-                                <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="twg-input-button">
-                                    {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                        className="twg-input-button">
+                                    {showConfirmPassword ? <EyeOff size={16}/> : <Eye size={16}/>}
                                 </button>
                             </div>
                         </div>
                     )}
 
-                    <button type="submit" className="twg-btn twg-btn-primary twg-btn-lg twg-w-full" disabled={isLoading}>
+                    <button type="submit" className="twg-btn twg-btn-primary twg-btn-lg twg-w-full"
+                            disabled={isLoading}>
                         {isLoading ? 'Processing...' : (isLogin ? 'Sign In' : 'Create Account')}
                     </button>
                 </form>

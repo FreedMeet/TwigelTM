@@ -1,26 +1,26 @@
-import { EditableField } from "../../../components/FieldWrapper.tsx";
+import {EditableField} from "../../../components/FieldWrapper.tsx";
 import {
     getMeetingPatternConfig,
     getMeetingStatusConfig,
     getMeetingTypeConfig
 } from "../../../utils/utilities.tsx";
 
-import React, { type FC, useState } from "react";
+import React, {type FC, useState} from "react";
 
-import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
-import { useMeetingsStore } from "../../../stores/meetingsStore.ts";
-import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
-import type { MeetingStatus, MeetingType, RecurringPattern } from "@shared/types/enums.ts";
-import type { CreateMeetingDto } from "@shared/schemas/meeting.schemas.ts";
+import {useTeamspacesStore} from "../../../stores/teamspacesStore.ts";
+import {useMeetingsStore} from "../../../stores/meetingsStore.ts";
+import type {MeetingStatus, MeetingType, RecurringPattern} from "@shared/types/enums.ts";
+import type {CreateMeetingDto} from "@shared/schemas/meeting.schemas.ts";
+import type {MeetingDto} from "@shared/schemas/response.schemas.ts";
 
 
 type Props = {
     onClose?: () => void;
-    onSuccess?: (meeting: Meeting) => void;
+    onSuccess?: (meeting: MeetingDto) => void;
 };
 
 
-export const MeetingNewForm: FC<Props> = ({ onClose, onSuccess }) => {
+export const MeetingNewForm: FC<Props> = ({onClose, onSuccess}) => {
 
     const STATUS_OPTIONS: MeetingStatus[] = [
         "scheduled",
@@ -43,8 +43,8 @@ export const MeetingNewForm: FC<Props> = ({ onClose, onSuccess }) => {
     ];
 
 
-    const { createMeeting, loading } = useMeetingsStore();
-    const { currentTeamspaceId } = useTeamspacesStore();
+    const {createMeeting, loading} = useMeetingsStore();
+    const {currentTeamspaceId} = useTeamspacesStore();
 
 
     const [formData, setFormData] = useState({
@@ -324,7 +324,7 @@ export const MeetingNewForm: FC<Props> = ({ onClose, onSuccess }) => {
                                     className={`twg-form-select ${formData.recurringPattern
                                         ? getMeetingPatternConfig(formData.recurringPattern).color
                                         : ""
-                                        }`}
+                                    }`}
                                     onChange={(e) =>
                                         setFormData(p => ({
                                             ...p,

@@ -1,13 +1,13 @@
-import type { ProjectWithDetails as Project } from "@shared/types/models.ts";
 import ProjectCard from "./ProjectCard.tsx";
 import ProjectCompactCard from "./ProjectCompactCard.tsx";
+import type {ProjectCompactDto} from "@shared/schemas/response.schemas.ts";
 
 type ProjectsViewProps =
     {
-        projects: Project[];
+        projects: ProjectCompactDto[];
         viewMode: "grid" | "list";
-        onViewProject: (project: Project) => void;
-        onDeleteProject: (project: Project) => void;
+        onViewProject: (project: ProjectCompactDto) => void;
+        onDeleteProject: (project: ProjectCompactDto) => void;
     };
 
 export default function ProjectsView({

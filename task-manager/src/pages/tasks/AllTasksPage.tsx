@@ -12,12 +12,12 @@ import SlidePanel from "../../layouts/SlidePanel.tsx"
 import { filterAndSortItems } from "../../utils/filterAndSort.ts"
 import { taskConfig } from "../../lib/filtersConfigs.ts"
 import { formatDate } from "../../utils/formatDate.ts"
-import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
 import type { SortByEnum } from "../../types/enums.ts"
 import type { Priority, Status } from "@shared/types/enums.ts"
 import { useUiStore } from "../../stores/uiStore.ts"
 import { useAsideStore } from "../../stores/asideStore.ts"
 import { ProjectTaskCompact } from "./components/TaskCompactCard.tsx"
+import type {TaskFullDto} from "@shared/schemas/response.schemas.ts";
 
 export const AllTasksPage = () => {
     const { fetchProjects, projects } = useProjectsStore()
@@ -87,7 +87,7 @@ export const AllTasksPage = () => {
         [allFilteredTasks]
     )
 
-    const viewTaskEvent = useCallback((task: Task) => {
+    const viewTaskEvent = useCallback((task: TaskFullDto) => {
         if (viewMode === "list") {
             replaceRoot(task.name, <TaskDetail task={task} />)
         } else {
@@ -122,7 +122,7 @@ export const AllTasksPage = () => {
         };
     }, [closeAside, viewMode]);
 
-    const onDeleteTask = useCallback((task: Task) => {
+    const onDeleteTask = useCallback((task: TaskFullDto) => {
         if (!currentTeamspaceId) return
         void deleteTask(currentTeamspaceId, task.projectId, task.id)
     }, [currentTeamspaceId, deleteTask])

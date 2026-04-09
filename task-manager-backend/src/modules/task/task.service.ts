@@ -6,11 +6,6 @@ const taskInclude = {
     assignees: { select: { id: true, username: true, avatar: true } },
     tags: { include: { tag: true } },
     parentTask: true,
-    project: {
-        select: {
-            members: { select: { user: true } },
-        }
-    },
     subtasks: true,
     dependencies: {
         include: {
@@ -22,11 +17,8 @@ const taskInclude = {
             from: { select: { id: true, name: true, status: true } }
         }
     },
-    docs: {
-        include: { tags: { include: { tag: true } }, author: true }
-    },
     _count: {
-        select: { comments: true, attachments: true }
+        select: { comments: true, attachments: true, tags: true }
     }
 } satisfies Prisma.TaskInclude
 

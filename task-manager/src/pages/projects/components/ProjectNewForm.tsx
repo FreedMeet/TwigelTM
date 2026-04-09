@@ -4,16 +4,16 @@ import { useProjectsStore } from "../../../stores/projectsStore.ts";
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useNotifications } from "../../../layouts/notification/components/NotificationContext.tsx";
 import type { Priority, Status } from '@shared/types/enums.ts';
-import type { ProjectWithDetails as Project } from "@shared/types/models.ts";
 import type { CreateProjectDto } from '@shared/schemas/project.schemas.ts';
 import { getPriorityConfig, getStatusConfig } from 'src/utils/utilities.tsx';
+import type {ProjectCompactDto} from "@shared/schemas/response.schemas.ts";
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 
 interface CreateProjectFormProps {
     onClose?: () => void;
-    onSuccess?: (project: Project) => void;
+    onSuccess?: (project: ProjectCompactDto) => void;
 }
 
 export const ProjectNewForm: React.FC<CreateProjectFormProps> = ({ onClose, onSuccess }) => {

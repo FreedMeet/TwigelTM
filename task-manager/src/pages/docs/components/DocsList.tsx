@@ -2,14 +2,14 @@ import { DocCard } from "./DocCard";
 import { FileText } from "lucide-react";
 import type { ViewModeEnum } from "../../../types/enums.ts";
 import type { FC } from "react";
-import type { DocWithDetails as Doc } from "@shared/types/models.ts";
 import { DocCardCompact } from "./DocCardCompact.tsx";
+import type {DocCompactDto} from "@shared/schemas/response.schemas.ts";
 
 interface Props {
-    docs: Doc[];
+    docs: DocCompactDto[];
     viewMode: ViewModeEnum;
-    onViewDoc: (doc: Doc) => void;
-    onDeleteDoc: (doc: Doc) => void;
+    onViewDoc: (doc: DocCompactDto) => void;
+    onDeleteDoc: (doc: DocCompactDto) => void;
 }
 
 export const DocsList: FC<Props> = ({ docs, viewMode, onViewDoc, onDeleteDoc }) => {

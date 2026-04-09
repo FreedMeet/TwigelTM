@@ -1,24 +1,24 @@
-import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
-import type { DocWithDetails as Doc } from "@shared/types/models.ts";
-import { ApiException } from "../helpers/api.ts";
-import { docsApi } from "../api/docs.ts";
-import type { CreateDocDto, UpdateDocDto } from '@shared/schemas/doc.schemas.ts';
+import {create} from 'zustand';
+import {devtools} from 'zustand/middleware';
+import {ApiException} from "../helpers/api.ts";
+import {docsApi} from "../api/docs.ts";
+import type {CreateDocDto, UpdateDocDto} from '@shared/schemas/doc.schemas.ts';
+import type {DocCompactDto} from "@shared/schemas/response.schemas.ts";
 
 
 interface docsState {
-    docs: Doc[];
-    docsMap: Record<string, Doc>;
+    docs: DocCompactDto[];
+    docsMap: Record<string, DocCompactDto>;
 
-    currentDoc: Doc | null;
+    currentDoc: DocCompactDto | null;
 
     loading: boolean;
     error: string | null;
 
     fetchDocs: (teamspaceId: number) => Promise<void>;
     fetchDocById: (docId: number, teamspaceId: number) => Promise<void>;
-    createDoc: (teamspaceId: number, dto: CreateDocDto) => Promise<Doc | null>;
-    updateDoc: (teamspaceId: number, docId: number, dto: UpdateDocDto) => Promise<Doc | null>;
+    createDoc: (teamspaceId: number, dto: CreateDocDto) => Promise<DocCompactDto | null>;
+    updateDoc: (teamspaceId: number, docId: number, dto: UpdateDocDto) => Promise<DocCompactDto | null>;
     deleteDoc: (teamspaceId: number, docId: number) => Promise<boolean>;
     clearCurrentDoc: () => void;
 }
@@ -34,36 +34,36 @@ export const useDocsStore = create<docsState>()(
         error: null,
 
         fetchDocs: async (teamspaceId: number) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 const data = await docsApi.getAll(teamspaceId);
 
-                const map = data.reduce<Record<string, Doc>>((acc, doc) => {
+                const map = data.reduce<Record<string, DocCompactDto>>((acc, doc) => {
                     acc[doc.id] = doc;
                     return acc;
                 }, {});
 
-                set({ docs: data, docsMap: map, loading: false });
+                set({docs: data, docsMap: map, loading: false});
 
             } catch (err) {
                 const errorMessage = err instanceof ApiException
                     ? err.message
                     : 'Failed to load docs';
 
-                set({ error: errorMessage, loading: false });
+                set({error: errorMessage, loading: false});
             }
         },
 
         fetchDocById: async (teamspaceId: number, docId: number) => {
-            const { docsMap } = get();
+            const {docsMap} = get();
 
             if (docsMap[docId]) {
-                set({ currentDoc: docsMap[docId] });
+                set({currentDoc: docsMap[docId]});
                 return;
             }
 
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 const doc = await docsApi.getById(teamspaceId, docId);
@@ -81,19 +81,19 @@ export const useDocsStore = create<docsState>()(
                     ? err.message
                     : 'Failed to load doc';
 
-                set({ error: errorMessage, loading: false });
+                set({error: errorMessage, loading: false});
             }
         },
 
         createDoc: async (teamspaceId: number, dto: CreateDocDto) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 const doc = await docsApi.create(teamspaceId, dto);
 
                 set(state => ({
                     docs: [...state.docs, doc],
-                    docsMap: { ...state.docsMap, [doc.id]: doc },
+                    docsMap: {...state.docsMap, [doc.id]: doc},
                     loading: false,
                 }));
 
@@ -103,20 +103,20 @@ export const useDocsStore = create<docsState>()(
                     ? err.message
                     : 'Failed to create doc';
 
-                set({ error: errorMessage, loading: false });
+                set({error: errorMessage, loading: false});
                 return null;
             }
         },
 
         updateDoc: async (teamspaceId: number, docId: number, dto: UpdateDocDto) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 const doc = await docsApi.update(teamspaceId, docId, dto);
 
                 set(state => ({
                     docs: state.docs.map(d => d.id === docId ? doc : d),
-                    docsMap: { ...state.docsMap, [doc.id]: doc },
+                    docsMap: {...state.docsMap, [doc.id]: doc},
                     currentDoc: state.currentDoc?.id === docId ? doc : state.currentDoc,
                     loading: false,
                 }));
@@ -127,13 +127,13 @@ export const useDocsStore = create<docsState>()(
                     ? err.message
                     : 'Failed to update doc';
 
-                set({ error: errorMessage, loading: false });
+                set({error: errorMessage, loading: false});
                 return null;
             }
         },
 
         deleteDoc: async (teamspaceId: number, docId: number) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
 
             try {
                 await docsApi.delete(teamspaceId, docId);
@@ -153,13 +153,13 @@ export const useDocsStore = create<docsState>()(
                     ? err.message
                     : 'Failed to delete doc';
 
-                set({ error: errorMessage, loading: false });
+                set({error: errorMessage, loading: false});
                 return false;
             }
         },
 
         clearCurrentDoc: () => {
-            set({ currentDoc: null });
+            set({currentDoc: null});
         },
     }))
 );

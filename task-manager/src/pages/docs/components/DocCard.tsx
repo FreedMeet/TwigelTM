@@ -1,17 +1,17 @@
-import type { DocWithDetails as Doc } from "@shared/types/models";
-import { Eye, Trash2, User, Calendar, Tag } from "lucide-react";
-import type { FC } from "react";
-import { getDocStatusConfig, getDocTypeConfig } from "src/utils/utilities";
+import {Eye, Trash2, User, Calendar, Tag} from "lucide-react";
+import type {FC} from "react";
+import {getDocStatusConfig, getDocTypeConfig} from "src/utils/utilities";
+import type {DocCompactDto} from "@shared/schemas/response.schemas.ts";
 
 interface Props {
-    doc: Doc;
+    doc: DocCompactDto;
     onView: () => void;
     onDelete: () => void;
 }
 
-const formatDate = (date: Date) => new Date(date).toLocaleDateString();
+const formatDate = (date: Date | string) => new Date(date).toLocaleDateString();
 
-export const DocCard: FC<Props> = ({ doc, onView, onDelete }) => {
+export const DocCard: FC<Props> = ({doc, onView, onDelete}) => {
     return (
         <div className="twg-doc-card">
             <div className="twg-doc-card-header">
@@ -24,11 +24,11 @@ export const DocCard: FC<Props> = ({ doc, onView, onDelete }) => {
 
                 <div className="twg-doc-meta">
                     <div className="twg-doc-author">
-                        <User size={12} />
+                        <User size={12}/>
                         <span>{doc.author.username}</span>
                     </div>
                     <div className="twg-doc-date">
-                        <Calendar size={12} />
+                        <Calendar size={12}/>
                         <span>{formatDate(doc.updatedAt)}</span>
                     </div>
                 </div>
@@ -41,7 +41,7 @@ export const DocCard: FC<Props> = ({ doc, onView, onDelete }) => {
                 <div className="twg-doc-tags">
                     {doc.tags.map((tag) => (
                         <span key={tag.tag.name} className="twg-doc-tag">
-                            <Tag size={10} />
+                            <Tag size={10}/>
                             {tag.tag.name}
                         </span>
                     ))}
@@ -59,10 +59,10 @@ export const DocCard: FC<Props> = ({ doc, onView, onDelete }) => {
 
                 <div className="twg-doc-card-actions">
                     <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onView}>
-                        <Eye size={14} />
+                        <Eye size={14}/>
                     </button>
                     <button className="twg-btn twg-btn-ghost twg-btn-sm" onClick={onDelete}>
-                        <Trash2 size={14} />
+                        <Trash2 size={14}/>
                     </button>
                 </div>
 

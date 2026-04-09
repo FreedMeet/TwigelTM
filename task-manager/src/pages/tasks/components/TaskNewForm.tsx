@@ -4,10 +4,10 @@ import { EditableField } from "../../../components/FieldWrapper.tsx"
 import { useTasksStore } from "../../../stores/tasksStore.ts"
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts"
 import { useProjectsStore } from "../../../stores/projectsStore.ts"
-import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
 import type { Priority, Status } from "@shared/types/enums.ts"
 import type { CreateTaskDto } from "@shared/schemas/task.schemas.ts"
 import { getPriorityConfig, getStatusConfig } from "src/utils/utilities.tsx"
+import type {TaskFullDto} from "@shared/schemas/response.schemas.ts";
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold']
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
@@ -15,7 +15,7 @@ const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 type Props = {
     projectId?: number
     onClose?: () => void
-    onSuccess?: (task: Task) => void
+    onSuccess?: (task: TaskFullDto) => void
 }
 
 export const TaskNewForm: FC<Props> = ({ projectId, onClose, onSuccess }) => {

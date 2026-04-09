@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import type { CommentsWithAuthor as Comment } from "@shared/types/models.ts";
 import type { CommentMeta } from "../api/comments.ts";
 import type { EntityType } from "@shared/types/enums.ts"
 import { useCommentsStore } from "../stores/commentsStore.ts";
 import { useTeamspacesStore } from "../stores/teamspacesStore.ts";
 import { useAuthStore } from "../stores/authStore.ts";
+import type { CommentDto } from "@shared/schemas/response.schemas.ts";
 
 interface CommentsSectionProps {
     entity: EntityType;
@@ -29,7 +29,7 @@ function CommentItem({
     onDelete,
     onUpdate,
 }: {
-    comment: Comment;
+    comment: CommentDto;
     currentUserId: number;
     onDelete: (id: number) => void;
     onUpdate: (id: number, text: string) => void;
@@ -138,20 +138,18 @@ function CommentItem({
 
 export function CommentsSection({ entity, entityId, meta }: CommentsSectionProps) {
     const { comments, loading, fetchComments, createComment, updateComment, deleteComment } = useCommentsStore();
-    const { currentTeamspaceId } = useTeamspacesStore();
+    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
     const { user } = useAuthStore();
     const [text, setText] = useState("");
     const [focused, setFocused] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {
-        if (currentTeamspaceId) {
-            void fetchComments(currentTeamspaceId, entity, entityId, meta);
-        }
+        void fetchComments(currentTeamspaceId, entity, entityId, meta);
     }, [currentTeamspaceId, entity, entityId, fetchComments]);
 
     const handleSubmit = async () => {
-        if (!text.trim() || !currentTeamspaceId) return;
+        if (!text.trim()) return;
         await createComment(currentTeamspaceId, entity, entityId, { text: text.trim() }, meta);
         setText("");
         setFocused(false);
@@ -167,15 +165,11 @@ export function CommentsSection({ entity, entityId, meta }: CommentsSectionProps
     };
 
     const handleDelete = (commentId: number) => {
-        if (currentTeamspaceId) {
-            void deleteComment(currentTeamspaceId, entity, entityId, commentId, meta);
-        }
+        void deleteComment(currentTeamspaceId, entity, entityId, commentId, meta);
     };
 
     const handleUpdate = (commentId: number, newText: string) => {
-        if (currentTeamspaceId) {
-            void updateComment(currentTeamspaceId, entity, entityId, commentId, { text: newText }, meta);
-        }
+        void updateComment(currentTeamspaceId, entity, entityId, commentId, { text: newText }, meta);
     };
 
     return (

@@ -1,26 +1,26 @@
 import {
     Calendar, CheckCircle, FileText, Plus
 } from "lucide-react";
-import { useEffect, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { useProjectsStore } from "../../stores/projectsStore.ts";
-import { useDocsStore } from "../../stores/docsStore.ts";
-import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
-import { DashboardHeader } from "./components/DashboardHeader.tsx";
-import { DashboardActions } from "./components/DashboardActions.tsx";
-import { DashboardStatistics } from "./components/DashboardStatistics.tsx";
-import { DashboardProgress } from "./components/DashboardProgress.tsx";
-import type { QuickAction } from "../../types/dashboard.ts";
+import {useEffect, useCallback, useMemo} from "react";
+import {useNavigate} from "react-router-dom";
+import {useProjectsStore} from "../../stores/projectsStore.ts";
+import {useDocsStore} from "../../stores/docsStore.ts";
+import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
+import {DashboardHeader} from "./components/DashboardHeader.tsx";
+import {DashboardActions} from "./components/DashboardActions.tsx";
+import {DashboardStatistics} from "./components/DashboardStatistics.tsx";
+import {DashboardProgress} from "./components/DashboardProgress.tsx";
+import type {QuickAction} from "../../types/dashboard.ts";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import { ProjectNewForm } from "../projects/components/ProjectNewForm.tsx";
-import { DocNewForm } from "../docs/components/DocNewForm.tsx";
-import { MeetingNewForm } from "../meetings/components/MeetingNewForm.tsx";
-import { TaskNewForm } from "../tasks/components/TaskNewForm.tsx";
-import { useUiStore } from "src/stores/uiStore.ts";
-import { useAsideStore } from "src/stores/asideStore.ts";
-import { useTasksStore } from "src/stores/tasksStore.ts";
-import { useMembersStore } from "src/stores/membersStore.ts";
-import { useMeetingsStore } from "src/stores/meetingsStore.ts";
+import {ProjectNewForm} from "../projects/components/ProjectNewForm.tsx";
+import {DocNewForm} from "../docs/components/DocNewForm.tsx";
+import {MeetingNewForm} from "../meetings/components/MeetingNewForm.tsx";
+import {TaskNewForm} from "../tasks/components/TaskNewForm.tsx";
+import {useUiStore} from "src/stores/uiStore.ts";
+import {useAsideStore} from "src/stores/asideStore.ts";
+import {useTasksStore} from "src/stores/tasksStore.ts";
+import {useMembersStore} from "src/stores/membersStore.ts";
+import {useMeetingsStore} from "src/stores/meetingsStore.ts";
 
 export const DashboardPage = () => {
     const projects = useProjectsStore(state => state.projects);
@@ -31,8 +31,8 @@ export const DashboardPage = () => {
     const fetchMeetings = useMeetingsStore(state => state.fetchMeetings);
 
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
-    const { viewMode, setViewMode } = useUiStore();
-    const { pushAside, replaceRoot, closeAside, isDeep } = useAsideStore();
+    const {viewMode, setViewMode} = useUiStore();
+    const {pushAside, replaceRoot, closeAside, isDeep} = useAsideStore();
 
     const navigate = useNavigate();
 
@@ -77,54 +77,62 @@ export const DashboardPage = () => {
             id: '1',
             title: 'Create Project',
             description: 'New project',
-            icon: <Plus size={20} />,
+            icon: <Plus size={20}/>,
             color: '#3B82F6',
             action: () => viewMode === "list"
-                ? replaceRoot("Create Project", <ProjectNewForm onClose={closeAside} onSuccess={() => onSuccessHandler('/projects')} />)
-                : pushAside("Create Project", <ProjectNewForm onClose={closeAside} onSuccess={() => onSuccessHandler('/projects')} />),
+                ? replaceRoot("Create Project", <ProjectNewForm onClose={closeAside}
+                                                                onSuccess={() => onSuccessHandler('/projects')}/>)
+                : pushAside("Create Project", <ProjectNewForm onClose={closeAside}
+                                                              onSuccess={() => onSuccessHandler('/projects')}/>),
         },
         {
             id: '2',
             title: 'Add Task',
             description: 'New task',
-            icon: <CheckCircle size={20} />,
+            icon: <CheckCircle size={20}/>,
             color: '#10B981',
             action: () => viewMode === "list"
-                ? replaceRoot("Add Task", <TaskNewForm onClose={closeAside} onSuccess={() => onSuccessHandler('/tasks')} />)
-                : pushAside("Add Task", <TaskNewForm onClose={closeAside} onSuccess={() => onSuccessHandler('/tasks')} />),
+                ? replaceRoot("Add Task", <TaskNewForm onClose={closeAside}
+                                                       onSuccess={() => onSuccessHandler('/tasks')}/>)
+                : pushAside("Add Task", <TaskNewForm onClose={closeAside}
+                                                     onSuccess={() => onSuccessHandler('/tasks')}/>),
         },
         {
             id: '3',
             title: 'Schedule Meeting',
             description: 'New meeting',
-            icon: <Calendar size={20} />,
+            icon: <Calendar size={20}/>,
             color: '#F59E0B',
             action: () => viewMode === "list"
-                ? replaceRoot("Schedule Meeting", <MeetingNewForm onClose={closeAside} onSuccess={() => onSuccessHandler('/meetings')} />)
-                : pushAside("Schedule Meeting", <MeetingNewForm onClose={closeAside} onSuccess={() => onSuccessHandler('/meetings')} />),
+                ? replaceRoot("Schedule Meeting", <MeetingNewForm onClose={closeAside}
+                                                                  onSuccess={() => onSuccessHandler('/meetings')}/>)
+                : pushAside("Schedule Meeting", <MeetingNewForm onClose={closeAside}
+                                                                onSuccess={() => onSuccessHandler('/meetings')}/>),
         },
         {
             id: '4',
             title: 'Create Document',
             description: 'New document',
-            icon: <FileText size={20} />,
+            icon: <FileText size={20}/>,
             color: '#8B5CF6',
             action: () => viewMode === "list"
-                ? replaceRoot("Create Document", <DocNewForm onClose={closeAside} onSuccess={() => onSuccessHandler('/docs')} />)
-                : pushAside("Create Document", <DocNewForm onClose={closeAside} onSuccess={() => onSuccessHandler('/docs')} />),
+                ? replaceRoot("Create Document", <DocNewForm onClose={closeAside}
+                                                             onSuccess={() => onSuccessHandler('/docs')}/>)
+                : pushAside("Create Document", <DocNewForm onClose={closeAside}
+                                                           onSuccess={() => onSuccessHandler('/docs')}/>),
         },
     ], [viewMode, replaceRoot, pushAside, closeAside, onSuccessHandler]);
     return (
         <div className="twg-company-home">
-            <DashboardHeader viewMode={viewMode} onViewModeChange={setViewMode} />
+            <DashboardHeader viewMode={viewMode} onViewModeChange={setViewMode}/>
 
-            <DashboardActions quickActions={quickActions} />
+            <DashboardActions quickActions={quickActions}/>
 
-            <DashboardStatistics />
+            <DashboardStatistics/>
 
-            <DashboardProgress projects={projects} />
+            <DashboardProgress projects={projects}/>
 
-            {viewMode === "grid" && <SlidePanel />}
+            {viewMode === "grid" && <SlidePanel/>}
         </div>
     );
 };

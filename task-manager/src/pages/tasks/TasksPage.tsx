@@ -1,33 +1,33 @@
-import { useEffect, useMemo, useState, useCallback } from "react"
-import { useParams } from "react-router-dom"
-import { useTasksStore } from "../../stores/tasksStore.ts"
-import { useProjectsStore } from "../../stores/projectsStore.ts"
-import { useTeamspacesStore } from "../../stores/teamspacesStore.ts"
-import { ProjectTask } from "../projects/components/ProjectTask.tsx"
-import { TasksEmptyState } from "./components/TasksEmptyState.tsx"
-import { TaskDetail } from "./components/TaskDetail.tsx"
-import { TaskNewForm } from "./components/TaskNewForm.tsx"
-import { Filters } from "../../components/Filters.tsx"
-import { Header } from "../../components/Header.tsx"
+import {useEffect, useMemo, useState, useCallback} from "react"
+import {useParams} from "react-router-dom"
+import {useTasksStore} from "../../stores/tasksStore.ts"
+import {useProjectsStore} from "../../stores/projectsStore.ts"
+import {useTeamspacesStore} from "../../stores/teamspacesStore.ts"
+import {ProjectTask} from "../projects/components/ProjectTask.tsx"
+import {TasksEmptyState} from "./components/TasksEmptyState.tsx"
+import {TaskDetail} from "./components/TaskDetail.tsx"
+import {TaskNewForm} from "./components/TaskNewForm.tsx"
+import {Filters} from "../../components/Filters.tsx"
+import {Header} from "../../components/Header.tsx"
 import SlidePanel from "../../layouts/SlidePanel.tsx"
-import { filterAndSortItems } from "../../utils/filterAndSort.ts"
-import { taskConfig } from "../../lib/filtersConfigs.ts"
-import { formatDate } from "../../utils/formatDate.ts"
-import type { TaskWithDependencies as Task } from "@shared/types/models.ts"
-import type { SortByEnum } from "../../types/enums.ts"
-import type { Priority, Status } from "@shared/types/enums.ts"
-import { useUiStore } from "../../stores/uiStore.ts"
-import { useAsideStore } from "../../stores/asideStore.ts"
-import { ProjectTaskCompact } from "./components/TaskCompactCard.tsx"
+import {filterAndSortItems} from "../../utils/filterAndSort.ts"
+import {taskConfig} from "../../lib/filtersConfigs.ts"
+import {formatDate} from "../../utils/formatDate.ts"
+import type {SortByEnum} from "../../types/enums.ts"
+import type {Priority, Status} from "@shared/types/enums.ts"
+import {useUiStore} from "../../stores/uiStore.ts"
+import {useAsideStore} from "../../stores/asideStore.ts"
+import {ProjectTaskCompact} from "./components/TaskCompactCard.tsx"
+import type {TaskFullDto} from "@shared/schemas/response.schemas.ts";
 
 export const TasksPage = () => {
-    const { projectId } = useParams<{ projectId: string }>()
+    const {projectId} = useParams<{ projectId: string }>()
 
-    const { tasks, loading, error, fetchTasks, deleteTask } = useTasksStore()
-    const { currentProject, fetchProjectById } = useProjectsStore()
-    const { currentTeamspaceId } = useTeamspacesStore()
-    const { viewMode, setViewMode } = useUiStore()
-    const { pushAside, replaceRoot, closeAside, isDeep } = useAsideStore()
+    const {tasks, loading, error, fetchTasks, deleteTask} = useTasksStore()
+    const {currentProject, fetchProjectById} = useProjectsStore()
+    const {currentTeamspaceId} = useTeamspacesStore()
+    const {viewMode, setViewMode} = useUiStore()
+    const {pushAside, replaceRoot, closeAside, isDeep} = useAsideStore()
 
     const [searchQuery, setSearchQuery] = useState("")
     const [statusFilter, setStatusFilter] = useState<Status | "all">("all")
@@ -48,19 +48,19 @@ export const TasksPage = () => {
         [filteredTasks]
     )
 
-    const viewTaskEvent = useCallback((task: Task) => {
+    const viewTaskEvent = useCallback((task: TaskFullDto) => {
         if (viewMode === "list") {
-            replaceRoot(task.name, <TaskDetail task={task} />)
+            replaceRoot(task.name, <TaskDetail task={task}/>)
         } else {
-            pushAside(task.name, <TaskDetail task={task} />)
+            pushAside(task.name, <TaskDetail task={task}/>)
         }
     }, [viewMode, replaceRoot, pushAside])
 
     const handleCreateClick = useCallback(() => {
         if (viewMode === "list") {
-            replaceRoot("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
+            replaceRoot("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent}/>)
         } else {
-            pushAside("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
+            pushAside("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent}/>)
         }
     }, [viewMode, replaceRoot, pushAside, viewTaskEvent, projectId])
 
@@ -77,9 +77,9 @@ export const TasksPage = () => {
         if (isDeep) return
 
         if (asideTask) {
-            replaceRoot(asideTask.name, <TaskDetail task={asideTask} />)
+            replaceRoot(asideTask.name, <TaskDetail task={asideTask}/>)
         } else {
-            replaceRoot("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent} />)
+            replaceRoot("New Task", <TaskNewForm projectId={Number(projectId)} onSuccess={viewTaskEvent}/>)
         }
     }, [viewMode, isDeep, asideTask, projectId, currentTeamspaceId, replaceRoot, viewTaskEvent])
 
@@ -90,7 +90,7 @@ export const TasksPage = () => {
     }, [closeAside, viewMode]);
 
 
-    const onDeleteTask = useCallback((task: Task) => {
+    const onDeleteTask = useCallback((task: TaskFullDto) => {
         if (!currentTeamspaceId) return
         void deleteTask(currentTeamspaceId, task.projectId, task.id)
     }, [currentTeamspaceId, deleteTask])
@@ -117,10 +117,10 @@ export const TasksPage = () => {
                 setSortBy={setSortBy}
             />
 
-            {loading && <TasksEmptyState type="loading" />}
-            {error && <TasksEmptyState type="error" message={error} />}
+            {loading && <TasksEmptyState type="loading"/>}
+            {error && <TasksEmptyState type="error" message={error}/>}
             {!loading && !error && filteredTasks.length === 0 && (
-                <TasksEmptyState type="empty" />
+                <TasksEmptyState type="empty"/>
             )}
 
             {!loading && !error && (
@@ -145,7 +145,7 @@ export const TasksPage = () => {
                 </div>
             )}
 
-            {viewMode === "grid" && <SlidePanel />}
+            {viewMode === "grid" && <SlidePanel/>}
         </div>
     )
 }

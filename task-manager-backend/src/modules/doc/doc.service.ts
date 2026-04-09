@@ -3,7 +3,7 @@ import { CreateDocDto, UpdateDocDto } from "@shared/schemas/doc.schemas";
 
 const docInclude = {
     tags: { include: { tag: true } },
-    author: true
+    author: { select: { id: true, username: true, email: true, avatar: true } }
 } satisfies Prisma.DocInclude
 
 export function getDocs(prisma: PrismaClient, teamspaceId: number) {

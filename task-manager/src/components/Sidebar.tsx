@@ -1,17 +1,17 @@
 import {
     Briefcase, Home, Calendar, FileText, CheckSquare
 } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { type FC } from "react";
-import { useAuthStore } from "../stores/authStore.ts";
-import { TeamspaceContainer } from "./Teamspace/TeamspaceContainer.tsx";
+import {Link, useLocation, useNavigate} from "react-router-dom";
+import {type FC} from "react";
+import {useAuthStore} from "../stores/authStore.ts";
+import {TeamspaceContainer} from "./Teamspace/TeamspaceContainer.tsx";
 
 interface SidebarProps {
     collapsed?: boolean;
     onToggleCollapse?: () => void;
 }
 
-const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
+const Sidebar: FC<SidebarProps> = ({collapsed = false}) => {
     const location = useLocation();
     const pathname = location.pathname;
 
@@ -35,17 +35,17 @@ const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
     };
 
     const sections = [
-        { to: "", name: "Home", icon: Home },
-        { to: "projects", name: "Projects", icon: Briefcase },
-        { to: "tasks", name: "Tasks", icon: CheckSquare },
-        { to: "meetings", name: "Meetings", icon: Calendar },
-        { to: "docs", name: "Docs", icon: FileText },
+        {to: "", name: "Home", icon: Home},
+        {to: "projects", name: "Projects", icon: Briefcase},
+        {to: "tasks", name: "Tasks", icon: CheckSquare},
+        {to: "meetings", name: "Meetings", icon: Calendar},
+        {to: "docs", name: "Docs", icon: FileText},
     ];
 
     return (
         <div className={`twg-sidebar ${collapsed ? "collapsed" : ""}`}>
 
-            <TeamspaceContainer />
+            <TeamspaceContainer/>
 
             <div className="twg-sidebar-content">
                 <div className="twg-sidebar-section">
@@ -58,7 +58,7 @@ const Sidebar: FC<SidebarProps> = ({ collapsed = false }) => {
                                 to={`/${section.to}`}
                             >
                                 <div className="twg-sidebar-item-icon">
-                                    <Icon size={16} />
+                                    <Icon size={16}/>
                                 </div>
                                 <div className="twg-sidebar-item-text">{section.name}</div>
                             </Link>

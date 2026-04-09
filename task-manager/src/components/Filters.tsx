@@ -1,7 +1,7 @@
-import { Search } from "lucide-react";
-import type { SortByEnum } from "../types/enums.ts";
-import type { DocStatus, MeetingStatus, Status, Priority } from "@shared/types/enums.ts"
-import type { FC } from "react";
+import {Search} from "lucide-react";
+import type {SortByEnum} from "../types/enums.ts";
+import type {DocStatus, MeetingStatus, Status, Priority} from "@shared/types/enums.ts"
+import type {FC} from "react";
 
 
 type FiltersProps = {
@@ -25,24 +25,24 @@ type FiltersProps = {
 }
 
 export const Filters: FC<FiltersProps> = ({
-    searchQuery,
-    setSearchQuery,
-    statusFilter,
-    setStatusFilter,
-    docStatusFilter,
-    setDocStatusFilter,
-    meetingsFilter,
-    setMeetingsFilter,
-    priorityFilter,
-    setPriorityFilter,
-    sortBy,
-    setSortBy
-}) => {
+                                              searchQuery,
+                                              setSearchQuery,
+                                              statusFilter,
+                                              setStatusFilter,
+                                              docStatusFilter,
+                                              setDocStatusFilter,
+                                              meetingsFilter,
+                                              setMeetingsFilter,
+                                              priorityFilter,
+                                              setPriorityFilter,
+                                              sortBy,
+                                              setSortBy
+                                          }) => {
 
     return (
         <div className="twg-project-filters">
             <div className="twg-search-wrapper">
-                <Search size={16} className="twg-search-icon" />
+                <Search size={16} className="twg-search-icon"/>
                 <input
                     type="text"
                     placeholder="Search tasks..."
@@ -55,8 +55,8 @@ export const Filters: FC<FiltersProps> = ({
 
             {statusFilter && setStatusFilter &&
                 <select className="twg-filter-select"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as Status | "all")}
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value as Status | "all")}
                 >
                     <option value="all">All Status</option>
                     <option value="not_started">Not Started</option>
@@ -69,8 +69,8 @@ export const Filters: FC<FiltersProps> = ({
 
             {priorityFilter && setPriorityFilter &&
                 <select className="twg-filter-select"
-                    value={priorityFilter}
-                    onChange={(e) => setPriorityFilter(e.target.value as Priority | "all")}
+                        value={priorityFilter}
+                        onChange={(e) => setPriorityFilter(e.target.value as Priority | "all")}
                 >
                     <option value="all">All Priority</option>
                     <option value="urgent">Urgent</option>
@@ -82,8 +82,8 @@ export const Filters: FC<FiltersProps> = ({
 
             {meetingsFilter && setMeetingsFilter &&
                 <select className="twg-filter-select"
-                    value={meetingsFilter}
-                    onChange={(e) => setMeetingsFilter(e.target.value as MeetingStatus | "all")}
+                        value={meetingsFilter}
+                        onChange={(e) => setMeetingsFilter(e.target.value as MeetingStatus | "all")}
                 >
                     <option value="all">All Status</option>
                     <option value="scheduled">Scheduled</option>
@@ -95,8 +95,8 @@ export const Filters: FC<FiltersProps> = ({
 
             {docStatusFilter && setDocStatusFilter &&
                 <select className="twg-filter-select"
-                    value={priorityFilter}
-                    onChange={(e) => setDocStatusFilter(e.target.value as DocStatus | "all")}
+                        value={priorityFilter}
+                        onChange={(e) => setDocStatusFilter(e.target.value as DocStatus | "all")}
                 >
                     <option value="all">All Status</option>
                     <option value="draft">Draft</option>
@@ -106,10 +106,10 @@ export const Filters: FC<FiltersProps> = ({
             }
 
             <select className="twg-filter-select"
-                value={sortBy}
-                onChange={(e) =>
-                    setSortBy(e.target.value as SortByEnum)
-                }
+                    value={sortBy}
+                    onChange={(e) =>
+                        setSortBy(e.target.value as SortByEnum)
+                    }
             >
                 <option value="createdAt">Created date</option>
                 <option value="updatedAt">Last updated</option>

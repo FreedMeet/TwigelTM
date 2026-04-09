@@ -1,7 +1,12 @@
 import { useEffect, type FC } from "react"
-import type { TaskWithDependencies } from "@shared/types/models.ts"
 import { ReadOnlyField, InlineEditField } from "../../../components/FieldWrapper.tsx"
-import { fromDatetimeLocal, getPriorityConfig, getStatusConfig, isOverdue, toDatetimeLocal } from "../../../utils/utilities.tsx"
+import {
+    fromDatetimeLocal,
+    getPriorityConfig,
+    getStatusConfig,
+    isOverdue,
+    toDatetimeLocal
+} from "../../../utils/utilities.tsx"
 import { formatDate } from "../../../utils/formatDate.ts";
 import { CommentsSection } from "../../../components/CommentSection.tsx";
 import { Attachments } from "../../../components/Attachments/Attachments.tsx";
@@ -14,17 +19,17 @@ import type { Priority, Status } from "@shared/types/enums.ts";
 import type { UpdateTaskDto } from "@shared/schemas/task.schemas.ts";
 import { LinkedDocs } from "src/components/LinkedDocs.tsx";
 import { useAsideStore } from "src/stores/asideStore.ts";
+import type { TaskFullDto } from "@shared/schemas/response.schemas.ts";
 
 
 type Props = {
-    task: TaskWithDependencies
-    onSuccess?: (updated: TaskWithDependencies) => void
+    task: TaskFullDto,
 }
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold'];
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent']
 
-export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
+export const TaskDetail: FC<Props> = ({ task }) => {
 
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId())
     const { fetchProjectById, currentProject } = useProjectsStore()
@@ -32,8 +37,7 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
     const { replaceAside } = useAsideStore()
 
     const handleSave = async (patch: Partial<UpdateTaskDto>) => {
-        const updated = await updateTask(currentTeamspaceId, task.projectId, task.id, patch);
-        if (updated) onSuccess?.(updated);
+        await updateTask(currentTeamspaceId, task.projectId, task.id, patch);
     };
 
     const statusOptions = STATUS_OPTIONS.map((s) => ({
@@ -160,8 +164,9 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                         label="Parent Task"
                         value={
                             <CompactTaskCard
-                                onViewTask={(t) => replaceAside(t.name, <AsideTaskDetail taskId={t.id} projectId={t.projectId} />)}
-                                task={task.parentTask}
+                                onViewTask={(t) => replaceAside(t.name, <AsideTaskDetail taskId={t.id}
+                                    projectId={t.projectId} />)}
+                                task={task.parentTask as TaskFullDto}
                                 formatDate={formatDate}
                             />
                         }
@@ -176,8 +181,9 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                         value={task.subtasks.map(s => (
                             <div key={s.id} className="twg-mb-2">
                                 <CompactTaskCard
-                                    onViewTask={(t) => replaceAside(t.name, <AsideTaskDetail taskId={t.id} projectId={t.projectId} />)}
-                                    task={s}
+                                    onViewTask={(t) => replaceAside(t.name, <AsideTaskDetail taskId={t.id}
+                                        projectId={t.projectId} />)}
+                                    task={s as TaskFullDto}
                                     formatDate={formatDate}
                                 />
                             </div>
@@ -188,7 +194,6 @@ export const TaskDetail: FC<Props> = ({ task, onSuccess }) => {
                 <LinkedDocs
                     entityType="task"
                     entityId={task.id}
-                    docs={task.docs ?? []}
                     onUpdate={() => refreshTask(currentTeamspaceId!, task.projectId, task.id)}
                 />
 

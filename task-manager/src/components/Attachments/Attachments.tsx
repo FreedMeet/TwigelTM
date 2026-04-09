@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import { Paperclip, Loader2 } from 'lucide-react'
-import { useAttachmentsStore } from '../../stores/attachmentsStore.ts'
-import type { AttachmentMeta } from '../../api/attachments.ts'
-import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
-import { DropZone } from "./components/DropZone.tsx";
-import { AttachmentItem } from "./components/AttachmentItem.tsx";
-import type { EntityType } from '@shared/types/enums.ts'
+import {useEffect, useState} from 'react'
+import {Paperclip, Loader2} from 'lucide-react'
+import {useAttachmentsStore} from '../../stores/attachmentsStore.ts'
+import type {AttachmentMeta} from '../../api/attachments.ts'
+import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
+import {DropZone} from "./components/DropZone.tsx";
+import {AttachmentItem} from "./components/AttachmentItem.tsx";
+import type {EntityType} from '@shared/types/enums.ts'
 
 
 interface AttachmentsProps {
@@ -14,9 +14,9 @@ interface AttachmentsProps {
     meta?: AttachmentMeta
 }
 
-export function Attachments({ entity, entityId, meta }: AttachmentsProps) {
-    const { attachments, loading, error, fetchAttachments, uploadAttachment, deleteAttachment } = useAttachmentsStore()
-    const { currentTeamspaceId } = useTeamspacesStore()
+export function Attachments({entity, entityId, meta}: AttachmentsProps) {
+    const {attachments, loading, error, fetchAttachments, uploadAttachment, deleteAttachment} = useAttachmentsStore()
+    const {currentTeamspaceId} = useTeamspacesStore()
     const [deletingId, setDeletingId] = useState<number | null>(null)
     const [uploading, setUploading] = useState(false)
 
@@ -46,7 +46,7 @@ export function Attachments({ entity, entityId, meta }: AttachmentsProps) {
 
             <div className="twg-attachments-header">
                 <span className="twg-attachments-title">
-                    <Paperclip size={14} />
+                    <Paperclip size={14}/>
                     Attachments
                     {attachments.length > 0 && (
                         <span className="twg-attachments-count">{attachments.length}</span>
@@ -54,7 +54,7 @@ export function Attachments({ entity, entityId, meta }: AttachmentsProps) {
                 </span>
             </div>
 
-            <DropZone onFiles={handleFiles} uploading={uploading} />
+            <DropZone onFiles={handleFiles} uploading={uploading}/>
 
             {error && (
                 <div className="twg-attachments-error">{error}</div>
@@ -62,12 +62,12 @@ export function Attachments({ entity, entityId, meta }: AttachmentsProps) {
 
             {loading && attachments.length === 0 ? (
                 <div className="twg-comments-empty">
-                    <Loader2 size={14} style={{ animation: 'twg-spin 0.8s linear infinite' }} />
+                    <Loader2 size={14} style={{animation: 'twg-spin 0.8s linear infinite'}}/>
                     <span>Loading...</span>
                 </div>
             ) : attachments.length === 0 ? (
                 <div className="twg-comments-empty">
-                    <Paperclip size={14} />
+                    <Paperclip size={14}/>
                     <span>No attachments yet</span>
                 </div>
             ) : (

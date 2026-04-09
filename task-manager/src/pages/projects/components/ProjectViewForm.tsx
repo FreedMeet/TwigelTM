@@ -1,7 +1,12 @@
-import type { ProjectWithDetails as Project } from "@shared/types/models.ts";
 import { InlineEditField, ReadOnlyField } from "../../../components/FieldWrapper.tsx";
 import { formatDate } from "../../../utils/formatDate.ts";
-import { fromDatetimeLocal, getPriorityConfig, getStatusConfig, isOverdue, toDatetimeLocal } from "../../../utils/utilities.tsx";
+import {
+    fromDatetimeLocal,
+    getPriorityConfig,
+    getStatusConfig,
+    isOverdue,
+    toDatetimeLocal
+} from "../../../utils/utilities.tsx";
 import { CommentsSection } from "../../../components/CommentSection.tsx";
 import { Attachments } from "../../../components/Attachments/Attachments.tsx";
 import { ListTodo } from "lucide-react";
@@ -19,16 +24,16 @@ import { LinkedDocs } from "src/components/LinkedDocs.tsx";
 import { ProjectMembers } from "src/components/ProjectMembers.tsx";
 import { useAsideStore } from "src/stores/asideStore.ts";
 import { AsideTaskDetail } from "src/pages/tasks/components/AsideTaskDetail.tsx";
+import type { ProjectCompactDto } from "@shared/schemas/response.schemas.ts";
 
 interface ProjectViewProps {
-    project: Project;
-    onSuccess?: (updated: Project) => void;
+    project: ProjectCompactDto;
 }
 
 const STATUS_OPTIONS: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold'];
 const PRIORITY_OPTIONS: Priority[] = ['low', 'medium', 'high', 'urgent'];
 
-const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
+const ProjectView: FC<ProjectViewProps> = ({ project }) => {
 
     const { tasks, fetchTasks } = useTasksStore();
     const { pushAside } = useAsideStore();
@@ -44,8 +49,7 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
     }, [tasks]);
 
     const handleSave = async (patch: Partial<UpdateProjectDto>) => {
-        const updated = await updateProject(currentTeamspaceId, project.id, patch);
-        if (updated) onSuccess?.(updated);
+        await updateProject(currentTeamspaceId, project.id, patch);
     };
 
     const statusOptions = STATUS_OPTIONS.map((s) => ({
@@ -169,7 +173,8 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
                     {filteredTasks.length > 0 ? (
                         filteredTasks.map(task => (
                             <CompactTaskCard key={task.id} task={task} formatDate={formatDate}
-                                onViewTask={(task) => pushAside(task.name, <AsideTaskDetail taskId={task.id} projectId={task.projectId} />)}
+                                onViewTask={(task) => pushAside(task.name, <AsideTaskDetail
+                                    taskId={task.id} projectId={task.projectId} />)}
                             />
                         ))
                     ) : (
@@ -181,7 +186,6 @@ const ProjectView: FC<ProjectViewProps> = ({ project, onSuccess }) => {
             <LinkedDocs
                 entityType="project"
                 entityId={project.id}
-                docs={project.docs ?? []}
                 onUpdate={() => refreshProject(currentTeamspaceId!, project.id)}
             />
 

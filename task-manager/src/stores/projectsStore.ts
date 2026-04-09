@@ -1,17 +1,16 @@
-import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
-import { ApiException } from "../helpers/api.ts";
-import { projectsApi } from "../api/projects.ts";
-import type { ProjectWithDetails as Project } from '@shared/types/models.ts';
-import type { CreateProjectDto, UpdateProjectDto } from '@shared/schemas/project.schemas.ts';
-import type { AddProjectMemberDto, UpdateProjectMemberDto } from '@shared/schemas/projectMember.schemas.ts'
-type ProjectMember = Project['members'][number]
+import {create} from 'zustand';
+import {devtools} from 'zustand/middleware';
+import {ApiException} from "../helpers/api.ts";
+import {projectsApi} from "../api/projects.ts";
+import type {CreateProjectDto, UpdateProjectDto} from '@shared/schemas/project.schemas.ts';
+import type {AddProjectMemberDto, UpdateProjectMemberDto} from '@shared/schemas/projectMember.schemas.ts'
+import type {ProjectCompactDto, UserCompactDto} from "@shared/schemas/response.schemas.ts";
 
 interface ProjectsState {
-    projects: Project[];
-    projectsMap: Record<string, Project>;
+    projects: ProjectCompactDto[];
+    projectsMap: Record<string, ProjectCompactDto>;
 
-    currentProject: Project | null;
+    currentProject: ProjectCompactDto | null;
 
     loading: boolean;
     error: string | null;
@@ -19,22 +18,22 @@ interface ProjectsState {
     fetchProjects: (teamspaceId: number, memberOnly?: boolean) => Promise<void>;
     fetchProjectById: (teamspaceId: number, projectId: number) => Promise<void>;
     refreshProject: (teamspaceId: number, projectId: number) => Promise<void>;
-    createProject: (teamspaceId: number, dto: CreateProjectDto) => Promise<Project | null>;
-    updateProject: (teamspaceId: number, projectId: number, dto: UpdateProjectDto) => Promise<Project | null>;
+    createProject: (teamspaceId: number, dto: CreateProjectDto) => Promise<ProjectCompactDto | null>;
+    updateProject: (teamspaceId: number, projectId: number, dto: UpdateProjectDto) => Promise<ProjectCompactDto | null>;
     deleteProject: (teamspaceId: number, projectId: number) => Promise<boolean>;
     clearCurrentProject: () => void;
 
-    addMember: (teamspaceId: number, projectId: number, dto: AddProjectMemberDto) => Promise<ProjectMember | null>;
+    addMember: (teamspaceId: number, projectId: number, dto: AddProjectMemberDto) => Promise<UserCompactDto | null>;
     removeMember: (teamspaceId: number, projectId: number, userId: number) => Promise<boolean>;
-    updateMember: (teamspaceId: number, projectId: number, userId: number, dto: UpdateProjectMemberDto) => Promise<ProjectMember | null>;
+    updateMember: (teamspaceId: number, projectId: number, userId: number, dto: UpdateProjectMemberDto) => Promise<UserCompactDto | null>;
 }
 
 const patchProjectMembers = (
     state: ProjectsState,
     projectId: number,
-    updater: (members: ProjectMember[]) => ProjectMember[]
+    updater: (members: UserCompactDto[]) => UserCompactDto[]
 ): Partial<ProjectsState> => {
-    const patch = (project: Project): Project => ({
+    const patch = (project: ProjectCompactDto): ProjectCompactDto => ({
         ...project,
         members: updater(project.members ?? []),
     });
@@ -44,7 +43,7 @@ const patchProjectMembers = (
         projectsMap: {
             ...state.projectsMap,
             ...(state.projectsMap[projectId]
-                ? { [projectId]: patch(state.projectsMap[projectId]) }
+                ? {[projectId]: patch(state.projectsMap[projectId])}
                 : {}),
         },
         currentProject: state.currentProject?.id === projectId
@@ -62,35 +61,35 @@ export const useProjectsStore = create<ProjectsState>()(
         error: null,
 
         fetchProjects: async (teamspaceId, memberOnly = false) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
             try {
                 const data = await projectsApi.getAll(teamspaceId, memberOnly);
-                const map = data.reduce<Record<string, Project>>((acc, p) => {
+                const map = data.reduce<Record<string, ProjectCompactDto>>((acc, p) => {
                     acc[p.id] = p;
                     return acc;
                 }, {});
-                set({ projects: data, projectsMap: map, loading: false });
+                set({projects: data, projectsMap: map, loading: false});
             } catch (err) {
-                set({ error: err instanceof ApiException ? err.message : 'Failed to load projects', loading: false });
+                set({error: err instanceof ApiException ? err.message : 'Failed to load projects', loading: false});
             }
         },
 
         fetchProjectById: async (teamspaceId, projectId) => {
-            const { projectsMap } = get();
+            const {projectsMap} = get();
             if (projectsMap[projectId]) {
-                set({ currentProject: projectsMap[projectId] });
+                set({currentProject: projectsMap[projectId]});
                 return;
             }
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
             try {
                 const project = await projectsApi.getById(teamspaceId, projectId);
                 set(state => ({
                     currentProject: project,
-                    projectsMap: { ...state.projectsMap, [project.id]: project },
+                    projectsMap: {...state.projectsMap, [project.id]: project},
                     loading: false,
                 }));
             } catch (err) {
-                set({ error: err instanceof ApiException ? err.message : 'Failed to load project', loading: false });
+                set({error: err instanceof ApiException ? err.message : 'Failed to load project', loading: false});
             }
         },
 
@@ -100,46 +99,48 @@ export const useProjectsStore = create<ProjectsState>()(
                 set(state => ({
                     currentProject: project,
                     projects: state.projects.map(p => p.id === projectId ? project : p),
-                    projectsMap: { ...state.projectsMap, [project.id]: project },
+                    projectsMap: {...state.projectsMap, [project.id]: project},
                 }));
-            } catch (_) { }
+            } catch {
+                // ignore
+            }
         },
 
         createProject: async (teamspaceId, dto) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
             try {
                 const project = await projectsApi.create(teamspaceId, dto);
                 set(state => ({
                     projects: [...state.projects, project],
-                    projectsMap: { ...state.projectsMap, [project.id]: project },
+                    projectsMap: {...state.projectsMap, [project.id]: project},
                     loading: false,
                 }));
                 return project;
             } catch (err) {
-                set({ error: err instanceof ApiException ? err.message : 'Failed to create project', loading: false });
+                set({error: err instanceof ApiException ? err.message : 'Failed to create project', loading: false});
                 return null;
             }
         },
 
         updateProject: async (teamspaceId, projectId, dto) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
             try {
                 const project = await projectsApi.update(teamspaceId, projectId, dto);
                 set(state => ({
                     projects: state.projects.map(p => p.id === projectId ? project : p),
-                    projectsMap: { ...state.projectsMap, [project.id]: project },
+                    projectsMap: {...state.projectsMap, [project.id]: project},
                     currentProject: state.currentProject?.id === projectId ? project : state.currentProject,
                     loading: false,
                 }));
                 return project;
             } catch (err) {
-                set({ error: err instanceof ApiException ? err.message : 'Failed to update project', loading: false });
+                set({error: err instanceof ApiException ? err.message : 'Failed to update project', loading: false});
                 return null;
             }
         },
 
         deleteProject: async (teamspaceId, projectId) => {
-            set({ loading: true, error: null });
+            set({loading: true, error: null});
             try {
                 await projectsApi.delete(teamspaceId, projectId);
                 set(state => ({
@@ -152,12 +153,12 @@ export const useProjectsStore = create<ProjectsState>()(
                 }));
                 return true;
             } catch (err) {
-                set({ error: err instanceof ApiException ? err.message : 'Failed to delete project', loading: false });
+                set({error: err instanceof ApiException ? err.message : 'Failed to delete project', loading: false});
                 return false;
             }
         },
 
-        clearCurrentProject: () => set({ currentProject: null }),
+        clearCurrentProject: () => set({currentProject: null}),
 
         addMember: async (teamspaceId, projectId, dto) => {
             try {
@@ -165,7 +166,7 @@ export const useProjectsStore = create<ProjectsState>()(
                 set(state => patchProjectMembers(state, projectId, members => [...members, member]));
                 return member;
             } catch (err) {
-                set({ error: err instanceof ApiException ? err.message : 'Failed to add member' });
+                set({error: err instanceof ApiException ? err.message : 'Failed to add member'});
                 return null;
             }
         },
@@ -174,11 +175,11 @@ export const useProjectsStore = create<ProjectsState>()(
             try {
                 await projectsApi.removeMember(teamspaceId, projectId, userId);
                 set(state => patchProjectMembers(state, projectId, members =>
-                    members.filter(m => m.userId !== userId)
+                    members.filter(m => m.id !== userId)
                 ));
                 return true;
             } catch (err) {
-                set({ error: err instanceof ApiException ? err.message : 'Failed to remove member' });
+                set({error: err instanceof ApiException ? err.message : 'Failed to remove member'});
                 return false;
             }
         },
@@ -187,11 +188,11 @@ export const useProjectsStore = create<ProjectsState>()(
             try {
                 const member = await projectsApi.updateMember(teamspaceId, projectId, userId, dto);
                 set(state => patchProjectMembers(state, projectId, members =>
-                    members.map(m => m.userId === userId ? member : m)
+                    members.map(m => m.id === userId ? member : m)
                 ));
                 return member;
             } catch (err) {
-                set({ error: err instanceof ApiException ? err.message : 'Failed to update member' });
+                set({error: err instanceof ApiException ? err.message : 'Failed to update member'});
                 return null;
             }
         },

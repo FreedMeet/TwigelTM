@@ -1,13 +1,13 @@
-import { create } from 'zustand'
-import { devtools, persist } from 'zustand/middleware'
-import type { TeamspaceWithUsers as Teamspace } from '@shared/types/models.ts'
-import { ApiException } from '../helpers/api.ts'
-import { teamspacesApi } from '../api/teamspaces.ts'
-import type { CreateTeamspaceDto, UpdateTeamspaceDto } from '@shared/schemas/teamspace.schemas.ts'
+import {create} from 'zustand'
+import {devtools, persist} from 'zustand/middleware'
+import {ApiException} from '../helpers/api.ts'
+import {teamspacesApi} from '../api/teamspaces.ts'
+import type {CreateTeamspaceDto, UpdateTeamspaceDto} from '@shared/schemas/teamspace.schemas.ts'
+import type {TeamspaceFullDto} from "@shared/schemas/response.schemas.ts";
 
 interface TeamspacesState {
-    teamspaces: Teamspace[]
-    teamspacesMap: Record<number, Teamspace>
+    teamspaces: TeamspaceFullDto[]
+    teamspacesMap: Record<number, TeamspaceFullDto>
     currentTeamspaceId: number | null
 
     loading: boolean
@@ -15,13 +15,13 @@ interface TeamspacesState {
 
     fetchTeamspaces: () => Promise<void>
     fetchTeamspaceById: (teamspaceId: number) => Promise<void>
-    createTeamspace: (dto: CreateTeamspaceDto) => Promise<Teamspace | null>
-    updateTeamspace: (teamspaceId: number, dto: UpdateTeamspaceDto) => Promise<Teamspace | null>
+    createTeamspace: (dto: CreateTeamspaceDto) => Promise<TeamspaceFullDto | null>
+    updateTeamspace: (teamspaceId: number, dto: UpdateTeamspaceDto) => Promise<TeamspaceFullDto | null>
     deleteTeamspace: (teamspaceId: number) => Promise<boolean>
 
     setCurrentTeamspaceId: (id: number) => void
     getCurrentTeamspaceId: () => number
-    getCurrentTeamspace: () => Teamspace | undefined
+    getCurrentTeamspace: () => TeamspaceFullDto | undefined
 }
 
 const STORAGE_KEY = 'teamspaces-current-v1'
@@ -38,12 +38,12 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                 error: null,
 
                 fetchTeamspaces: async () => {
-                    set({ loading: true, error: null })
+                    set({loading: true, error: null})
 
                     try {
                         const data = await teamspacesApi.getAll()
 
-                        const map = data.reduce<Record<number, Teamspace>>((acc, ts) => {
+                        const map = data.reduce<Record<number, TeamspaceFullDto>>((acc, ts) => {
                             acc[ts.id] = ts
                             return acc
                         }, {})
@@ -62,26 +62,26 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                             ? err.message
                             : 'Failed to load teamspaces'
 
-                        set({ error: errorMessage, loading: false })
+                        set({error: errorMessage, loading: false})
                     }
                 },
 
                 fetchTeamspaceById: async (teamspaceId) => {
-                    const { teamspacesMap } = get()
+                    const {teamspacesMap} = get()
 
                     if (teamspacesMap[teamspaceId]) {
-                        set({ currentTeamspaceId: teamspaceId })
+                        set({currentTeamspaceId: teamspaceId})
                         return
                     }
 
-                    set({ loading: true, error: null })
+                    set({loading: true, error: null})
 
                     try {
                         const teamspace = await teamspacesApi.getById(teamspaceId)
 
                         set(state => ({
                             currentTeamspaceId: teamspace.id,
-                            teamspacesMap: { ...state.teamspacesMap, [teamspace.id]: teamspace },
+                            teamspacesMap: {...state.teamspacesMap, [teamspace.id]: teamspace},
                             loading: false,
                         }))
                     } catch (err) {
@@ -89,19 +89,19 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                             ? err.message
                             : 'Failed to load teamspace'
 
-                        set({ error: errorMessage, loading: false })
+                        set({error: errorMessage, loading: false})
                     }
                 },
 
                 createTeamspace: async (dto) => {
-                    set({ loading: true, error: null })
+                    set({loading: true, error: null})
 
                     try {
                         const teamspace = await teamspacesApi.create(dto)
 
                         set(state => ({
                             teamspaces: [...state.teamspaces, teamspace],
-                            teamspacesMap: { ...state.teamspacesMap, [teamspace.id]: teamspace },
+                            teamspacesMap: {...state.teamspacesMap, [teamspace.id]: teamspace},
                             currentTeamspaceId: teamspace.id,
                             loading: false,
                         }))
@@ -112,13 +112,13 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                             ? err.message
                             : 'Failed to create teamspace'
 
-                        set({ error: errorMessage, loading: false })
+                        set({error: errorMessage, loading: false})
                         return null
                     }
                 },
 
                 updateTeamspace: async (teamspaceId, dto) => {
-                    set({ loading: true, error: null })
+                    set({loading: true, error: null})
 
                     try {
                         const teamspace = await teamspacesApi.update(teamspaceId, dto)
@@ -127,7 +127,7 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                             teamspaces: state.teamspaces.map(ts =>
                                 ts.id === teamspaceId ? teamspace : ts
                             ),
-                            teamspacesMap: { ...state.teamspacesMap, [teamspace.id]: teamspace },
+                            teamspacesMap: {...state.teamspacesMap, [teamspace.id]: teamspace},
                             loading: false,
                         }))
 
@@ -137,13 +137,13 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                             ? err.message
                             : 'Failed to update teamspace'
 
-                        set({ error: errorMessage, loading: false })
+                        set({error: errorMessage, loading: false})
                         return null
                     }
                 },
 
                 deleteTeamspace: async (teamspaceId) => {
-                    set({ loading: true, error: null })
+                    set({loading: true, error: null})
 
                     try {
                         await teamspacesApi.delete(teamspaceId)
@@ -153,7 +153,7 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                                 ts => ts.id !== teamspaceId
                             )
                             // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                            const { [teamspaceId]: _, ...newMap } = state.teamspacesMap
+                            const {[teamspaceId]: _, ...newMap} = state.teamspacesMap
 
                             return {
                                 teamspaces: newTeamspaces,
@@ -171,12 +171,12 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                             ? err.message
                             : 'Failed to delete teamspace'
 
-                        set({ error: errorMessage, loading: false })
+                        set({error: errorMessage, loading: false})
                         return false
                     }
                 },
 
-                setCurrentTeamspaceId: (id: number) => set({ currentTeamspaceId: id }),
+                setCurrentTeamspaceId: (id: number) => set({currentTeamspaceId: id}),
 
                 getCurrentTeamspaceId: () => {
                     const id = get().currentTeamspaceId
@@ -185,7 +185,7 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                 },
 
                 getCurrentTeamspace: () => {
-                    const { currentTeamspaceId, teamspacesMap } = get()
+                    const {currentTeamspaceId, teamspacesMap} = get()
                     return currentTeamspaceId ? teamspacesMap[currentTeamspaceId] : undefined
                 },
             }),
@@ -196,6 +196,6 @@ export const useTeamspacesStore = create<TeamspacesState>()(
                 }),
             }
         ),
-        { name: 'TeamspacesStore' }
+        {name: 'TeamspacesStore'}
     )
 )

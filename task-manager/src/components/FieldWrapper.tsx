@@ -1,6 +1,6 @@
-import { type ReactNode, useRef, useState } from "react";
-import { DynamicIcon, type IconName } from "lucide-react/dynamic";
-import { Edit2 } from "lucide-react";
+import {type ReactNode, useRef, useState} from "react";
+import {DynamicIcon, type IconName} from "lucide-react/dynamic";
+import {Edit2} from "lucide-react";
 
 interface FieldWrapperProps {
     label: string;
@@ -9,10 +9,10 @@ interface FieldWrapperProps {
     icon?: IconName;
 }
 
-export const FieldWrapper = ({ label, children, className = "", icon }: FieldWrapperProps) => (
+export const FieldWrapper = ({label, children, className = "", icon}: FieldWrapperProps) => (
     <div className={`twg-form-field ${className}`}>
         <label className="twg-form-label">
-            {icon && <DynamicIcon name={icon} color="#37352f" size={16} />}
+            {icon && <DynamicIcon name={icon} color="#37352f" size={16}/>}
             {label}
         </label>
         {children}
@@ -40,16 +40,16 @@ interface InlineEditFieldProps {
 }
 
 export const InlineEditField = ({
-    label,
-    value,
-    icon,
-    className = "",
-    type = "text",
-    options = [],
-    displayValue,
-    editAbsolute,
-    onSave,
-}: InlineEditFieldProps) => {
+                                    label,
+                                    value,
+                                    icon,
+                                    className = "",
+                                    type = "text",
+                                    options = [],
+                                    displayValue,
+                                    editAbsolute,
+                                    onSave,
+                                }: InlineEditFieldProps) => {
     const [isEditing, setIsEditing] = useState(false);
     const [draftValue, setDraftValue] = useState<string | number>('');
     const originalValue = useRef(value);
@@ -186,7 +186,7 @@ interface ReadOnlyFieldProps {
     icon?: IconName;
 }
 
-export const ReadOnlyField = ({ label, value, className = "", icon }: ReadOnlyFieldProps) => (
+export const ReadOnlyField = ({label, value, className = "", icon}: ReadOnlyFieldProps) => (
     <FieldWrapper label={label} icon={icon}>
         <div className={`twg-readonly-value ${className}`}>{value || '—'}</div>
     </FieldWrapper>
@@ -199,6 +199,6 @@ interface EditableFieldProps {
     icon?: IconName;
 }
 
-export const EditableField = ({ label, children, icon }: EditableFieldProps) => (
+export const EditableField = ({label, children, icon}: EditableFieldProps) => (
     <FieldWrapper label={label} icon={icon}>{children}</FieldWrapper>
 );

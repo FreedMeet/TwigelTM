@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Search, Settings, User, Moon, Sun } from 'lucide-react';
+import React, {useState} from 'react';
+import {Search, Settings, User, Moon, Sun} from 'lucide-react';
 import {NotificationBell} from "../layouts/notification/components/NotificationBell.tsx";
 import {useTheme} from "../contexts/Theme/ThemeContext.tsx";
 
@@ -12,12 +12,12 @@ interface HeaderProps {
 }
 
 export const MainHeader: React.FC<HeaderProps> = ({
-                                                       onSearch,
-                                                       onSettingsClick,
-                                                       onProfileClick,
-                                                   }) => {
+                                                      onSearch,
+                                                      onSettingsClick,
+                                                      onProfileClick,
+                                                  }) => {
     const [searchQuery, setSearchQuery] = useState('');
-    const { theme, toggleTheme } = useTheme();
+    const {theme, toggleTheme} = useTheme();
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const query = e.target.value;
@@ -29,7 +29,7 @@ export const MainHeader: React.FC<HeaderProps> = ({
         <div className="twg-header fixed z-10">
             <div className="twg-header-left">
                 <div className="twg-search">
-                    <Search className="twg-search-icon" />
+                    <Search className="twg-search-icon"/>
                     <input
                         type="text"
                         className="twg-search-input"
@@ -46,17 +46,17 @@ export const MainHeader: React.FC<HeaderProps> = ({
                     onClick={toggleTheme}
                     title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
                 >
-                    {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+                    {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
                 </button>
 
-                <NotificationBell />
+                <NotificationBell/>
 
                 <button
                     className="twg-btn twg-btn-ghost twg-btn-sm"
                     onClick={onSettingsClick}
                     title="Settings"
                 >
-                    <Settings size={16} />
+                    <Settings size={16}/>
                 </button>
 
                 <button
@@ -64,7 +64,7 @@ export const MainHeader: React.FC<HeaderProps> = ({
                     onClick={onProfileClick}
                     title="Profile"
                 >
-                    <User size={16} />
+                    <User size={16}/>
                 </button>
             </div>
         </div>

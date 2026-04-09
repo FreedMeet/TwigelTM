@@ -6,13 +6,13 @@ import {
     getDocStatusConfig,
     getDocTypeConfig
 } from "../../../utils/utilities.tsx";
-import type { DocWithDetails as Doc } from "@shared/types/models.ts";
 import type { DocStatus, DocType } from "@shared/types/enums.ts";
 import type { CreateDocDto } from "@shared/schemas/doc.schemas.ts";
+import type {DocCompactDto} from "@shared/schemas/response.schemas.ts";
 
 interface DocNewFormProps {
     onClose?: () => void;
-    onSuccess?: (doc: Doc) => void;
+    onSuccess?: (doc: DocCompactDto) => void;
 }
 
 export const DocNewForm: FC<DocNewFormProps> = ({ onClose, onSuccess }) => {

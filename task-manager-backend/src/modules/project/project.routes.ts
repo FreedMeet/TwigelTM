@@ -3,7 +3,6 @@ import * as controller from './project.controller'
 import taskRoutes from "../task/task.routes";
 import commentRoutes from "../comments/comments.routes";
 import { attachmentRoutes } from "../attachments/attachment.routes";
-import { authenticate } from "../../middleware/auth.middleware";
 
 
 export default async function projectRoutes(app: FastifyInstance) {

@@ -1,30 +1,30 @@
-import { filterAndSortItems } from "../../utils/filterAndSort.ts";
-import { meetingConfig } from "../../lib/filtersConfigs.ts";
-import { useMeetingsStore } from "../../stores/meetingsStore.ts";
-import { useEffect, useMemo, useState, useCallback } from "react";
-import type { SortByEnum } from "../../types/enums.ts";
-import type { MeetingStatus } from "@shared/types/enums.ts"
-import { Header } from "../../components/Header.tsx";
-import { Filters } from "../../components/Filters.tsx";
-import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
-import { MeetingCard } from "./components/MeetingCard.tsx";
-import { MeetingCardCompact } from "./components/MeetingCompactCard.tsx";
+import {filterAndSortItems} from "../../utils/filterAndSort.ts";
+import {meetingConfig} from "../../lib/filtersConfigs.ts";
+import {useMeetingsStore} from "../../stores/meetingsStore.ts";
+import {useEffect, useMemo, useState, useCallback} from "react";
+import type {SortByEnum} from "../../types/enums.ts";
+import type {MeetingStatus} from "@shared/types/enums.ts"
+import {Header} from "../../components/Header.tsx";
+import {Filters} from "../../components/Filters.tsx";
+import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
+import {MeetingCard} from "./components/MeetingCard.tsx";
+import {MeetingCardCompact} from "./components/MeetingCompactCard.tsx";
 import MeetingsEmptyState from "./components/MeetingsEmptyState.tsx";
-import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import { MeetingViewForm } from "./components/MeetingViewForm.tsx";
-import { MeetingNewForm } from "./components/MeetingNewForm.tsx";
-import { useUiStore } from "../../stores/uiStore.ts";
-import { useAsideStore } from "../../stores/asideStore.ts";
+import {MeetingViewForm} from "./components/MeetingViewForm.tsx";
+import {MeetingNewForm} from "./components/MeetingNewForm.tsx";
+import {useUiStore} from "../../stores/uiStore.ts";
+import {useAsideStore} from "../../stores/asideStore.ts";
+import type {MeetingDto} from "@shared/schemas/response.schemas.ts";
 
 export const MeetingsPage = () => {
     const [searchQuery, setSearchQuery] = useState<string>("");
     const [statusFilter, setStatusFilter] = useState<MeetingStatus | "all">("all");
     const [sortBy, setSortBy] = useState<SortByEnum>("createdAt");
-    const { viewMode, setViewMode } = useUiStore();
-    const { pushAside, replaceRoot, closeAside, isDeep } = useAsideStore();
+    const {viewMode, setViewMode} = useUiStore();
+    const {pushAside, replaceRoot, closeAside, isDeep} = useAsideStore();
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
-    const { loading, error, meetings, fetchMeetings, deleteMeeting } = useMeetingsStore();
+    const {loading, error, meetings, fetchMeetings, deleteMeeting} = useMeetingsStore();
 
     const filteredMeetings = useMemo(() => {
         return filterAndSortItems(meetings, meetingConfig, {
@@ -39,19 +39,19 @@ export const MeetingsPage = () => {
         [filteredMeetings]
     );
 
-    const viewMeetingEvent = useCallback((meeting: Meeting) => {
+    const viewMeetingEvent = useCallback((meeting: MeetingDto) => {
         if (viewMode === "list") {
-            replaceRoot(meeting.title, <MeetingViewForm meeting={meeting} />);
+            replaceRoot(meeting.title, <MeetingViewForm meeting={meeting}/>);
         } else {
-            pushAside(meeting.title, <MeetingViewForm meeting={meeting} />);
+            pushAside(meeting.title, <MeetingViewForm meeting={meeting}/>);
         }
     }, [viewMode, replaceRoot, pushAside]);
 
     const handleCreateClick = useCallback(() => {
         if (viewMode === "list") {
-            replaceRoot("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
+            replaceRoot("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent}/>);
         } else {
-            pushAside("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
+            pushAside("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent}/>);
         }
     }, [viewMode, replaceRoot, pushAside, viewMeetingEvent]);
 
@@ -66,9 +66,9 @@ export const MeetingsPage = () => {
         if (isDeep) return;
 
         if (asideMeeting) {
-            replaceRoot(asideMeeting.title, <MeetingViewForm meeting={asideMeeting} />);
+            replaceRoot(asideMeeting.title, <MeetingViewForm meeting={asideMeeting}/>);
         } else {
-            replaceRoot("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent} />);
+            replaceRoot("New Meeting", <MeetingNewForm onSuccess={viewMeetingEvent}/>);
         }
     }, [viewMode, isDeep, asideMeeting, currentTeamspaceId, replaceRoot, viewMeetingEvent]);
 
@@ -97,10 +97,10 @@ export const MeetingsPage = () => {
                 sortBy={sortBy}
                 setSortBy={setSortBy}
             />
-            {loading && <MeetingsEmptyState type="loading" />}
-            {error && <MeetingsEmptyState type="error" message={error} />}
+            {loading && <MeetingsEmptyState type="loading"/>}
+            {error && <MeetingsEmptyState type="error" message={error}/>}
             {!loading && !error && filteredMeetings.length === 0 && (
-                <MeetingsEmptyState type="empty" />
+                <MeetingsEmptyState type="empty"/>
             )}
             <div className={`twg-meetings-${viewMode}`}>
                 {filteredMeetings.map(meeting => (
@@ -115,11 +115,12 @@ export const MeetingsPage = () => {
                             key={meeting.id}
                             meeting={meeting}
                             onView={() => viewMeetingEvent(meeting)}
-                            onDelete={() => { }}
+                            onDelete={() => {
+                            }}
                         />
                 ))}
             </div>
-            {viewMode === "grid" && <SlidePanel />}
+            {viewMode === "grid" && <SlidePanel/>}
         </div>
     );
 };

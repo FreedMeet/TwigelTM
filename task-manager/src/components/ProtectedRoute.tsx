@@ -1,12 +1,12 @@
-import { Navigate, Outlet } from 'react-router-dom'
-import { useAuthStore } from '../stores/authStore'
+import {Navigate, Outlet} from 'react-router-dom'
+import {useAuthStore} from '../stores/authStore'
 
 export const ProtectedRoute = () => {
     const accessToken = useAuthStore((state) => state.accessToken)
 
     if (!accessToken) {
-        return <Navigate to="/login" replace />
+        return <Navigate to="/login" replace/>
     }
 
-    return <Outlet />
+    return <Outlet/>
 }

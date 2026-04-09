@@ -1,7 +1,7 @@
-import type { FC } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { getStatusIcon } from "../../../../utils/utilities.tsx";
-import type { Status } from '@shared/types/enums.ts';
+import type {FC} from 'react';
+import {ArrowRight} from 'lucide-react';
+import {getStatusIcon} from "../../../../utils/utilities.tsx";
+import type {Status} from '@shared/types/enums.ts';
 
 interface Props {
     name: string;
@@ -9,7 +9,7 @@ interface Props {
     direction: 'blocks-this' | 'this-blocks';
 }
 
-export const DependencyBadge: FC<Props> = ({ name, status, direction }) => {
+export const DependencyBadge: FC<Props> = ({name, status, direction}) => {
     const isDone = status === 'done';
 
     return (
@@ -32,7 +32,7 @@ export const DependencyBadge: FC<Props> = ({ name, status, direction }) => {
                 }}
             />
             {getStatusIcon(status)}
-            <span style={{ textDecoration: isDone ? 'line-through' : 'none' }}>
+            <span style={{textDecoration: isDone ? 'line-through' : 'none'}}>
                 {name}
             </span>
         </div>

@@ -1,15 +1,15 @@
-import { create } from 'zustand'
-import { devtools } from 'zustand/middleware'
-import type { TaskWithDependencies as Task } from '@shared/types/models.ts'
-import { tasksApi } from '../api/tasks'
-import { ApiException } from '../helpers/api'
-import type { CreateTaskDto, UpdateTaskDto } from '@shared/schemas/task.schemas'
+import {create} from 'zustand'
+import {devtools} from 'zustand/middleware'
+import {tasksApi} from '../api/tasks'
+import {ApiException} from '../helpers/api'
+import type {CreateTaskDto, UpdateTaskDto} from '@shared/schemas/task.schemas'
+import type {TaskFullDto} from "@shared/schemas/response.schemas.ts";
 
 interface TasksState {
-    tasks: Task[]
-    tasksMap: Record<number, Task>
-    tasksByProject: Record<number, Task[]>
-    currentTask: Task | null
+    tasks: TaskFullDto[]
+    tasksMap: Record<number, TaskFullDto>
+    tasksByProject: Record<number, TaskFullDto[]>
+    currentTask: TaskFullDto | null
 
     loading: boolean
     error: string | null
@@ -19,9 +19,9 @@ interface TasksState {
     fetchTaskById: (teamspaceId: number, projectId: number, taskId: number) => Promise<void>
     refreshTask: (teamspaceId: number, projectId: number, taskId: number) => Promise<void>
     createTask: (teamspaceId: number, projectId: number,
-        dto: CreateTaskDto) => Promise<Task | null>
+                 dto: CreateTaskDto) => Promise<TaskFullDto | null>
     updateTask: (teamspaceId: number, projectId: number,
-        taskId: number, dto: UpdateTaskDto) => Promise<Task | null>
+                 taskId: number, dto: UpdateTaskDto) => Promise<TaskFullDto | null>
     deleteTask: (teamspaceId: number, projectId: number, taskId: number) => Promise<boolean>
 
     clearTasks: () => void
@@ -39,20 +39,20 @@ export const useTasksStore = create<TasksState>()(
         error: null,
 
         fetchTasks: async (teamspaceId, projectId) => {
-            set({ loading: true, error: null })
+            set({loading: true, error: null})
 
             try {
                 const data = await tasksApi.getAll(teamspaceId, projectId)
 
-                const map = data.reduce<Record<number, Task>>((acc, task) => {
+                const map = data.reduce<Record<number, TaskFullDto>>((acc, task) => {
                     acc[task.id] = task
                     return acc
                 }, {})
 
                 set(state => ({
-                    tasksByProject: { ...state.tasksByProject, [projectId]: data },
+                    tasksByProject: {...state.tasksByProject, [projectId]: data},
                     tasks: data,
-                    tasksMap: { ...state.tasksMap, ...map },
+                    tasksMap: {...state.tasksMap, ...map},
                     loading: false
                 }))
             } catch (err) {
@@ -60,21 +60,21 @@ export const useTasksStore = create<TasksState>()(
                     ? err.message
                     : 'Failed to load tasks'
 
-                set({ error: errorMessage, loading: false })
+                set({error: errorMessage, loading: false})
             }
         },
 
         fetchAllTasks: async (teamspaceId: number) => {
-            set({ loading: true, error: null })
+            set({loading: true, error: null})
             try {
                 const data = await tasksApi.getAllByTeamspace(teamspaceId)
-                const map = data.reduce<Record<number, Task>>((acc, task) => {
+                const map = data.reduce<Record<number, TaskFullDto>>((acc, task) => {
                     acc[task.id] = task
                     return acc
                 }, {})
                 set({
                     tasks: data,
-                    tasksByProject: data.reduce<Record<number, Task[]>>((acc, task) => {
+                    tasksByProject: data.reduce<Record<number, TaskFullDto[]>>((acc, task) => {
                         if (task.projectId) {
                             acc[task.projectId] = [...(acc[task.projectId] ?? []), task]
                         }
@@ -87,7 +87,7 @@ export const useTasksStore = create<TasksState>()(
                 const errorMessage = err instanceof ApiException
                     ? err.message
                     : 'Failed to load tasks'
-                set({ error: errorMessage, loading: false })
+                set({error: errorMessage, loading: false})
             }
         },
 
@@ -102,27 +102,29 @@ export const useTasksStore = create<TasksState>()(
                         [projectId]: (state.tasksByProject[projectId] ?? [])
                             .map(t => t.id === taskId ? task : t),
                     },
-                    tasksMap: { ...state.tasksMap, [task.id]: task },
+                    tasksMap: {...state.tasksMap, [task.id]: task},
                 }))
-            } catch (err) { }
+            } catch {
+                //ignore
+            }
         },
 
         fetchTaskById: async (teamspaceId, projectId, taskId) => {
-            const { tasksMap } = get()
+            const {tasksMap} = get()
 
             if (tasksMap[taskId]) {
-                set({ currentTask: tasksMap[taskId] })
+                set({currentTask: tasksMap[taskId]})
                 return
             }
 
-            set({ loading: true, error: null })
+            set({loading: true, error: null})
 
             try {
                 const task = await tasksApi.getById(teamspaceId, projectId, taskId)
 
                 set(state => ({
                     currentTask: task,
-                    tasksMap: { ...state.tasksMap, [task.id]: task },
+                    tasksMap: {...state.tasksMap, [task.id]: task},
                     loading: false,
                 }))
             } catch (err) {
@@ -130,12 +132,12 @@ export const useTasksStore = create<TasksState>()(
                     ? err.message
                     : 'Failed to load task'
 
-                set({ error: errorMessage, loading: false })
+                set({error: errorMessage, loading: false})
             }
         },
 
         createTask: async (teamspaceId, projectId, dto) => {
-            set({ loading: true, error: null })
+            set({loading: true, error: null})
 
             try {
                 const task = await tasksApi.create(teamspaceId, projectId, dto)
@@ -146,7 +148,7 @@ export const useTasksStore = create<TasksState>()(
                         ...state.tasksByProject,
                         [projectId]: [...(state.tasksByProject[projectId] ?? []), task],
                     },
-                    tasksMap: { ...state.tasksMap, [task.id]: task },
+                    tasksMap: {...state.tasksMap, [task.id]: task},
                     loading: false,
                 }))
 
@@ -156,13 +158,13 @@ export const useTasksStore = create<TasksState>()(
                     ? err.message
                     : 'Failed to create task'
 
-                set({ error: errorMessage, loading: false })
+                set({error: errorMessage, loading: false})
                 return null
             }
         },
 
         updateTask: async (teamspaceId, projectId, taskId, dto) => {
-            set({ loading: true, error: null })
+            set({loading: true, error: null})
 
             try {
                 const task = await tasksApi.update(teamspaceId, projectId, taskId, dto)
@@ -174,7 +176,7 @@ export const useTasksStore = create<TasksState>()(
                         [projectId]: (state.tasksByProject[projectId] ?? [])
                             .map(t => t.id === taskId ? task : t),
                     },
-                    tasksMap: { ...state.tasksMap, [task.id]: task },
+                    tasksMap: {...state.tasksMap, [task.id]: task},
                     currentTask: state.currentTask?.id === taskId ? task : state.currentTask,
                     loading: false,
                 }))
@@ -185,13 +187,13 @@ export const useTasksStore = create<TasksState>()(
                     ? err.message
                     : 'Failed to update task'
 
-                set({ error: errorMessage, loading: false })
+                set({error: errorMessage, loading: false})
                 return null
             }
         },
 
         deleteTask: async (teamspaceId, projectId, taskId) => {
-            set({ loading: true, error: null })
+            set({loading: true, error: null})
 
             try {
                 await tasksApi.delete(teamspaceId, projectId, taskId)
@@ -216,7 +218,7 @@ export const useTasksStore = create<TasksState>()(
                     ? err.message
                     : 'Failed to delete task'
 
-                set({ error: errorMessage, loading: false })
+                set({error: errorMessage, loading: false})
                 return false
             }
         },
@@ -227,6 +229,6 @@ export const useTasksStore = create<TasksState>()(
             tasksMap: {},
             currentTask: null
         }),
-        clearCurrentTask: () => set({ currentTask: null }),
+        clearCurrentTask: () => set({currentTask: null}),
     }))
 )

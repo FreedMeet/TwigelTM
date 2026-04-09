@@ -9,13 +9,13 @@ import type {
 } from "@shared/schemas/user.schemas.ts"
 import type { ApiError } from "../types/user";
 import { useTeamspacesStore } from "./teamspacesStore.ts";
-import type { UserProfile as User } from '@shared/types/models.ts';
+import type { UserCompactDto } from '@shared/schemas/response.schemas.ts';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 const STORAGE_KEY = 'auth-storage';
 
 interface AuthState {
-    user: User | null;
+    user: UserCompactDto | null;
     accessToken: string | null;
     refreshToken: string | null;
 

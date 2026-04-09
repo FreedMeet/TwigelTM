@@ -1,10 +1,10 @@
-import type { DocWithDetails as Doc } from "@shared/types/models";
 import { Eye, Trash2, User, Tag, Clock, FileText } from "lucide-react";
 import type { FC } from "react";
 import { getDocStatusConfig, getDocTypeConfig } from "src/utils/utilities";
+import type {DocCompactDto} from "@shared/schemas/response.schemas.ts";
 
 interface Props {
-  doc: Doc;
+  doc: DocCompactDto;
   onView: () => void;
   onDelete: () => void;
 }

@@ -2,11 +2,11 @@ import { type FC } from "react";
 
 import { formatDate } from "../../../utils/formatDate";
 import { getStatusConfig } from "../../../utils/utilities";
-import type { ProjectWithDetails as Project } from "@shared/types/models";
 import { useTasksStore } from "src/stores/tasksStore";
+import type {ProjectCompactDto} from "@shared/schemas/response.schemas.ts";
 
 interface DashboardProgressProps {
-    projects: Project[];
+    projects: ProjectCompactDto[];
 }
 
 export const DashboardProgress: FC<DashboardProgressProps> = ({ projects }) => {

@@ -8,14 +8,14 @@ import { Attachments } from "../../../components/Attachments/Attachments.tsx";
 import type { Theme } from "../../../contexts/Theme/theme.utils.ts";
 import { useTeamspacesStore } from "../../../stores/teamspacesStore.ts";
 import { useDocsStore } from "../../../stores/docsStore.ts";
-import type { DocWithDetails as Doc } from "@shared/types/models.ts";
 import type { DocStatus, DocType } from "@shared/types/enums.ts";
 import type { UpdateDocDto } from "@shared/schemas/doc.schemas.ts";
+import type {DocCompactDto} from "@shared/schemas/response.schemas.ts";
 
 interface DocViewerProps {
-    doc: Doc;
+    doc: DocCompactDto;
     theme: Theme
-    onSuccess?: (updated: Doc) => void;
+    onSuccess?: (updated: DocCompactDto) => void;
 }
 
 const STATUS_OPTIONS: DocStatus[] = ['draft', 'published', 'archived'];

@@ -1,16 +1,17 @@
-import { Calendar, User, Users, Clock, GitBranch, MessageSquare, Paperclip, Tag } from 'lucide-react';
-import { formatMinutes, getPriorityConfig, getStatusIcon, isOverdue } from "../utils/utilities.tsx";
-import type { TaskWithDependencies, TaskCompact } from "@shared/types/models.ts";
+import {Calendar, User, Users, Clock, GitBranch, MessageSquare, Paperclip, Tag} from 'lucide-react';
+import {formatMinutes, getPriorityConfig, getStatusIcon, isOverdue} from "../utils/utilities.tsx";
+import type {TaskFullDto} from "@shared/schemas/response.schemas.ts";
 
 
-interface Props<T extends TaskCompact | TaskWithDependencies> {
-    task: T;
-    formatDate: (d: Date) => string;
-    onViewTask?: (task: T) => void;
+interface Props {
+    task: TaskFullDto;
+    formatDate: (d: Date | string) => string;
+    onViewTask?: (task: TaskFullDto) => void;
 }
 
-export const CompactTaskCard = <T extends TaskCompact | TaskWithDependencies>(
-    { task, formatDate, onViewTask }: Props<T>
+
+export const CompactTaskCard = (
+    {task, formatDate, onViewTask}: Props
 ) => {
     const priorityCfg = getPriorityConfig(task.priority);
 
@@ -29,15 +30,15 @@ export const CompactTaskCard = <T extends TaskCompact | TaskWithDependencies>(
                 {getStatusIcon(task.status)}
             </div>
 
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4}}>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                <div style={{display: 'flex', alignItems: 'center', gap: 6, minWidth: 0}}>
                     <span
                         className={`twg-compact-task-title ${task.status === 'done' ? 'completed' : ''}`}
                     >
                         {task.name}
                     </span>
-                    <span className={`twg-task-priority ${priorityCfg.color}`} style={{ flexShrink: 0 }}>
+                    <span className={`twg-task-priority ${priorityCfg.color}`} style={{flexShrink: 0}}>
                         {priorityCfg.label}
                     </span>
                 </div>
@@ -51,11 +52,11 @@ export const CompactTaskCard = <T extends TaskCompact | TaskWithDependencies>(
                     color: 'var(--twg-text-secondary)',
                 }}>
                     {task.assignees?.length > 0 && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                        <div style={{display: 'flex', alignItems: 'center', gap: 3}}>
                             {task.assignees.length === 1 ? (
-                                <><User size={11} /><span>{task.assignees[0].username}</span></>
+                                <><User size={11}/><span>{task.assignees[0].username}</span></>
                             ) : (
-                                <><Users size={11} /><span>{task.assignees.length}</span></>
+                                <><Users size={11}/><span>{task.assignees.length}</span></>
                             )}
                         </div>
                     )}
@@ -65,14 +66,14 @@ export const CompactTaskCard = <T extends TaskCompact | TaskWithDependencies>(
                             display: 'flex', alignItems: 'center', gap: 3,
                             color: isOverdue(task.dueDate) ? '#ef4444' : 'var(--twg-text-secondary)',
                         }}>
-                            <Calendar size={11} />
+                            <Calendar size={11}/>
                             <span>{formatDate(task.dueDate)}</span>
                         </div>
                     )}
 
                     {task.estimatedTime && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-                            <Clock size={11} />
+                        <div style={{display: 'flex', alignItems: 'center', gap: 3}}>
+                            <Clock size={11}/>
                             <span>
                                 {formatMinutes(task.estimatedTime)}
                                 {task.actualTime ? ` / ${formatMinutes(task.actualTime)}` : ''}
@@ -81,8 +82,8 @@ export const CompactTaskCard = <T extends TaskCompact | TaskWithDependencies>(
                     )}
 
                     {(task.dependencies?.length > 0 || task.dependents?.length > 0) && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 3, color: 'var(--twg-text-tertiary)' }}>
-                            <GitBranch size={11} />
+                        <div style={{display: 'flex', alignItems: 'center', gap: 3, color: 'var(--twg-text-tertiary)'}}>
+                            <GitBranch size={11}/>
                             <span>
                                 {[
                                     task.dependencies?.length > 0 && `↑${task.dependencies.length}`,
@@ -93,24 +94,25 @@ export const CompactTaskCard = <T extends TaskCompact | TaskWithDependencies>(
                     )}
 
                     {(task._count?.comments ?? 0) > 0 && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-                            <MessageSquare size={11} />
+                        <div style={{display: 'flex', alignItems: 'center', gap: 3}}>
+                            <MessageSquare size={11}/>
                             <span>{task._count!.comments}</span>
                         </div>
                     )}
 
                     {(task._count?.attachments ?? 0) > 0 && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-                            <Paperclip size={11} />
+                        <div style={{display: 'flex', alignItems: 'center', gap: 3}}>
+                            <Paperclip size={11}/>
                             <span>{task._count!.attachments}</span>
                         </div>
                     )}
 
                     {task.tags?.length > 0 && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                        <div style={{display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap'}}>
                             {task.tags.map(t => (
-                                <span key={t.tag.id} className="twg-task-tag" style={{ fontSize: 10, padding: '1px 5px' }}>
-                                    <Tag size={9} />{t.tag.name}
+                                <span key={t.tag.id} className="twg-task-tag"
+                                      style={{fontSize: 10, padding: '1px 5px'}}>
+                                    <Tag size={9}/>{t.tag.name}
                                 </span>
                             ))}
                         </div>

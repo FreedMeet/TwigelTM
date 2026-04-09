@@ -144,7 +144,7 @@ export const getMeetingTypeIcon = (type: MeetingType) => {
     }
 };
 
-export const isOverdue = (dueDate?: Date | null): boolean => {
+export const isOverdue = (dueDate?: Date | string | null): boolean => {
     if (!dueDate) return false;
     const due = new Date(dueDate);
     const now = new Date();
@@ -157,14 +157,14 @@ export const formatMinutes = (minutes: number): string => {
     return h > 0 ? `${h}ч ${m > 0 ? m + 'м' : ''}` : `${m}м`;
 };
 
-export const formatTime = (date: Date) => {
+export const formatTime = (date: Date | string) => {
     return new Date(date).toLocaleTimeString('ru-RU', {
         hour: '2-digit',
         minute: '2-digit'
     });
 };
 
-export const formatDate = (date: Date) => {
+export const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleDateString('ru-RU', {
         day: '2-digit',
         month: '2-digit',
@@ -287,7 +287,7 @@ export function getAvatarColor(username: string) {
 }
 
 
-export const toDatetimeLocal = (date: Date | null) =>
+export const toDatetimeLocal = (date: Date | string |  null) =>
     date ? new Date(date).toISOString().slice(0, 16) : '';
 
 export const fromDatetimeLocal = (value: string | number): string | undefined => {

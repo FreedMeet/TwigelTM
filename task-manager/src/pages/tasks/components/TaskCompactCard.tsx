@@ -4,18 +4,17 @@ import {
   User, Users, ChevronDown, ChevronRight,
   GitBranch, Paperclip, MessageSquare, Clock,
 } from 'lucide-react';
-
-import type { TaskWithDependencies as Task } from "@shared/types/models.ts";
 import { formatMinutes, getPriorityConfig, getStatusIcon, isOverdue } from "../../../utils/utilities.tsx";
 import { SubtaskRow } from 'src/pages/projects/components/task-components/subTaskRow.tsx';
 import { DependencyBadge } from 'src/pages/projects/components/task-components/dependencyBadge.tsx';
+import type {TaskFullDto} from "@shared/schemas/response.schemas.ts";
 
 interface Props {
-  task: Task;
-  formatDate: (d: Date) => string;
-  onViewTask: (task: Task) => void;
-  onDeleteTask: (task: Task) => void;
-  onStatusToggle?: (task: Task) => void;
+  task: TaskFullDto;
+  formatDate: (d: Date | string) => string;
+  onViewTask: (task: TaskFullDto) => void;
+  onDeleteTask: (task: TaskFullDto) => void;
+  onStatusToggle?: (task: TaskFullDto) => void;
   depth?: number;
 }
 
@@ -183,7 +182,7 @@ export const ProjectTaskCompact: FC<Props> = ({
             <div className="twg-task-row-deps-group">
               <span className="twg-task-row-deps-label">Awaiting:</span>
               {task.dependencies.map(dep => (
-                <DependencyBadge key={dep.id} name={dep.to.name} status={dep.to.status} direction="blocks-this" />
+                <DependencyBadge key={dep.to.id} name={dep.to.name} status={dep.to.status} direction="blocks-this" />
               ))}
             </div>
           )}
@@ -191,7 +190,7 @@ export const ProjectTaskCompact: FC<Props> = ({
             <div className="twg-task-row-deps-group">
               <span className="twg-task-row-deps-label">Unlocks:</span>
               {task.dependents.map(dep => (
-                <DependencyBadge key={dep.id} name={dep.from.name} status={dep.from.status} direction="this-blocks" />
+                <DependencyBadge key={dep.from.id} name={dep.from.name} status={dep.from.status} direction="this-blocks" />
               ))}
             </div>
           )}

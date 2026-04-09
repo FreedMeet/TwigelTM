@@ -1,11 +1,11 @@
-import { TeamspaceEditForm } from "./TeamspaceEditForm.tsx";
-import { TeamspaceCreateForm } from "./TeamspaceCreateForm.tsx";
-import { Settings, Plus } from "lucide-react";
-import { useEffect } from "react";
-import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
-import { useAuthStore } from "../../stores/authStore.ts";
-import { useMembersStore } from "../../stores/membersStore.ts";
-import { useAsideStore } from "../../stores/asideStore.ts";
+import {TeamspaceEditForm} from "./TeamspaceEditForm.tsx";
+import {TeamspaceCreateForm} from "./TeamspaceCreateForm.tsx";
+import {Settings, Plus} from "lucide-react";
+import {useEffect} from "react";
+import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
+import {useAuthStore} from "../../stores/authStore.ts";
+import {useMembersStore} from "../../stores/membersStore.ts";
+import {useAsideStore} from "../../stores/asideStore.ts";
 
 export const TeamspaceContainer = () => {
     const {
@@ -14,9 +14,9 @@ export const TeamspaceContainer = () => {
         updateTeamspace, createTeamspace, deleteTeamspace,
         loading,
     } = useTeamspacesStore();
-    const { user } = useAuthStore();
-    const { members, fetchMembers, updateMember } = useMembersStore();
-    const { pushAside, closeAside } = useAsideStore();
+    const {user} = useAuthStore();
+    const {members, fetchMembers, updateMember} = useMembersStore();
+    const {pushAside, closeAside} = useAsideStore();
 
     useEffect(() => {
         if (currentTeamspaceId) void fetchMembers(currentTeamspaceId);
@@ -75,14 +75,14 @@ export const TeamspaceContainer = () => {
                 onClick={openSettings}
                 title="Teamspace settings"
             >
-                <Settings size={16} />
+                <Settings size={16}/>
             </button>
             <button
                 className="twg-btn twg-btn-ghost twg-btn-sm"
                 onClick={openCreateForm}
                 title="Create teamspace"
             >
-                <Plus size={16} />
+                <Plus size={16}/>
             </button>
         </div>
     );

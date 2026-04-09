@@ -6,6 +6,7 @@ const projectInclude = {
     tags: {
         include: { tag: true }
     },
+    members: { select: { id: true, status: true, user: { select: { id: true, username: true, email: true, avatar: true } } } },
     _count: {
         select: { comments: true, attachments: true, tasks: true, members: true }
     }

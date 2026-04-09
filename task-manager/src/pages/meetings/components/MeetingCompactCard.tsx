@@ -1,4 +1,3 @@
-import type { MeetingWithParticipants as Meeting } from "@shared/types/models.ts";
 import {
   formatDate,
   formatTime,
@@ -8,9 +7,10 @@ import {
   isTomorrow
 } from "../../../utils/utilities.tsx";
 import { Clock, Eye, MapPin, Trash2, Users, Video } from "lucide-react";
+import type {MeetingDto} from "@shared/schemas/response.schemas.ts";
 
 type Props = {
-  meeting: Meeting;
+  meeting: MeetingDto;
   onView: () => void;
   onDelete: () => void;
 }

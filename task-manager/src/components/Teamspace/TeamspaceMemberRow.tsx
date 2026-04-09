@@ -1,15 +1,12 @@
-import { useState, useRef, useEffect } from 'react'
+import {useState, useRef, useEffect} from 'react'
 import {ChevronDown, Check, Trash} from 'lucide-react'
-import type { UserRole } from "@shared/types/enums.ts"
-import { getAvatarColor, getInitials, roleConfig } from "../../utils/utilities.tsx";
-import type {
-    MemberWithUser as TeamspaceUsersRole,
-    UserProfile as User
-} from "@shared/types/models.ts";
+import type {UserRole} from "@shared/types/enums.ts"
+import {getAvatarColor, getInitials, roleConfig} from "../../utils/utilities.tsx";
+import type {TeamspaceMemberDto, UserCompactDto} from "@shared/schemas/response.schemas.ts";
 
 interface MemberRowProps {
-    member: TeamspaceUsersRole
-    currentUser: User
+    member: TeamspaceMemberDto
+    currentUser: UserCompactDto
     canEdit: boolean
     submit: (userId?: number, role?: UserRole) => Promise<void>
     onDelete: (userId: number) => Promise<void>
@@ -17,9 +14,9 @@ interface MemberRowProps {
 
 const roles: UserRole[] = ['admin', 'editor', 'viewer']
 
-export function MemberRow({ member, canEdit, currentUser, submit, onDelete }: MemberRowProps) {
+export function MemberRow({member, canEdit, currentUser, submit, onDelete}: MemberRowProps) {
 
-    const { user, role } = member
+    const {user, role} = member
     const [open, setOpen] = useState(false)
     const dropdownRef = useRef<HTMLDivElement>(null)
     useEffect(() => {
@@ -42,10 +39,10 @@ export function MemberRow({ member, canEdit, currentUser, submit, onDelete }: Me
         <div className="twg-teamspace-info-member">
             <div
                 className="twg-teamspace-info-member-avatar"
-                style={{ background: color }}
+                style={{background: color}}
             >
                 {user.avatar
-                    ? <img src={user.avatar} alt={user.username} />
+                    ? <img src={user.avatar} alt={user.username}/>
                     : getInitials(user.username)
                 }
             </div>
@@ -67,7 +64,7 @@ export function MemberRow({ member, canEdit, currentUser, submit, onDelete }: Me
                     <button
                         type="button"
                         className={`twg-teamspace-info-role ${canEdit && !isCurrentUser ? 'twg-role-clickable' : ''}`}
-                        style={{ color: config.color, borderColor: `${config.color}30` }}
+                        style={{color: config.color, borderColor: `${config.color}30`}}
                         onClick={() => canEdit && !isCurrentUser && setOpen(v => !v)}
                     >
                         {config.icon}
@@ -101,12 +98,12 @@ export function MemberRow({ member, canEdit, currentUser, submit, onDelete }: Me
                                         }}
                                         className={`twg-role-option ${isActive ? 'twg-role-option--active' : ''}`}
                                     >
-                                        <span className="twg-role-option-icon" style={{ color: rc.color }}>
+                                        <span className="twg-role-option-icon" style={{color: rc.color}}>
                                             {rc.icon}
                                         </span>
                                         <span className="twg-role-option-label">{rc.label}</span>
                                         {isActive && (
-                                            <Check size={11} className="twg-role-option-check" />
+                                            <Check size={11} className="twg-role-option-check"/>
                                         )}
                                     </button>
                                 )
@@ -122,7 +119,7 @@ export function MemberRow({ member, canEdit, currentUser, submit, onDelete }: Me
                             onClick={() => void onDelete(user.id)}
                             title="Remove member"
                         >
-                            <Trash size={14} />
+                            <Trash size={14}/>
                         </button>
                     )}
                 </div>

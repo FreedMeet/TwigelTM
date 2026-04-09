@@ -1,4 +1,4 @@
-import { PrismaClient } from '../../../generated/prisma/client'
+import { Prisma, PrismaClient } from '../../../generated/prisma/client'
 import { CreateCommentDto, UpdateCommentDto } from '@shared/schemas/comment.schemas'
 
 type CommentWhere = {
@@ -8,16 +8,20 @@ type CommentWhere = {
     meetingId?: number
 }
 
-const commentInclude = {
+const commentSelect = {
+    id: true,
+    text: true,
+    updatedAt: true,
+    createdAt: true,
     author: {
-        select: { id: true, username: true, avatar: true }
+        select: { id: true, username: true, email: true, avatar: true }
     }
-}
+} satisfies Prisma.CommentSelect
 
 export function getComments(prisma: PrismaClient, where: CommentWhere) {
     return prisma.comment.findMany({
         where,
-        include: commentInclude,
+        select: commentSelect,
         orderBy: { createdAt: 'asc' },
     })
 }
@@ -34,7 +38,7 @@ export function createComment(
             authorId,
             ...where,
         },
-        include: commentInclude,
+        select: commentSelect,
     })
 }
 
@@ -44,7 +48,8 @@ export function updateComment(prisma: PrismaClient, id: number, data: UpdateComm
         data: {
             ...(data.text !== undefined && { text: data.text }),
         },
-        include: commentInclude,
+
+        select: commentSelect,
     })
 }
 
