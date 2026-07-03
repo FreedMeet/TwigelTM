@@ -1,739 +1,418 @@
-import 'dotenv/config';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client'; // путь к вашему generated client
-import type {
-    UserRole,
-    Status,
-    Priority,
-    DocType,
-    DocStatus,
-    MeetingType,
-    MeetingStatus,
-    RecurringPattern,
-    MembershipStatus,
-} from '../generated/prisma/client';
+import 'dotenv/config'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaClient } from '../generated/prisma/client'
+import { UserRole, Status, Priority, DocType, DocStatus, MeetingType, MeetingStatus } from '../generated/prisma/client'
 
 // @ts-ignore
-const connectionString = process.env.DATABASE_URL;
+const connectionString = process.env.DATABASE_URL
+if (!connectionString) throw new Error('DATABASE_URL is not defined')
 
-if (!connectionString) {
-    throw new Error('DATABASE_URL is not defined');
-}
-
-const adapter = new PrismaPg({ connectionString });
-const prisma = new PrismaClient({ adapter });
-
-// Далее весь остальной код без изменений...
-// Вспомогательные функции для генерации случайных данных
-function randomElement<T>(array: T[]): T {
-    return array[Math.floor(Math.random() * array.length)];
-}
-
-function randomInt(min: number, max: number): number {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function randomDate(start: Date, end: Date): Date {
-    return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
-}
-
-function randomBool(): boolean {
-    return Math.random() > 0.5;
-}
+const adapter = new PrismaPg({ connectionString })
+const prisma = new PrismaClient({ adapter })
 
 async function main() {
-    console.log('🌱 Начинаем заполнение базы данных...');
+    console.log('🌱 Seeding...')
 
-    // Очистка базы данных (опционально)
-    console.log('🗑️  Очистка существующих данных...');
-    await prisma.favorite.deleteMany();
-    await prisma.tagOnEntity.deleteMany();
-    await prisma.tag.deleteMany();
-    await prisma.attachment.deleteMany();
-    await prisma.comment.deleteMany();
-    await prisma.taskDependency.deleteMany();
-    await prisma.task.deleteMany();
-    await prisma.projectMember.deleteMany();
-    await prisma.project.deleteMany();
-    await prisma.meeting.deleteMany();
-    await prisma.doc.deleteMany();
-    await prisma.teamspaceUsersRole.deleteMany();
-    await prisma.teamspace.deleteMany();
-    await prisma.user.deleteMany();
+    // ─── Users ───────────────────────────────────────────────────────────────
+    const alice = await prisma.user.create({
+        data: {
+            email: 'alice@dev.io',
+            username: 'alice',
+            bio: 'PM',
+            passwordHash: '$2b$10$fakehashfakehashfakehashfakehashfakehashfakeh',
+            isActive: true,
+            emailVerified: true,
+        },
+    })
 
-    // 1. Создание пользователей
-    console.log('👥 Создание пользователей...');
-    const users = [];
-    const userNames = [
-        'Олександр Коваленко',
-        'Марія Шевченко',
-        'Дмитро Бондаренко',
-        'Анна Ткаченко',
-        'Іван Мельник',
-        'Олена Поліщук',
-        'Сергій Кравченко',
-        'Наталія Гриценко',
-        'Андрій Левченко',
-        'Юлія Морозова',
-    ];
+    const bob = await prisma.user.create({
+        data: {
+            email: 'bob.johnson@company.com',
+            username: 'bob_johnson_dev',
+            bio: 'Full-stack developer. Loves TypeScript, hates CSS at 2am.',
+            passwordHash: '$2b$10$fakehashfakehashfakehashfakehashfakehashfakeh',
+            isActive: true,
+            emailVerified: true,
+        },
+    })
 
-    for (let i = 0; i < userNames.length; i++) {
-        const name = userNames[i];
-        const username = name.toLowerCase().replace(/\s+/g, '_').replace(/[іїє]/g, 'i');
-        const user = await prisma.user.create({
-            data: {
-                email: `${username}@example.com`,
-                username: username,
-                avatar: `https://i.pravatar.cc/150?img=${i + 1}`,
-                isActive: randomBool(),
-                passwordHash: '$2b$10$randomHashedPasswordExample',
-                settings: {
-                    theme: randomElement(['light', 'dark', 'auto']),
-                    notifications: randomBool(),
-                    language: 'uk',
-                },
-                lastLoginAt: randomDate(new Date(2024, 0, 1), new Date()),
+    const carolina = await prisma.user.create({
+        data: {
+            email: 'carolina.smith-westbrook@enterprise-solutions.org',
+            username: 'carolina_smith_westbrook',
+            bio: 'Senior engineering lead at a mid-size SaaS. Previously at Google, Stripe, and a startup that shall not be named. Passionate about distributed systems, async communication, and really good coffee. She/her.',
+            passwordHash: '$2b$10$fakehashfakehashfakehashfakehashfakehashfakeh',
+            isActive: true,
+            emailVerified: false,
+        },
+    })
+
+    const dx = await prisma.user.create({
+        data: {
+            email: 'd@x.co',
+            username: 'dx',
+            passwordHash: '$2b$10$fakehashfakehashfakehashfakehashfakehashfakeh',
+            isActive: true,
+            emailVerified: true,
+        },
+    })
+
+    const evgeny = await prisma.user.create({
+        data: {
+            email: 'evgeny.petrov@team.ru',
+            username: 'evgeny_p',
+            bio: 'Backend, PostgreSQL, coffee.',
+            passwordHash: '$2b$10$fakehashfakehashfakehashfakehashfakehashfakeh',
+            isActive: true,
+            emailVerified: true,
+        },
+    })
+
+    console.log('✓ users')
+
+    // ─── Teamspaces ───────────────────────────────────────────────────────────
+    const tsDev = await prisma.teamspace.create({
+        data: {
+            name: 'Dev',
+            isPrivate: false,
+            users: { connect: [{ id: alice.id }, { id: bob.id }, { id: evgeny.id }] },
+        },
+    })
+
+    const tsDesign = await prisma.teamspace.create({
+        data: {
+            name: 'Design & Research',
+            isPrivate: false,
+            users: { connect: [{ id: carolina.id }, { id: dx.id }] },
+        },
+    })
+
+    const tsOps = await prisma.teamspace.create({
+        data: {
+            name: 'Internal Ops — Q3/Q4 Planning and Execution Workstream',
+            isPrivate: true,
+            users: { connect: [{ id: alice.id }, { id: evgeny.id }] },
+        },
+    })
+
+    console.log('✓ teamspaces')
+
+    // ─── Teamspace roles ──────────────────────────────────────────────────────
+    await prisma.teamspaceUsersRole.createMany({
+        data: [
+            { teamspaceId: tsDev.id, userId: alice.id, role: UserRole.admin },
+            { teamspaceId: tsDev.id, userId: bob.id, role: UserRole.editor },
+            { teamspaceId: tsDev.id, userId: evgeny.id, role: UserRole.viewer },
+            { teamspaceId: tsDesign.id, userId: carolina.id, role: UserRole.admin },
+            { teamspaceId: tsDesign.id, userId: dx.id, role: UserRole.editor },
+            { teamspaceId: tsOps.id, userId: alice.id, role: UserRole.admin },
+            { teamspaceId: tsOps.id, userId: evgeny.id, role: UserRole.editor },
+        ],
+    })
+
+    console.log('✓ teamspace roles')
+
+    // ─── Projects ─────────────────────────────────────────────────────────────
+    const projectApi = await prisma.project.create({
+        data: {
+            name: 'API v2',
+            status: Status.in_progress,
+            priority: Priority.high,
+            startDate: new Date('2024-11-01'),
+            endDate: new Date('2025-02-28'),
+            category: 'backend',
+            managerId: alice.id,
+            teamspaceId: tsDev.id,
+        },
+    })
+
+    const projectMobile = await prisma.project.create({
+        data: {
+            name: 'Mobile App Redesign',
+            description: 'Rework the mobile UI to match new design system. Focus on navigation, onboarding flow, and dark mode.',
+            status: Status.not_started,
+            priority: Priority.medium,
+            startDate: new Date('2025-01-15'),
+            endDate: new Date('2025-06-30'),
+            category: 'design',
+            managerId: carolina.id,
+            teamspaceId: tsDesign.id,
+        },
+    })
+
+    const projectInfra = await prisma.project.create({
+        data: {
+            name: 'Q4 Infrastructure Migration — PostgreSQL to Aurora + Multi-region Failover Setup with Zero Downtime Deployment Strategy',
+            description:
+                'A full migration of our primary PostgreSQL clusters to AWS Aurora with read replicas across us-east-1, eu-west-1, and ap-southeast-1. Includes canary deployments, rollback plans, load testing under 10x traffic, monitoring dashboards, and runbooks for on-call. Expected 3-month timeline with a 2-week freeze window before launch.',
+            status: Status.not_started,
+            priority: Priority.urgent,
+            startDate: new Date('2025-03-01'),
+            endDate: new Date('2025-05-31'),
+            category: 'infrastructure',
+            managerId: evgeny.id,
+            teamspaceId: tsDev.id,
+        },
+    })
+
+    const projectDocs = await prisma.project.create({
+        data: {
+            name: 'Docs',
+            description: 'Internal wiki.',
+            status: Status.in_progress,
+            priority: Priority.low,
+            managerId: bob.id,
+            teamspaceId: tsOps.id,
+        },
+    })
+
+    console.log('✓ projects')
+
+    // ─── Project members ──────────────────────────────────────────────────────
+    await prisma.projectMember.createMany({
+        data: [
+            { projectId: projectApi.id, userId: alice.id, status: 'active' },
+            { projectId: projectApi.id, userId: bob.id, status: 'active' },
+            { projectId: projectApi.id, userId: evgeny.id, status: 'active' },
+            { projectId: projectMobile.id, userId: carolina.id, status: 'active' },
+            { projectId: projectMobile.id, userId: dx.id, status: 'pending' },
+            { projectId: projectInfra.id, userId: evgeny.id, status: 'active' },
+            { projectId: projectInfra.id, userId: alice.id, status: 'active' },
+            { projectId: projectDocs.id, userId: bob.id, status: 'active' },
+        ],
+    })
+
+    console.log('✓ project members')
+
+    // ─── Tasks ────────────────────────────────────────────────────────────────
+    const taskLogin = await prisma.task.create({
+        data: {
+            name: 'Fix login',
+            status: Status.done,
+            priority: Priority.urgent,
+            dueDate: new Date('2024-12-10'),
+            estimatedTime: 2,
+            authorId: alice.id,
+            projectId: projectApi.id,
+        },
+    })
+
+    const taskAuth = await prisma.task.create({
+        data: {
+            name: 'Refactor auth middleware',
+            description: 'Extract JWT validation into a standalone middleware. Add refresh token rotation. Write unit tests.',
+            status: Status.in_progress,
+            priority: Priority.high,
+            summary: 'Auth middleware needs cleanup',
+            dueDate: new Date('2025-01-20'),
+            estimatedTime: 8,
+            authorId: bob.id,
+            projectId: projectApi.id,
+            assignees: { connect: [{ id: bob.id }, { id: evgeny.id }] },
+        },
+    })
+
+    const taskCollab = await prisma.task.create({
+        data: {
+            name: 'Implement real-time collaborative editing with operational transform — spike, prototype, and production rollout plan including conflict resolution, cursor sync, offline support, and performance benchmarks on documents up to 100k tokens',
+            description:
+                'Long-running research + implementation task. Start with a spike (1 week) to evaluate OT vs CRDT. Then prototype in a sandboxed branch. Final deliverable includes a working demo, ADR, test coverage >80%, and a rollout plan with feature flags.',
+            status: Status.not_started,
+            priority: Priority.medium,
+            summary: 'Big feature — needs scoping',
+            dueDate: new Date('2025-04-01'),
+            estimatedTime: 120,
+            authorId: carolina.id,
+            projectId: projectMobile.id,
+        },
+    })
+
+    await prisma.task.create({
+        data: {
+            name: 'Update README',
+            status: Status.not_started,
+            priority: Priority.low,
+            estimatedTime: 1,
+            authorId: dx.id,
+            projectId: projectDocs.id,
+        },
+    })
+
+    await prisma.task.create({
+        data: {
+            name: 'DB indexes audit',
+            description: 'Review slow query logs. Add missing indexes. Document findings.',
+            status: Status.on_hold,
+            priority: Priority.medium,
+            dueDate: new Date('2025-02-15'),
+            estimatedTime: 6,
+            authorId: evgeny.id,
+            projectId: projectInfra.id,
+            assignees: { connect: [{ id: evgeny.id }] },
+        },
+    })
+
+    console.log('✓ tasks')
+
+    // ─── Docs ─────────────────────────────────────────────────────────────────
+    await prisma.doc.createMany({
+        data: [
+            {
+                title: 'ADR-001: Auth',
+                content: 'We use JWT with refresh tokens.',
+                type: DocType.document,
+                status: DocStatus.published,
+                category: 'architecture',
+                wordCount: 7,
+                readTime: 1,
+                authorId: alice.id,
+                teamspaceId: tsDev.id,
+                projectId: projectApi.id,
             },
-        });
-        users.push(user);
-    }
-    console.log(`✅ Создано ${users.length} пользователей`);
-
-    // 2. Создание Teamspaces
-    console.log('🏢 Создание рабочих пространств...');
-    const teamspaces = [];
-    const teamspaceNames = [
-        'Розробка продукту',
-        'Маркетинг',
-        'Фінанси та аналітика',
-    ];
-
-    for (const name of teamspaceNames) {
-        const teamspace = await prisma.teamspace.create({
-            data: {
-                name: name,
-                users: {
-                    connect: users.slice(0, randomInt(5, users.length)).map(u => ({ id: u.id })),
-                },
+            {
+                title: 'Onboarding Guide',
+                content:
+                    '## Getting started\n\nClone the repo, run `npm install`, copy `.env.example` to `.env`, then `npm run dev`. See the wiki for DB setup.',
+                type: DocType.page,
+                status: DocStatus.published,
+                category: 'guides',
+                wordCount: 42,
+                readTime: 2,
+                authorId: bob.id,
+                teamspaceId: tsDev.id,
             },
-        });
-        teamspaces.push(teamspace);
-    }
-    console.log(`✅ Создано ${teamspaces.length} рабочих пространств`);
-
-    // 3. Создание ролей пользователей в teamspaces
-    console.log('🎭 Назначение ролей пользователям...');
-    const roles: UserRole[] = ['admin', 'editor', 'viewer'];
-    let roleCount = 0;
-
-    for (const teamspace of teamspaces) {
-        const teamspaceUsers = await prisma.teamspace.findUnique({
-            where: { id: teamspace.id },
-            include: { users: true },
-        });
-
-        if (teamspaceUsers?.users) {
-            for (const user of teamspaceUsers.users) {
-                await prisma.teamspaceUsersRole.create({
-                    data: {
-                        teamspaceId: teamspace.id,
-                        userId: user.id,
-                        role: randomElement(roles),
-                    },
-                });
-                roleCount++;
-            }
-        }
-    }
-    console.log(`✅ Назначено ${roleCount} ролей`);
-
-    // 4. Создание проектов
-    console.log('📋 Создание проектов...');
-    const projects = [];
-    const projectNames = [
-        'Редизайн веб-сайту',
-        'Мобільний додаток v2.0',
-        'Оптимізація бази даних',
-        'Маркетингова кампанія Q1',
-        'Автоматизація тестування',
-        'Розробка API',
-        'Дослідження ринку',
-        'Міграція на хмару',
-    ];
-
-    const statuses: Status[] = ['not_started', 'in_progress', 'done', 'cancelled', 'on_hold'];
-    const priorities: Priority[] = ['low', 'medium', 'high', 'urgent'];
-
-    for (let i = 0; i < projectNames.length; i++) {
-        const teamspace = randomElement(teamspaces);
-        const manager = randomElement(users);
-        const startDate = randomDate(new Date(2024, 0, 1), new Date(2024, 6, 1));
-        const endDate = randomDate(startDate, new Date(2025, 11, 31));
-
-        const project = await prisma.project.create({
-            data: {
-                name: projectNames[i],
-                description: `Опис проекту: ${projectNames[i]}. Це важливий проект для нашої команди.`,
-                status: randomElement(statuses),
-                priority: randomElement(priorities),
-                startDate: startDate,
-                endDate: endDate,
-                budget: randomInt(10000, 500000),
-                progress: randomInt(0, 100),
-                category: randomElement(['Development', 'Marketing', 'Research', 'Infrastructure']),
-                managerId: manager.id,
-                teamspaceId: teamspace.id,
+            {
+                title:
+                    'Architecture Decision Record: Migration from Monolith to Event-Driven Microservices Using Kafka + Outbox Pattern — Context, Considered Alternatives, Decision, and Consequences',
+                content:
+                    '## Context\n\nOur monolith has grown to 300k LOC. Deploy time is 40 minutes. A single slow endpoint blocks unrelated features.\n\n## Decision\n\nAdopt an event-driven architecture using Kafka as the message broker, with the Transactional Outbox pattern for reliable event publishing. Services communicate via domain events. Each service owns its database.\n\n## Consequences\n\nPositive: independent deployability, fault isolation, scalable per service. Negative: increased operational complexity, eventual consistency to reason about, distributed tracing required.',
+                type: DocType.document,
+                status: DocStatus.draft,
+                category: 'architecture',
+                wordCount: 312,
+                readTime: 14,
+                authorId: carolina.id,
+                teamspaceId: tsOps.id,
+                projectId: projectInfra.id,
             },
-        });
-        projects.push(project);
-    }
-    console.log(`✅ Создано ${projects.length} проектов`);
-
-    // 5. Создание членов проектов
-    console.log('👨‍💼 Добавление участников в проекты...');
-    const membershipStatuses: MembershipStatus[] = ['pending', 'active', 'declined', 'removed'];
-    let memberCount = 0;
-
-    for (const project of projects) {
-        const membersCount = randomInt(2, 6);
-        const selectedUsers = users
-            .sort(() => Math.random() - 0.5)
-            .slice(0, membersCount);
-
-        for (const user of selectedUsers) {
-            await prisma.projectMember.create({
-                data: {
-                    projectId: project.id,
-                    userId: user.id,
-                    status: randomElement(membershipStatuses),
-                    joinedAt: randomDate(new Date(2024, 0, 1), new Date()),
-                },
-            });
-            memberCount++;
-        }
-    }
-    console.log(`✅ Добавлено ${memberCount} участников проектов`);
-
-    // 6. Создание задач
-    console.log('📝 Создание задач...');
-    const tasks = [];
-    const taskNames = [
-        'Дизайн головної сторінки',
-        'Налаштування CI/CD',
-        'Написання документації',
-        'Code review',
-        'Тестування функціоналу',
-        'Виправлення багів',
-        'Оптимізація запитів',
-        'Створення макетів',
-        'Інтеграція API',
-        'Налаштування моніторингу',
-    ];
-
-    for (const project of projects) {
-        const tasksCount = randomInt(3, 8);
-        for (let i = 0; i < tasksCount; i++) {
-            const author = randomElement(users);
-            const dueDate = randomDate(new Date(), new Date(2025, 11, 31));
-            const assigneesCount = randomInt(1, 3);
-            const assignees = users
-                .sort(() => Math.random() - 0.5)
-                .slice(0, assigneesCount);
-
-            const task = await prisma.task.create({
-                data: {
-                    name: randomElement(taskNames),
-                    description: `Детальний опис завдання з конкретними вимогами та очікуваними результатами.`,
-                    status: randomElement(statuses),
-                    priority: randomElement(priorities),
-                    summary: 'Короткий опис завдання',
-                    dueDate: dueDate,
-                    estimatedTime: randomInt(1, 40),
-                    actualTime: randomInt(1, 50),
-                    completedAt: randomBool() ? randomDate(new Date(2024, 0, 1), new Date()) : null,
-                    authorId: author.id,
-                    projectId: project.id,
-                    assignees: {
-                        connect: assignees.map(a => ({ id: a.id })),
-                    },
-                },
-            });
-            tasks.push(task);
-        }
-    }
-    console.log(`✅ Создано ${tasks.length} задач`);
-
-    // 7. Создание подзадач и зависимостей
-    console.log('🔗 Создание подзадач и зависимостей...');
-    let subtaskCount = 0;
-    let dependencyCount = 0;
-
-    for (let i = 0; i < Math.min(10, tasks.length / 2); i++) {
-        const parentTask = randomElement(tasks);
-        const author = randomElement(users);
-        const assignees = users.sort(() => Math.random() - 0.5).slice(0, randomInt(1, 2));
-
-        await prisma.task.create({
-            data: {
-                name: 'Підзавдання: ' + parentTask.name,
-                description: 'Підзавдання для основного завдання',
-                status: randomElement(statuses),
-                priority: parentTask.priority,
-                authorId: author.id,
-                projectId: parentTask.projectId,
-                parentTaskId: parentTask.id,
-                assignees: {
-                    connect: assignees.map(a => ({ id: a.id })),
-                },
+            {
+                title: 'Notes',
+                content: 'TODO: add stuff here',
+                type: DocType.note,
+                status: DocStatus.draft,
+                wordCount: 4,
+                readTime: 1,
+                authorId: dx.id,
+                teamspaceId: tsOps.id,
             },
-        });
-        subtaskCount++;
-    }
+        ],
+    })
 
-    // Создание зависимостей между задачами
-    for (let i = 0; i < Math.min(15, tasks.length / 2); i++) {
-        const fromTask = randomElement(tasks);
-        const toTask = randomElement(tasks.filter(t => t.id !== fromTask.id && t.projectId === fromTask.projectId));
+    console.log('✓ docs')
 
-        if (toTask) {
-            try {
-                await prisma.taskDependency.create({
-                    data: {
-                        fromId: fromTask.id,
-                        toId: toTask.id,
-                    },
-                });
-                dependencyCount++;
-            } catch (error) {
-                // Игнорируем дубликаты
-            }
-        }
-    }
-    console.log(`✅ Создано ${subtaskCount} подзадач и ${dependencyCount} зависимостей`);
+    // ─── Meetings ─────────────────────────────────────────────────────────────
+    await prisma.meeting.create({
+        data: {
+            title: 'Sync',
+            startTime: new Date('2025-01-15T10:00:00'),
+            type: MeetingType.video,
+            status: MeetingStatus.scheduled,
+            meetingUrl: 'https://meet.google.com/abc-defg-hij',
+            agenda: ['Status update', 'Blockers'],
+            isRecurring: true,
+            reminderMinutes: 10,
+            organizerId: alice.id,
+            teamspaceId: tsDev.id,
+            participants: { connect: [{ id: alice.id }, { id: bob.id }, { id: evgeny.id }] },
+        },
+    })
 
-    // 8. Создание документов
-    console.log('📄 Создание документов...');
-    const docs = [];
-    const docTitles = [
-        'Технічна специфікація',
-        'Стратегічний план',
-        'Звіт про дослідження',
-        'Інструкція користувача',
-        'Архітектура системи',
-        'Маркетинговий план',
-        'Протокол зустрічі',
-        'Аналіз конкурентів',
-    ];
+    await prisma.meeting.create({
+        data: {
+            title: 'Q1 Planning & OKR Alignment',
+            description: 'Set team OKRs for Q1. Review backlog priorities. Discuss resourcing for the infra migration.',
+            startTime: new Date('2025-01-20T14:00:00'),
+            type: MeetingType.hybrid,
+            status: MeetingStatus.scheduled,
+            location: 'Berlin HQ — Room 3B',
+            meetingUrl: 'https://zoom.us/j/1234567890',
+            agenda: ['OKR review', 'Backlog grooming', 'Resourcing discussion', 'AOB'],
+            isRecurring: false,
+            reminderMinutes: 30,
+            organizerId: carolina.id,
+            teamspaceId: tsDesign.id,
+            participants: { connect: [{ id: carolina.id }, { id: dx.id }, { id: alice.id }] },
+        },
+    })
 
-    const docTypes: DocType[] = ['page', 'document', 'note'];
-    const docStatuses: DocStatus[] = ['draft', 'published', 'archived'];
+    await prisma.meeting.create({
+        data: {
+            title:
+                'Annual Engineering All-Hands: Roadmap Review, Architecture Deep-Dive, Post-Mortem on December Incident, Q4 Retro, and 2025 Hiring Plan',
+            description:
+                'Yearly sync for the entire engineering org. Covers the full product roadmap, a 45-min architecture walkthrough, a frank post-mortem on the December outage (RCA attached), a team retro, and discussion of headcount plans for 2025. Remote-friendly with live captioning.',
+            startTime: new Date('2025-02-10T09:00:00'),
+            type: MeetingType.video,
+            status: MeetingStatus.scheduled,
+            meetingUrl: 'https://zoom.us/j/9876543210',
+            agenda: [
+                'Welcome & logistics',
+                'Product roadmap 2025',
+                'Architecture deep-dive',
+                'December incident post-mortem',
+                'Q4 retro',
+                '2025 hiring plan',
+                'Open Q&A',
+            ],
+            isRecurring: false,
+            reminderMinutes: 60,
+            organizerId: evgeny.id,
+            teamspaceId: tsOps.id,
+            participants: { connect: [{ id: alice.id }, { id: bob.id }, { id: carolina.id }, { id: evgeny.id }] },
+        },
+    })
 
-    for (let i = 0; i < docTitles.length; i++) {
-        const author = randomElement(users);
-        const teamspace = randomElement(teamspaces);
-        const content = `# ${docTitles[i]}
+    console.log('✓ meetings')
 
-## Вступ
-Це детальний документ, що містить важливу інформацію для проекту.
+    // ─── Tags ─────────────────────────────────────────────────────────────────
+    await prisma.tag.createMany({
+        data: [
+            { name: 'backend' },
+            { name: 'frontend' },
+            { name: 'bug' },
+            { name: 'infra' },
+            { name: 'docs' },
+            { name: 'urgent' },
+        ],
+    })
 
-## Основна частина
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+    console.log('✓ tags')
 
-### Секція 1
-Детальний опис першої секції з важливими деталями.
-
-### Секція 2
-Додаткова інформація та рекомендації.
-
-## Висновки
-Підсумкові думки та наступні кроки.`;
-
-        const doc = await prisma.doc.create({
-            data: {
-                title: docTitles[i],
-                content: content,
-                type: randomElement(docTypes),
-                status: randomElement(docStatuses),
-                category: randomElement(['Technical', 'Business', 'Meeting Notes', 'Research']),
-                wordCount: content.split(/\s+/).length,
-                readTime: Math.ceil(content.split(/\s+/).length / 200), // ~200 слов в минуту
-                authorId: author.id,
-                teamspaceId: teamspace.id,
+    // ─── Comments ─────────────────────────────────────────────────────────────
+    await prisma.comment.createMany({
+        data: [
+            {
+                text: 'ok',
+                authorId: alice.id,
+                projectId: projectApi.id,
             },
-        });
-        docs.push(doc);
-    }
-    console.log(`✅ Создано ${docs.length} документов`);
-
-    // 9. Создание встреч
-    console.log('📅 Создание встреч...');
-    const meetings = [];
-    const meetingTitles = [
-        'Щоденний stand-up',
-        'Ретроспектива спринту',
-        'Планування спринту',
-        'Демонстрація продукту',
-        'Технічне обговорення',
-        'Зустріч з клієнтом',
-        'Стратегічна сесія',
-        'Code review сесія',
-    ];
-
-    const meetingTypes: MeetingType[] = ['video', 'audio', 'in_person', 'hybrid'];
-    const meetingStatuses: MeetingStatus[] = ['scheduled', 'in_progress', 'completed', 'cancelled'];
-    const recurringPatterns: RecurringPattern[] = ['daily', 'weekly', 'monthly'];
-
-    for (let i = 0; i < meetingTitles.length; i++) {
-        const organizer = randomElement(users);
-        const teamspace = randomElement(teamspaces);
-        const startTime = randomDate(new Date(), new Date(2025, 11, 31));
-        const participantsCount = randomInt(2, 6);
-        const participants = users
-            .sort(() => Math.random() - 0.5)
-            .slice(0, participantsCount);
-
-        const isRecurring = randomBool();
-        const meeting = await prisma.meeting.create({
-            data: {
-                title: meetingTitles[i],
-                description: `Опис зустрічі: ${meetingTitles[i]}. Важлива зустріч для команди.`,
-                startTime: startTime,
-                type: randomElement(meetingTypes),
-                status: randomElement(meetingStatuses),
-                location: randomElement(['Офіс, кімната 301', 'Zoom', 'Google Meet', 'Кафе "Central"', null]),
-                meetingUrl: randomElement(['https://zoom.us/j/123456789', 'https://meet.google.com/abc-defg-hij', null]),
-                agenda: [
-                    'Обговорення поточних завдань',
-                    'Планування наступних кроків',
-                    'Q&A',
-                ],
-                notes: randomBool() ? 'Нотатки з зустрічі будуть додані пізніше' : null,
-                isRecurring: isRecurring,
-                recurringPattern: isRecurring ? randomElement(recurringPatterns) : null,
-                reminderMinutes: randomElement([5, 10, 15, 30, 60]),
-                category: randomElement(['Team Sync', 'Planning', 'Review', 'Client Meeting']),
-                organizerId: organizer.id,
-                teamspaceId: teamspace.id,
-                participants: {
-                    connect: participants.map(p => ({ id: p.id })),
-                },
+            {
+                text: 'Needs review before merge.',
+                authorId: bob.id,
+                taskId: taskAuth.id,
             },
-        });
-        meetings.push(meeting);
-    }
-    console.log(`✅ Создано ${meetings.length} встреч`);
-
-    // 10. Создание комментариев
-    console.log('💬 Создание комментариев...');
-    const comments = [];
-    const commentTexts = [
-        'Відмінна робота! Продовжуйте в тому ж дусі.',
-        'Маю кілька питань по цьому пункту.',
-        'Можливо варто розглянути альтернативний підхід?',
-        'Погоджуюсь з цим рішенням.',
-        'Потрібні додаткові роз\'яснення.',
-        'Чудова ідея! Давайте реалізуємо.',
-        'Є занепокоєння щодо термінів.',
-        'Все виглядає добре, схвалюю.',
-    ];
-
-    // Комментарии к проектам
-    for (let i = 0; i < 20; i++) {
-        const project = randomElement(projects);
-        const author = randomElement(users);
-        await prisma.comment.create({
-            data: {
-                text: randomElement(commentTexts),
-                authorId: author.id,
-                projectId: project.id,
+            {
+                text: "I had a look at this and I think we should consider breaking it into two separate tasks — the OT spike and the prototype are quite different in scope and it would help with estimation and planning if they were tracked independently. Happy to pair on the spike next week if that helps.",
+                authorId: carolina.id,
+                taskId: taskCollab.id,
             },
-        });
-        comments.push('project comment');
-    }
+        ],
+    })
 
-    // Комментарии к задачам
-    for (let i = 0; i < 30; i++) {
-        const task = randomElement(tasks);
-        const author = randomElement(users);
-        await prisma.comment.create({
-            data: {
-                text: randomElement(commentTexts),
-                authorId: author.id,
-                taskId: task.id,
-            },
-        });
-        comments.push('task comment');
-    }
-
-    // Комментарии к документам
-    for (let i = 0; i < 15; i++) {
-        const doc = randomElement(docs);
-        const author = randomElement(users);
-        await prisma.comment.create({
-            data: {
-                text: randomElement(commentTexts),
-                authorId: author.id,
-                docId: doc.id,
-            },
-        });
-        comments.push('doc comment');
-    }
-
-    // Комментарии к встречам
-    for (let i = 0; i < 10; i++) {
-        const meeting = randomElement(meetings);
-        const author = randomElement(users);
-        await prisma.comment.create({
-            data: {
-                text: randomElement(commentTexts),
-                authorId: author.id,
-                meetingId: meeting.id,
-            },
-        });
-        comments.push('meeting comment');
-    }
-    console.log(`✅ Создано ${comments.length} комментариев`);
-
-    // 11. Создание вложений
-    console.log('📎 Создание вложений...');
-    const attachments = [];
-    const fileTypes = [
-        { name: 'Презентація.pptx', type: 'application/vnd.ms-powerpoint' },
-        { name: 'Звіт.pdf', type: 'application/pdf' },
-        { name: 'Дизайн.sketch', type: 'application/sketch' },
-        { name: 'Дані.xlsx', type: 'application/vnd.ms-excel' },
-        { name: 'Фото.jpg', type: 'image/jpeg' },
-        { name: 'Відео.mp4', type: 'video/mp4' },
-        { name: 'Документ.docx', type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
-    ];
-
-    // Вложения к проектам
-    for (let i = 0; i < 10; i++) {
-        const project = randomElement(projects);
-        const fileType = randomElement(fileTypes);
-        await prisma.attachment.create({
-            data: {
-                name: fileType.name,
-                url: `https://example.com/files/project_${project.id}_${i}_${Date.now()}.${fileType.name.split('.').pop()}`,
-                type: fileType.type,
-                projectId: project.id,
-            },
-        });
-        attachments.push('project attachment');
-    }
-
-    // Вложения к задачам
-    for (let i = 0; i < 15; i++) {
-        const task = randomElement(tasks);
-        const fileType = randomElement(fileTypes);
-        await prisma.attachment.create({
-            data: {
-                name: fileType.name,
-                url: `https://example.com/files/task_${task.id}_${i}_${Date.now()}.${fileType.name.split('.').pop()}`,
-                type: fileType.type,
-                taskId: task.id,
-            },
-        });
-        attachments.push('task attachment');
-    }
-
-    // Вложения к документам
-    for (let i = 0; i < 8; i++) {
-        const doc = randomElement(docs);
-        const fileType = randomElement(fileTypes);
-        await prisma.attachment.create({
-            data: {
-                name: fileType.name,
-                url: `https://example.com/files/doc_${doc.id}_${i}_${Date.now()}.${fileType.name.split('.').pop()}`,
-                type: fileType.type,
-                docId: doc.id,
-            },
-        });
-        attachments.push('doc attachment');
-    }
-
-    // Вложения к встречам
-    for (let i = 0; i < 8; i++) {
-        const meeting = randomElement(meetings);
-        const fileType = randomElement(fileTypes);
-        await prisma.attachment.create({
-            data: {
-                name: fileType.name,
-                url: `https://example.com/files/meeting_${meeting.id}_${i}_${Date.now()}.${fileType.name.split('.').pop()}`,
-                type: fileType.type,
-                meetingId: meeting.id,
-            },
-        });
-        attachments.push('meeting attachment');
-    }
-    console.log(`✅ Создано ${attachments.length} вложений`);
-
-    // 12. Создание тегов
-    console.log('🏷️  Создание тегов...');
-    const tags = [];
-    const tagNames = [
-        'важливо',
-        'терміново',
-        'frontend',
-        'backend',
-        'дизайн',
-        'багфікс',
-        'покращення',
-        'документація',
-        'тестування',
-        'безпека',
-    ];
-
-    for (const name of tagNames) {
-        const tag = await prisma.tag.create({
-            data: { name },
-        });
-        tags.push(tag);
-    }
-    console.log(`✅ Создано ${tags.length} тегов`);
-
-    // 13. Связывание тегов с сущностями
-    console.log('🔖 Связывание тегов с сущностями...');
-    let tagLinkCount = 0;
-
-    // Теги для проектов
-    for (const project of projects) {
-        const projectTags = tags.sort(() => Math.random() - 0.5).slice(0, randomInt(1, 3));
-        for (const tag of projectTags) {
-            try {
-                await prisma.tagOnEntity.create({
-                    data: {
-                        tagId: tag.id,
-                        entityId: project.id,
-                        entityType: 'project',
-                        projectId: project.id,
-                    },
-                });
-                tagLinkCount++;
-            } catch (error) {
-                // Игнорируем дубликаты
-            }
-        }
-    }
-
-    // Теги для задач
-    for (const task of tasks) {
-        const taskTags = tags.sort(() => Math.random() - 0.5).slice(0, randomInt(1, 3));
-        for (const tag of taskTags) {
-            try {
-                await prisma.tagOnEntity.create({
-                    data: {
-                        tagId: tag.id,
-                        entityId: task.id,
-                        entityType: 'task',
-                        taskId: task.id,
-                    },
-                });
-                tagLinkCount++;
-            } catch (error) {
-                // Игнорируем дубликаты
-            }
-        }
-    }
-
-    // Теги для документов
-    for (const doc of docs) {
-        const docTags = tags.sort(() => Math.random() - 0.5).slice(0, randomInt(1, 3));
-        for (const tag of docTags) {
-            try {
-                await prisma.tagOnEntity.create({
-                    data: {
-                        tagId: tag.id,
-                        entityId: doc.id,
-                        entityType: 'doc',
-                        docId: doc.id,
-                    },
-                });
-                tagLinkCount++;
-            } catch (error) {
-                // Игнорируем дубликаты
-            }
-        }
-    }
-    console.log(`✅ Создано ${tagLinkCount} связей с тегами`);
-
-    // 14. Создание избранного
-    console.log('⭐ Создание избранного...');
-    let favoriteCount = 0;
-
-    for (const user of users) {
-        // Избранные проекты
-        const favProjects = projects.sort(() => Math.random() - 0.5).slice(0, randomInt(0, 3));
-        for (const project of favProjects) {
-            try {
-                await prisma.favorite.create({
-                    data: {
-                        userId: user.id,
-                        entityId: project.id,
-                        entityType: 'project',
-                    },
-                });
-                favoriteCount++;
-            } catch (error) {
-                // Игнорируем дубликаты
-            }
-        }
-
-        // Избранные задачи
-        const favTasks = tasks.sort(() => Math.random() - 0.5).slice(0, randomInt(0, 3));
-        for (const task of favTasks) {
-            try {
-                await prisma.favorite.create({
-                    data: {
-                        userId: user.id,
-                        entityId: task.id,
-                        entityType: 'task',
-                    },
-                });
-                favoriteCount++;
-            } catch (error) {
-                // Игнорируем дубликаты
-            }
-        }
-
-        // Избранные документы
-        const favDocs = docs.sort(() => Math.random() - 0.5).slice(0, randomInt(0, 2));
-        for (const doc of favDocs) {
-            try {
-                await prisma.favorite.create({
-                    data: {
-                        userId: user.id,
-                        entityId: doc.id,
-                        entityType: 'doc',
-                    },
-                });
-                favoriteCount++;
-            } catch (error) {
-                // Игнорируем дубликаты
-            }
-        }
-    }
-    console.log(`✅ Создано ${favoriteCount} избранных элементов`);
-
-    console.log('\n🎉 Заполнение базы данных завершено успешно!');
-    console.log('\n📊 Статистика:');
-    console.log(`   👥 Пользователи: ${users.length}`);
-    console.log(`   🏢 Рабочие пространства: ${teamspaces.length}`);
-    console.log(`   📋 Проекты: ${projects.length}`);
-    console.log(`   📝 Задачи: ${tasks.length}`);
-    console.log(`   📄 Документы: ${docs.length}`);
-    console.log(`   📅 Встречи: ${meetings.length}`);
-    console.log(`   💬 Комментарии: ${comments.length}`);
-    console.log(`   📎 Вложения: ${attachments.length}`);
-    console.log(`   🏷️  Теги: ${tags.length}`);
-    console.log(`   ⭐ Избранное: ${favoriteCount}`);
+    console.log('✓ comments')
+    console.log('✅ Done')
 }
 
 main()
-    .catch((e) => {
-        console.error('❌ Ошибка при заполнении базы данных:', e);
-        process.exit(1);
-    })
-    .finally(async () => {
-        await prisma.$disconnect();
-    });
+    .catch((e) => { console.error(e); process.exit(1) })
+    .finally(() => prisma.$disconnect())

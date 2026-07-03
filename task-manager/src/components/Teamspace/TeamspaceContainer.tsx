@@ -1,34 +1,34 @@
-import {TeamspaceEditForm} from "./TeamspaceEditForm.tsx";
-import {TeamspaceCreateForm} from "./TeamspaceCreateForm.tsx";
-import {Settings, Plus} from "lucide-react";
-import {useEffect} from "react";
-import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
-import {useAuthStore} from "../../stores/authStore.ts";
-import {useMembersStore} from "../../stores/membersStore.ts";
-import {useAsideStore} from "../../stores/asideStore.ts";
+import { TeamspaceEditForm } from "./TeamspaceEditForm.tsx";
+import { TeamspaceCreateForm } from "./TeamspaceCreateForm.tsx";
+import { Settings, Plus } from "lucide-react";
+import { useEffect } from "react";
+import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
+import { useAuthStore } from "../../stores/authStore.ts";
+import { useMembersStore } from "../../stores/membersStore.ts";
+import { useAsideStore } from "../../stores/asideStore.ts";
 
 export const TeamspaceContainer = () => {
     const {
-        teamspaces, currentTeamspaceId, error,
+        teamspaces, error,
         setCurrentTeamspaceId, getCurrentTeamspace,
-        updateTeamspace, createTeamspace, deleteTeamspace,
-        loading,
+        updateTeamspace, createTeamspace, deleteTeamspace, loading
     } = useTeamspacesStore();
-    const {user} = useAuthStore();
-    const {members, fetchMembers, updateMember} = useMembersStore();
-    const {pushAside, closeAside} = useAsideStore();
+    const { user } = useAuthStore();
+    const { members, fetchMembers, updateMember } = useMembersStore();
+    const { replaceRoot, closeAside } = useAsideStore();
+    const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
 
     useEffect(() => {
-        if (currentTeamspaceId) void fetchMembers(currentTeamspaceId);
+        void fetchMembers(currentTeamspaceId);
     }, [fetchMembers, currentTeamspaceId]);
 
     const currentTeamspace = getCurrentTeamspace();
 
     const openSettings = () => {
         if (!currentTeamspace || !user) return;
-        pushAside("Teamspace Settings",
+        replaceRoot("Teamspace Settings",
             <TeamspaceEditForm
-                teamspace={currentTeamspace}
+                teamspaceId={currentTeamspaceId}
                 updateTeamspace={updateTeamspace}
                 deleteTeamspace={deleteTeamspace}
                 members={members}
@@ -40,7 +40,7 @@ export const TeamspaceContainer = () => {
     };
 
     const openCreateForm = () => {
-        pushAside("New Teamspace",
+        replaceRoot("New Teamspace",
             <TeamspaceCreateForm
                 createTeamspace={createTeamspace}
                 onSuccess={() => closeAside()}
@@ -75,14 +75,14 @@ export const TeamspaceContainer = () => {
                 onClick={openSettings}
                 title="Teamspace settings"
             >
-                <Settings size={16}/>
+                <Settings size={16} />
             </button>
             <button
                 className="twg-btn twg-btn-ghost twg-btn-sm"
                 onClick={openCreateForm}
                 title="Create teamspace"
             >
-                <Plus size={16}/>
+                <Plus size={16} />
             </button>
         </div>
     );

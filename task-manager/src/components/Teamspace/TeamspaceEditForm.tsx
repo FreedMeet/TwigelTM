@@ -1,19 +1,20 @@
-import {Globe, Lock, Edit, Users, Mail, UserPlus, X, Copy, Trash} from 'lucide-react'
-import {type FC, useMemo, useState, useEffect} from "react"
-import {MemberRow} from "./TeamspaceMemberRow.tsx"
-import {filterAndSortItems} from "../../utils/filterAndSort.ts"
-import {memberConfig} from "../../lib/filtersConfigs.ts"
-import {UserRole} from "@shared/types/enums.ts"
-import type {UpdateTeamspaceDto} from '@shared/schemas/teamspace.schemas.ts'
-import type {UpdateTeamspaceMemberRoleDto} from '@shared/schemas/member.schemas.ts'
-import type {CreateInvitationDto} from '@shared/schemas/invitation.schemas.ts'
-import {useInvitationStore} from '../../stores/invitationStore.ts'
-import {formatDate} from '../../utils/formatDate.ts'
-import {useMembersStore} from "../../stores/membersStore.ts";
-import type {TeamspaceFullDto, TeamspaceMemberDto, UserCompactDto} from "@shared/schemas/response.schemas.ts";
+import { Globe, Lock, Edit, Users, Mail, UserPlus, X, Copy, Trash } from 'lucide-react'
+import { type FC, useMemo, useState, useEffect } from "react"
+import { MemberRow } from "./TeamspaceMemberRow.tsx"
+import { filterAndSortItems } from "../../utils/filterAndSort.ts"
+import { memberConfig } from "../../lib/filtersConfigs.ts"
+import { UserRole } from "@shared/types/enums.ts"
+import type { UpdateTeamspaceDto } from '@shared/schemas/teamspace.schemas.ts'
+import type { UpdateTeamspaceMemberRoleDto } from '@shared/schemas/member.schemas.ts'
+import type { CreateInvitationDto } from '@shared/schemas/invitation.schemas.ts'
+import { useInvitationStore } from '../../stores/invitationStore.ts'
+import { formatDate } from '../../utils/formatDate.ts'
+import { useMembersStore } from "../../stores/membersStore.ts"
+import type { TeamspaceFullDto, TeamspaceMemberDto, UserCompactDto } from "@shared/schemas/response.schemas.ts"
+import { useTeamspacesStore } from 'src/stores/teamspacesStore.ts'
 
 type Props = {
-    teamspace: TeamspaceFullDto
+    teamspaceId: number
     loading: boolean
     currentUser: UserCompactDto
     updateTeamspace: (teamspaceId: number, dto: UpdateTeamspaceDto) => Promise<TeamspaceFullDto | null>
@@ -25,11 +26,13 @@ type Props = {
 const ROLE_OPTIONS = Object.values(UserRole)
 
 export const TeamspaceEditForm: FC<Props> = ({
-                                                 teamspace, currentUser, deleteTeamspace,
-                                                 updateTeamspace, members, updateMember
-                                             }) => {
-    const [teamspaceName, setTeamspaceName] = useState(teamspace.name)
+    teamspaceId, currentUser, deleteTeamspace,
+    updateTeamspace, members, updateMember
+}) => {
+    const teamspace = useTeamspacesStore(s => s.teamspacesMap[teamspaceId])
+
     const [isEditName, setIsEditName] = useState(false)
+    const [editingName, setEditingName] = useState('')
 
     const {
         invitations,
@@ -38,7 +41,7 @@ export const TeamspaceEditForm: FC<Props> = ({
         revokeInvitation,
         loading: invLoading
     } = useInvitationStore()
-    const {deleteMember} = useMembersStore()
+    const { deleteMember } = useMembersStore()
 
     const [inviteType, setInviteType] = useState<'byEmail' | 'byUserId'>('byEmail')
     const [inviteEmail, setInviteEmail] = useState('')
@@ -46,13 +49,29 @@ export const TeamspaceEditForm: FC<Props> = ({
     const [inviteRole, setInviteRole] = useState<UserRole>(UserRole.viewer)
 
     useEffect(() => {
+        if (!teamspace?.id) return
         void fetchInvitations(teamspace.id)
-    }, [teamspace.id])
+    }, [teamspace?.id])
+
+    const filteredMembers = useMemo(() =>
+        filterAndSortItems(members, memberConfig, { sortBy: 'role' })
+        , [members])
+
+    const pendingInvitations = useMemo(() =>
+        invitations.filter(i => i.status === 'pending')
+        , [invitations])
+
+    if (!teamspace) return null
+
+    const handleStartEdit = () => {
+        setEditingName(teamspace.name)
+        setIsEditName(true)
+    }
 
     const handleSubmitName = async (userId?: number, role?: UserRole) => {
-        const dto: UpdateTeamspaceDto = {name: teamspaceName}
+        const dto: UpdateTeamspaceDto = { name: editingName }
         if (userId && role) {
-            await updateMember(teamspace.id, userId, {role})
+            await updateMember(teamspace.id, userId, { role })
         }
         await updateTeamspace(teamspace.id, dto)
     }
@@ -62,8 +81,8 @@ export const TeamspaceEditForm: FC<Props> = ({
         if (inviteType === 'byUserId' && !inviteUserId.trim()) return
 
         const dto: CreateInvitationDto = inviteType === 'byEmail'
-            ? {type: 'byEmail', email: inviteEmail.trim(), role: inviteRole}
-            : {type: 'byUserId', userId: Number(inviteUserId), role: inviteRole}
+            ? { type: 'byEmail', email: inviteEmail.trim(), role: inviteRole }
+            : { type: 'byUserId', userId: Number(inviteUserId), role: inviteRole }
 
         const result = await createInvitation(teamspace.id, dto)
         if (result) {
@@ -91,13 +110,6 @@ export const TeamspaceEditForm: FC<Props> = ({
         .filter(m => m.user?.id === currentUser.id)
         .some(m => m.role === 'admin')
 
-    const filteredMembers = useMemo(() =>
-            filterAndSortItems(members, memberConfig, {sortBy: 'role'})
-        , [members])
-
-    const pendingInvitations = useMemo(() =>
-            invitations.filter(i => i.status === 'pending')
-        , [invitations])
 
     return (
         <div className="twg-teamspace-info">
@@ -110,16 +122,15 @@ export const TeamspaceEditForm: FC<Props> = ({
                         {isEditName ? (
                             <input
                                 type="text"
-                                value={teamspaceName}
-                                onChange={(e) => setTeamspaceName(e.target.value)}
+                                value={editingName}
+                                onChange={(e) => setEditingName(e.target.value)}
                                 onBlur={() => {
-                                    setIsEditName(false);
+                                    setIsEditName(false)
                                     void handleSubmitName()
                                 }}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') e.currentTarget.blur()
                                     else if (e.key === 'Escape') {
-                                        setTeamspaceName(teamspace.name);
                                         setIsEditName(false)
                                     }
                                 }}
@@ -129,24 +140,24 @@ export const TeamspaceEditForm: FC<Props> = ({
                         ) : (
                             <>
                                 {teamspace.name}
-                                <Edit className="cursor-pointer" size={16} onClick={() => setIsEditName(true)}/>
+                                <Edit className="cursor-pointer" size={16} onClick={handleStartEdit} />
                             </>
                         )}
                     </h2>
                     {!isEditName && (
                         <div className="twg-teamspace-info-badge">
-                            {teamspace.isPrivate ? <><Lock size={11}/> Private</> : <><Globe size={11}/> Public</>}
+                            {teamspace.isPrivate ? <><Lock size={11} /> Private</> : <><Globe size={11} /> Public</>}
                         </div>
                     )}
                 </div>
                 {!isEditName && !teamspace.isPrivate && (
-                    <Trash className="cursor-pointer" onClick={() => deleteTeamspace(teamspace.id)} size={16}/>
+                    <Trash className="cursor-pointer" onClick={() => deleteTeamspace(teamspace.id)} size={16} />
                 )}
             </div>
 
             <div className="twg-teamspace-info-section">
                 <div className="twg-teamspace-info-section-title">
-                    <Users size={13}/>
+                    <Users size={13} />
                     Members
                     <span className="twg-teamspace-info-count">{members.length}</span>
                 </div>
@@ -167,7 +178,7 @@ export const TeamspaceEditForm: FC<Props> = ({
             {isCanEdit && !teamspace.isPrivate && (
                 <div className="twg-teamspace-info-section">
                     <div className="twg-teamspace-info-section-title">
-                        <Mail size={13}/>
+                        <Mail size={13} />
                         Invitations
                         {pendingInvitations.length > 0 && (
                             <span className="twg-teamspace-info-count">{pendingInvitations.length}</span>
@@ -180,7 +191,7 @@ export const TeamspaceEditForm: FC<Props> = ({
                                 <div key={inv.id} className="twg-member-row">
                                     <div className="twg-member-info">
                                         <div className="twg-member-avatar">
-                                            <Mail size={14}/>
+                                            <Mail size={14} />
                                         </div>
                                         <div>
                                             <div className="twg-member-name">
@@ -196,14 +207,14 @@ export const TeamspaceEditForm: FC<Props> = ({
                                         onClick={() => void revokeInvitation(teamspace.id, inv.id)}
                                         title="Revoke"
                                     >
-                                        <X size={14}/>
+                                        <X size={14} />
                                     </button>
                                     <button
                                         className="twg-btn twg-btn-ghost twg-btn-sm"
                                         onClick={() => copyToClipboard(`${window.location.origin}/invite/${inv.token}`)}
                                         title="Copy invite link"
                                     >
-                                        <Copy size={14}/>
+                                        <Copy size={14} />
                                     </button>
                                 </div>
                             ))}
@@ -216,13 +227,13 @@ export const TeamspaceEditForm: FC<Props> = ({
                                 className={`twg-btn twg-btn-sm ${inviteType === 'byEmail' ? 'twg-btn-primary' : 'twg-btn-ghost'}`}
                                 onClick={() => setInviteType('byEmail')}
                             >
-                                <Mail size={13}/> Email
+                                <Mail size={13} /> Email
                             </button>
                             <button
                                 className={`twg-btn twg-btn-sm ${inviteType === 'byUserId' ? 'twg-btn-primary' : 'twg-btn-ghost'}`}
                                 onClick={() => setInviteType('byUserId')}
                             >
-                                <UserPlus size={13}/> User ID
+                                <UserPlus size={13} /> User ID
                             </button>
                         </div>
 

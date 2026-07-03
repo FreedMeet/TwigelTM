@@ -1,28 +1,28 @@
-import {useCallback, useEffect, useMemo, useState} from "react";
-import {useProjectsStore} from "../../stores/projectsStore";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useProjectsStore } from "../../stores/projectsStore";
 import ProjectsEmptyState from "./components/ProjectsEmptyState";
 import ProjectsView from "./components/ProjectsView";
 import SlidePanel from "../../layouts/SlidePanel.tsx";
-import {Filters} from "../../components/Filters.tsx";
-import {filterAndSortItems} from "../../utils/filterAndSort.ts";
-import {projectConfig} from "../../lib/filtersConfigs.ts";
-import {Header} from "../../components/Header.tsx";
-import {useTeamspacesStore} from "../../stores/teamspacesStore.ts";
-import {ProjectNewForm} from "./components/ProjectNewForm.tsx";
+import { Filters } from "../../components/Filters.tsx";
+import { filterAndSortItems } from "../../utils/filterAndSort.ts";
+import { projectConfig } from "../../lib/filtersConfigs.ts";
+import { Header } from "../../components/Header.tsx";
+import { useTeamspacesStore } from "../../stores/teamspacesStore.ts";
+import { ProjectNewForm } from "./components/ProjectNewForm.tsx";
 import ProjectView from "./components/ProjectViewForm.tsx";
-import {useUiStore} from "../../stores/uiStore.ts";
-import type {Priority, Status} from "@shared/types/enums.ts";
-import type {SortByEnum} from "src/types/enums.ts";
-import {useTasksStore} from "src/stores/tasksStore.ts";
-import {useAsideStore} from "src/stores/asideStore.ts";
-import type {ProjectCompactDto} from "@shared/schemas/response.schemas.ts";
+import { useUiStore } from "../../stores/uiStore.ts";
+import type { Priority, Status } from "@shared/types/enums.ts";
+import type { SortByEnum } from "src/types/enums.ts";
+import { useTasksStore } from "src/stores/tasksStore.ts";
+import { useAsideStore } from "src/stores/asideStore.ts";
+import type { ProjectCompactDto } from "@shared/schemas/response.schemas.ts";
 
 export const ProjectsPage = () => {
-    const {projects, loading, error, fetchProjects, deleteProject} = useProjectsStore();
-    const {fetchTasks} = useTasksStore();
+    const { projects, loading, error, fetchProjects, deleteProject } = useProjectsStore();
+    const { fetchTasks } = useTasksStore();
     const currentTeamspaceId = useTeamspacesStore(s => s.getCurrentTeamspaceId());
-    const {viewMode, setViewMode} = useUiStore();
-    const {pushAside, closeAside, replaceRoot, isDeep} = useAsideStore();
+    const { viewMode, setViewMode } = useUiStore();
+    const { pushAside, closeAside, replaceRoot, isDeep } = useAsideStore();
 
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState<Status | "all">("all");
@@ -45,17 +45,17 @@ export const ProjectsPage = () => {
 
     const viewProjectEvent = useCallback((project: ProjectCompactDto) => {
         if (viewMode === "list") {
-            replaceRoot(project.name, <ProjectView project={project}/>);
+            replaceRoot(project.name, <ProjectView project={project} />);
         } else {
-            pushAside(project.name, <ProjectView project={project}/>);
+            pushAside(project.name, <ProjectView project={project} />);
         }
     }, [viewMode, replaceRoot, pushAside]);
 
     const openNewProjectForm = useCallback(() => {
         if (viewMode === "list") {
-            replaceRoot("New Project", <ProjectNewForm onSuccess={viewProjectEvent}/>);
+            replaceRoot("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
         } else {
-            pushAside("New Project", <ProjectNewForm onSuccess={viewProjectEvent}/>);
+            pushAside("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
         }
     }, [viewMode, replaceRoot, pushAside, viewProjectEvent]);
 
@@ -66,11 +66,11 @@ export const ProjectsPage = () => {
         if (isDeep) return;
 
         if (asideProject) {
-            replaceRoot(asideProject.name, <ProjectView project={asideProject}/>);
+            replaceRoot(asideProject.name, <ProjectView project={asideProject} />);
         } else {
-            replaceRoot("New Project", <ProjectNewForm onSuccess={viewProjectEvent}/>);
+            replaceRoot("New Project", <ProjectNewForm onSuccess={viewProjectEvent} />);
         }
-    }, [viewMode, isDeep, asideProject, currentTeamspaceId, replaceRoot, viewProjectEvent]);
+    }, [viewMode, isDeep, asideProject, replaceRoot, viewProjectEvent]);
 
     useEffect(() => {
         return () => {
@@ -113,10 +113,10 @@ export const ProjectsPage = () => {
                 sortBy={sortBy} setSortBy={setSortBy}
             />
 
-            {loading && <ProjectsEmptyState type="loading"/>}
-            {error && <ProjectsEmptyState type="error" message={error}/>}
+            {loading && <ProjectsEmptyState type="loading" />}
+            {error && <ProjectsEmptyState type="error" message={error} />}
             {!loading && !error && filteredProjects.length === 0 && (
-                <ProjectsEmptyState type="empty"/>
+                <ProjectsEmptyState type="empty" />
             )}
 
             {!loading && !error && filteredProjects.length > 0 && (
@@ -128,7 +128,7 @@ export const ProjectsPage = () => {
                 />
             )}
 
-            {viewMode === "grid" && <SlidePanel/>}
+            {viewMode === "grid" && <SlidePanel />}
         </div>
     );
 };
